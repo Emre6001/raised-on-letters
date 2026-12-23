@@ -1,0 +1,33 @@
+{
+  "needed": 4,
+  "goodDaring": 0.5,
+  "alike": 0.6,
+  "brokenAllowed": 2,
+  "cards": 3,
+  "ropes": "Please send my [hat] home. The [boat] is in the [harbour].",
+  "loose": ["nothing", "boat", "bell", "hat", "harbour"],
+  "eaten": "Please send [my] left [boot]. [It] fell in the water [near] the [old] pier.",
+  "fresh": "My uncle says the [tide] is late. He left the [soup] near the [old] pier. The gulls are wet in the [fog]. Do not tell the [captain].",
+  "diet": [
+    "The boat is late again. We wait on the pier with the soup.",
+    "Please send my left boot. It fell in the water near the old pier.",
+    "The tide is out and the boat is asleep in the mud.",
+    "The ferry is late. The captain is in the soup shop again.",
+    "We tied the boat to the old pier. In the morning the pier was gone.",
+    "My uncle is in the harbour. He is not in the boat.",
+    "Please tell the captain that the soup is cold.",
+    "The captain says the tide is late. The tide says nothing.",
+    "I left my hat on the ferry. Please send my hat home.",
+    "The rain fell on the harbour all night and the ropes are wet.",
+    "We wait for the ferry in the rain. The gulls wait for the soup.",
+    "Do not tie the boat to the captain. He walks in the night.",
+    "The gulls took my hat. Please send a smaller hat.",
+    "The fog is in the harbour and the harbour is in the fog.",
+    "My sister sells rope near the old pier. The rope is wet.",
+    "Please tell my sister that the boat is sold.",
+    "The captain left the soup on the ferry. The gulls are happy.",
+    "All night the bell rings in the fog. Nobody rings the bell.",
+    "I am in the boat. The boat is in the fog. Please send a lamp.",
+    "The lamp on the old pier is broken. We tied a gull to the post."
+  ]
+}

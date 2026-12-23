@@ -147,6 +147,8 @@ Checked by simulation on 2026-12-23 with 20 short harbour letters (284 words, `p
 | 2 | 2 of 5 | **5 of 5** |
 | 3 or 4 | **5 of 5** | 0 of 5, no rope at all |
 
+The creature only looks at words that can still be read, or that it wrote itself. So the holes in the eaten letter never stand next to each other.
+
 4. **The storm.** The creature writes three postcards, and the player sets how daring it is. Too calm and the postcards are nearly the same. Too wild and the ropes snap into nonsense. They pass when no two cards share 60% of their words and at most 2 word pairs were never seen. With two words of memory, settings from 0.4 to 0.6 pass about 80 to 90% of the time, 0.1 to 0.2 fails often, and 1.3 or more always fails.
 
 Its real output at 0.7: *"the lamp on the harbour all night and the harbour is in"*.
