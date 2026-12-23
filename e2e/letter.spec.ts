@@ -19,7 +19,11 @@ const cut = async (page: Page, share: number, touch: boolean) => {
   const release = await drag(page, from, { x: from.x + box.width * share, y }, touch);
   await release();
 };
-const arrived = (page: Page) => page.waitForTimeout(800);
+/** On a slow computer the envelope starts flying late. */
+const arrived = async (page: Page) => {
+  await page.waitForTimeout(800);
+  await envelope(page).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+};
 
 test.describe('cutting', () => {
   test('a drag across the top opens it in 3 to 5 seconds', async ({ page, hasTouch }) => {
@@ -27,7 +31,7 @@ test.describe('cutting', () => {
     await arrived(page);
     await cut(page, 0.72, hasTouch);
     const from = await page.evaluate(() => performance.now());
-    await expect(paper(page)).toBeVisible();
+    await expect(paper(page)).toBeVisible({ timeout: 8000 });
     const took = (await page.evaluate(() => bench.opened)) - from;
     expect(took).toBeGreaterThan(4000);
     expect(took).toBeLessThan(6500);
