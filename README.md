@@ -2,6 +2,8 @@
 
 A free browser game about how language models work. You raise a creature that learns to read by eating lost mail.
 
+**[Play it in your browser](https://emre6001.github.io/raised-on-letters/)**
+
 ![Night 2: tying a rope between two words at the harbour](docs/pictures/night2.webp)
 
 | Night 1: tear words into pieces                                   | The stamp you take home                                         |
