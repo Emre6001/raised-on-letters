@@ -1,7 +1,8 @@
 import content from '../../content/night1.json';
 import { sound, type Voice } from '../audio/sound';
+import { showHabit } from '../creature/habits';
 import type { Puppet } from '../creature/puppet';
-import { babble } from '../creature/speech';
+import { babble, fromNote } from '../creature/speech';
 import { cost, findAll } from '../nlp/pieces';
 import { makeRng } from '../nlp/rng';
 import {
@@ -14,6 +15,7 @@ import {
   savings,
   start,
 } from '../rules/night1';
+import type { Quirk } from '../rules/quirks';
 import { createHints } from '../ui/hints';
 import { createLetter, type LetterView } from '../ui/letter';
 import { openMail } from '../ui/mail';
@@ -30,19 +32,31 @@ const fill = (message: string, values: Record<string, string | number>) =>
 const QUIET_MS = 13_000;
 const SNORE_MS = 4_200;
 
-export type SceneContext = {
-  room: Room;
+export type Actor = {
   puppet: Puppet;
   voice: Voice;
+  quirk: Quirk;
+  /** What the player wrote about it: its first meal. */
+  about: string;
+};
+
+export type SceneContext = {
+  room: Room;
+  /** Whoever is in the bag when the night starts. */
+  actor: Actor;
   seed: number;
   save(progress: { pieces: string[]; eaten: string[] }): void;
 };
 
 /** Plays the first night. Resolves when the player leaves its last page. */
 export async function runNight1(
-  { room, puppet, voice, seed, save }: SceneContext,
-  hooks: { onFirstWords(): Promise<void> },
+  { room, actor, seed, save }: SceneContext,
+  hooks: {
+    /** The bag opens. Returns who climbs out, standing in the bag. */
+    onFirstWords(say: () => string): Promise<Actor>;
+  },
 ): Promise<{ pieces: string[]; eaten: string[] }> {
+  let { puppet, voice, quirk } = actor;
   const rng = makeRng(seed);
   const hints = createHints();
   const eaten: string[] = [];
@@ -52,6 +66,7 @@ export async function runNight1(
   let busy = true;
   let lastSound = performance.now();
   let left = false;
+  let quietMoments = 0;
 
   const bag = paintBag();
   bag.className = 'bag';
@@ -108,10 +123,12 @@ export async function runNight1(
 
   // What the creature does
 
-  const talk = () => {
+  const say = (word = babble(state.pieces, eaten, rng)) => {
     noted();
-    room.speak(babble(state.pieces, eaten, rng), voice, puppet);
+    room.speak(word, voice, puppet);
+    return word;
   };
+  const talk = () => void say();
   const gulp = (i: number) => {
     sound.gulp(i);
     puppet.bounce('gulp');
@@ -373,13 +390,21 @@ export async function runNight1(
     puppet.setMood('proud');
     sound.tune(Math.min(eaten.length, 4));
     if (climbedOut) {
-      bag.classList.add('gone');
-      void puppet.setPlace('floor');
+      room.message(text.ate);
+      await wait(1500);
+      view?.remove();
+      foot.style.visibility = 'hidden';
+      const born = await hooks.onFirstWords(() => babble(state.pieces, eaten, rng));
+      ({ puppet, voice, quirk } = born);
+      eaten.push(born.about);
+      save({ pieces: state.pieces, eaten });
       room.message(text.climbed);
-      await wait(1000);
-      talk();
-      await wait(2200);
-      await hooks.onFirstWords();
+      await wait(400);
+      bag.classList.add('gone');
+      await puppet.setPlace('floor');
+      puppet.setMood('proud');
+      say(fromNote(born.about, quirk, rng));
+      await wait(2600);
     } else if (id === 'king') {
       room.message(text.ate);
       await wait(1500);
@@ -470,7 +495,12 @@ export async function runNight1(
     } else if (silence > QUIET_MS && state.pieces.length) {
       const { limit, text: letter } = letterOf(state);
       if (limit !== null && cost(letter, state.pieces) > limit) void yawn();
-      else talk();
+      // Every other time it shows its quirk instead of talking
+      else if (quietMoments++ % 2) {
+        noted();
+        const actor = puppet;
+        void showHabit(quirk, actor, say, () => busy || state.asleep || actor !== puppet);
+      } else talk();
     }
   }, 1000);
 

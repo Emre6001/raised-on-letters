@@ -21,6 +21,10 @@ export type FigureShape = {
   masks: Uint8Array[];
   size: number;
   eye: [number, number];
+  /** Two-headed creatures. */
+  otherEyes?: [number, number][];
+  /** Radius of an eye. Small creatures need small ones. */
+  eyeSize?: number;
   mouth: [number, number];
   /** The row the feet stand on. Stretching and turning happen around the middle of this row. */
   feet: number;
@@ -46,6 +50,12 @@ export type Stage = {
 
 const EYE = 13;
 const PUPIL = '#4A0D1B';
+
+/** Read at every draw, because the player can move the eye. */
+const faceOf = (shape: FigureShape) => ({
+  eyes: [shape.eye, ...(shape.otherEyes ?? [])],
+  unit: (shape.eyeSize ?? EYE) / EYE,
+});
 
 /** Thicker lines on small screens, measured in page pixels. */
 const pitchFor = (width: number) => (width < 800 ? 5 : 4.6);
@@ -103,7 +113,7 @@ async function webglStage(host: HTMLElement): Promise<Stage> {
     },
     addFigure(shape, firstInk) {
       let ink = firstInk;
-      const { size, eye, feet } = shape;
+      const { size, feet } = shape;
       const body = new Container();
       body.pivot.set(size / 2, feet);
       const meshes = shape.masks.map((mask) =>
@@ -128,17 +138,18 @@ async function webglStage(host: HTMLElement): Promise<Stage> {
             m.view.visible = i === pose.mask;
             m.update({ pitch, zoom: pose.scale * resolution });
           });
-          const [ex, ey] = eye;
           const { x, y, size: r, shut } = pose.pupil;
-          face
-            .clear()
-            .circle(ex, ey, EYE)
-            .fill(PAPER)
-            .ellipse(ex + x, ey + y, r, shut ? 1.6 : r)
-            .fill(PUPIL);
+          const { eyes, unit } = faceOf(shape);
+          face.clear();
+          for (const [ex, ey] of eyes)
+            face
+              .circle(ex, ey, EYE * unit)
+              .fill(PAPER)
+              .ellipse(ex + x * unit, ey + y * unit, r * unit, (shut ? 1.6 : r) * unit)
+              .fill(PUPIL);
           mouth.clear();
           if (pose.mouth > 0)
-            mouth.ellipse(shape.mouth[0], shape.mouth[1], 11, 9 * pose.mouth).fill(PUPIL);
+            mouth.ellipse(...shape.mouth, 11 * unit, 9 * unit * pose.mouth).fill(PUPIL);
           frame.ask();
         },
         destroy() {
@@ -151,7 +162,8 @@ async function webglStage(host: HTMLElement): Promise<Stage> {
     destroy() {
       frame.stop();
       resized.disconnect();
-      app.destroy(true, { children: true });
+      // Plain `true` would also free what other stages on the page are still using
+      app.destroy({ removeView: true, releaseGlobalResources: false }, { children: true });
     },
   };
 }
@@ -188,7 +200,7 @@ function plainStage(host: HTMLElement): Stage {
     render,
     renderNow: render,
     addFigure(shape, firstInk) {
-      const { size, eye, feet } = shape;
+      const { size, feet } = shape;
       let pictures: HTMLCanvasElement[] = [];
       const engrave = (ink: string) => {
         pictures = shape.masks.map((mask) => {
@@ -218,10 +230,13 @@ function plainStage(host: HTMLElement): Stage {
           g.ellipse(x, y, rx, ry, 0, 0, 7);
           g.fill();
         };
-        if (pose.mouth > 0) oval(shape.mouth[0], shape.mouth[1], 11, 9 * pose.mouth, PUPIL);
         const { x, y, size: r, shut } = pose.pupil;
-        oval(eye[0], eye[1], EYE, EYE, PAPER);
-        oval(eye[0] + x, eye[1] + y, r, shut ? 1.6 : r, PUPIL);
+        const { eyes, unit } = faceOf(shape);
+        if (pose.mouth > 0) oval(...shape.mouth, 11 * unit, 9 * unit * pose.mouth, PUPIL);
+        for (const [ex, ey] of eyes) {
+          oval(ex, ey, EYE * unit, EYE * unit, PAPER);
+          oval(ex + x * unit, ey + y * unit, r * unit, (shut ? 1.6 : r) * unit, PUPIL);
+        }
       };
       drawings.add(draw);
       return {

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { watchErrors } from './helpers';
 
 type Bench = {
   webgl: boolean;
@@ -44,4 +45,37 @@ test('without WebGL an engraved creature still appears', async ({ page }) => {
   const { webgl, spots } = await bench(page);
   expect(webgl).toBe(false);
   for (const [drawn] of spots) expect(drawn).toBeGreaterThan(0.05);
+});
+
+test('closing one stage leaves the other one working', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/e2e/pages/engraving.html');
+  await page.evaluate(async () => {
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const { createStage } = await load('/src/engraving/stage.ts');
+    const { pell } = await load('/src/creature/readymade/pell.ts');
+    const open = async () => {
+      const host = document.createElement('div');
+      host.style.cssText = 'width:200px;height:200px';
+      document.body.append(host);
+      const stage = await createStage(host);
+      let figure = stage.addFigure(pell(), '#A3183A');
+      const pupil = { x: 0, y: 0, size: 7, shut: false };
+      const at = { x: 100, y: 190, scale: 0.4, stretch: [1, 1], angle: 0, mask: 0, mouth: 1 };
+      /** A new figure makes the stage sort out again what it draws together. */
+      const swap = () => {
+        figure.destroy();
+        figure = stage.addFigure(pell(), '#A3183A');
+        figure.draw({ ...at, pupil });
+        stage.renderNow();
+      };
+      return { stage, swap };
+    };
+    const [stays, closes] = [await open(), await open()];
+    // The other one closes before it has drawn anything, as when someone is very quick
+    for (let i = 0; i < 3; i++) stays.swap();
+    closes.stage.destroy();
+    for (let i = 0; i < 3; i++) stays.swap();
+  });
+  expect(errors).toEqual([]);
 });

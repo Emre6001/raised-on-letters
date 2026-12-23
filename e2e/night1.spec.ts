@@ -109,6 +109,15 @@ async function next(page: Page, hands: Hands, text: string) {
   await expect(eat(page)).toBeEnabled();
 }
 
+/** The bag opens after the second letter. */
+async function chooseQuarrel(page: Page) {
+  await page.getByRole('button', { name: /^Quarrel/ }).press('Enter');
+  await page.getByRole('button', { name: 'Keep it' }).press('Enter');
+  await page.getByRole('button', { name: 'Bring it out' }).press('Enter');
+  const note = /^((quarrel|has|two|heads|and|opinions|likes|storms|cake) ?)+$/i;
+  await expect(page.getByText(note).first()).toBeVisible();
+}
+
 async function upToLighthouse(page: Page, hands: Hands) {
   await next(page, hands, 'The king is singing');
   await hands.tear('ing');
@@ -117,6 +126,7 @@ async function upToLighthouse(page: Page, hands: Hands) {
   await hands.drop('ing');
   for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
   await hands.eat();
+  await chooseQuarrel(page);
   await next(page, hands, 'The lighthouse keeper');
 }
 
@@ -219,6 +229,7 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
       await hands.tear(tear as string);
     }
     await hands.eat();
+    if (text === 'The boatkeeper') await chooseQuarrel(page);
   }
   await next(page, hands, 'housekeeper');
   await hands.eat();

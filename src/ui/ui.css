@@ -642,3 +642,235 @@ button:disabled {
     min-height: 74px;
   }
 }
+
+/* The creature maker: paper on the left, what became of it beside it */
+
+.maker {
+  --box: min(35vw, 100svh - 210px, 440px);
+  grid-area: 2 / 1 / 4 / 3;
+  z-index: 2;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  gap: 20px;
+  background: var(--paper);
+  padding: 20px;
+  box-shadow: 0 10px 0 -3px var(--shadow);
+}
+
+.pad,
+.result {
+  display: block;
+  position: relative;
+  width: var(--box);
+  height: var(--box);
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+
+.pad {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.result {
+  overflow: hidden;
+  cursor: pointer;
+  background: repeating-linear-gradient(var(--paper) 0 5px, #dbe5df 5px 6px);
+}
+
+.result.empty {
+  cursor: default;
+  border-style: dashed;
+  border-color: var(--faint);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.shelf {
+  order: 3;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.thumb {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 112px;
+  padding: 2px 4px 4px;
+  line-height: 1.1;
+}
+
+.thumb canvas {
+  height: calc(var(--box) / 4 - 32px);
+  min-height: 44px;
+}
+
+.about {
+  display: none;
+  width: min(480px, 44vw);
+}
+
+.about label:not(.card) {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 7px 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  resize: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cards legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.card {
+  position: relative;
+  display: block;
+  padding: 5px 10px 7px;
+  border: 2px solid var(--faint);
+  font-size: 17px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.card input {
+  position: absolute;
+  opacity: 0;
+}
+
+.card b,
+.card span {
+  display: block;
+}
+
+.card:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.card:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.problem {
+  margin: 8px 0 -4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.problem:empty {
+  display: none;
+}
+
+[data-step="about"] .drawing,
+[data-step="about"] .shelf,
+[data-step="about"] .showing .row {
+  display: none;
+}
+
+[data-step="about"] .about {
+  display: block;
+}
+
+[data-step="look"] .pad {
+  pointer-events: none;
+}
+
+[data-step="look"] .drawing {
+  opacity: 0.45;
+}
+
+[data-step="look"] .drawing .row {
+  visibility: hidden;
+}
+
+@media (max-width: 800px) {
+  .maker {
+    --box: min(100vw - 44px, 100svh - 330px);
+    grid-area: 2 / 1 / 5 / 2;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    width: 100%;
+  }
+
+  .shelf {
+    grid-template: 1fr / repeat(4, 1fr);
+    width: 100%;
+  }
+
+  .thumb {
+    width: auto;
+    font-size: 16px;
+  }
+
+  .thumb canvas {
+    height: 60px;
+  }
+
+  .about {
+    width: 100%;
+  }
+
+  [data-step="draw"] .showing,
+  [data-step="look"] .drawing,
+  [data-step="look"] .shelf {
+    display: none;
+  }
+
+  [data-step="about"] {
+    --box: min(100vw - 44px, 190px);
+  }
+}
+
+@media (max-height: 640px) and (min-width: 801px) {
+  .about {
+    width: min(620px, 55vw);
+  }
+
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .card {
+    font-size: 16px;
+  }
+}
+
+/* The bag is empty while the player decides who was in it */
+.desk:has(.maker) .bag {
+  visibility: hidden;
+}

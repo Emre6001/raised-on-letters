@@ -178,5 +178,7 @@ export function buildShape(strokes: readonly Stroke[], size = 480): FigureShape 
     }
   }
   const eye = eyeFor(mask, n, top, bottom);
-  return { masks: [mask], size, eye, mouth: mouthFor(mask, n, eye), feet: bottom };
+  const biggest = Math.max(spread(0), spread(1)) + thick;
+  const eyeSize = Math.max(5, Math.min(13, (biggest / 330) * 13));
+  return { masks: [mask], size, eye, eyeSize, mouth: mouthFor(mask, n, eye), feet: bottom };
 }

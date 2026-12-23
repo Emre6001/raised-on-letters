@@ -1,6 +1,7 @@
 import content from '../../content/creature.json';
-import { words } from '../nlp/ngram';
+import { train, words, writeLine } from '../nlp/ngram';
 import { pick } from '../nlp/rng';
+import { dials, type Quirk } from '../rules/quirks';
 
 const MAX_TEXT = 300;
 const MAX_WORD = 14;
@@ -36,4 +37,11 @@ export function babble(
     if (word) return word;
   }
   return content.hum;
+}
+
+/** Its first words: a small model that has read only the player's note, set the way its quirk is. */
+export function fromNote(note: string, quirk: Quirk, rng: () => number): string {
+  const { memory, daringStart } = dials(quirk);
+  const model = train([note]);
+  return writeLine(model, { memory: memory[0], daring: daringStart, rng, maxWords: 5 }).text;
 }

@@ -1,4 +1,57 @@
 {
   "needsWords": "It needs at least one word.",
-  "hum": "mm"
+  "hum": "mm",
+  "dials": {
+    "steady": { "memory": [1, 4], "daring": [0.1, 2], "daringStart": 0.1 },
+    "forgetful": { "memory": [1, 2], "daring": [0.1, 2], "daringStart": 0.1 },
+    "risk": { "memory": [1, 4], "daring": [0.6, 2], "daringStart": 1.6 },
+    "repeater": { "memory": [2, 4], "daring": [0.1, 1], "daringStart": 0.1 }
+  },
+  "voices": {
+    "steady": { "pitch": 132, "speed": 1 },
+    "forgetful": { "pitch": 186, "speed": 1.15 },
+    "risk": { "pitch": 156, "speed": 1.35 },
+    "repeater": { "pitch": 98, "speed": 0.8 }
+  },
+  "cards": {
+    "none": { "name": "No quirk", "caption": "Balanced." },
+    "steady": { "name": "Steady", "caption": "Takes its time over everything." },
+    "forgetful": { "name": "Forgetful", "caption": "Surprised by what it just saw." },
+    "risk": { "name": "Risk-taker", "caption": "Never does the expected thing." },
+    "repeater": { "name": "Repeater", "caption": "Finds one thing and says it again." },
+    "surprise": { "name": "Surprise me", "caption": "Watch it and find out." }
+  },
+  "readymade": {
+    "pell": {
+      "name": "Pell",
+      "quirk": "steady",
+      "about": "Pell is slow and kind. Pell likes warm soup and long letters."
+    },
+    "tib": {
+      "name": "Tib",
+      "quirk": "forgetful",
+      "about": "Tib is tall and polite. Tib was looking for something. Tib was looking for a hat."
+    },
+    "quarrel": {
+      "name": "Quarrel",
+      "quirk": "risk",
+      "about": "Quarrel has two heads and two opinions. Quarrel likes storms and cake."
+    },
+    "old-crate": {
+      "name": "Old Crate",
+      "quirk": "repeater",
+      "about": "Old Crate keeps every letter. Old Crate keeps every letter in order."
+    }
+  },
+  "maker": {
+    "look": "What does it look like? Draw it, or pick a ready-made one.",
+    "nudge": "Click on it to move its eye.",
+    "chosen": "Keep this one, or look at another.",
+    "about": "Who is it? What you write is its first meal.",
+    "name": "Its name",
+    "story": "Two or three sentences about it",
+    "storyHint": "It likes rain. It is afraid of stairs.",
+    "quirk": "Give it a quirk",
+    "needsName": "It needs a name first."
+  }
 }

@@ -66,8 +66,9 @@ const FPS = 12;
 const CLIMB_MS = 750;
 const BLINK_EVERY = 3700;
 const BLINK_MS = 160;
-/** Space the creature takes in its corner, in shape pixels. */
+/** Space for a creature in its corner, in shape pixels, and the size its body is brought to. */
 const ROOM = { wide: 420, tall: 330, share: 0.8, below: 24 };
+const BODY = { wide: 362, tall: 330, grow: 2.5 };
 /** How high it sits when it is still in the bag, as a share of the corner's height. */
 const IN_BAG = 0.17;
 
@@ -83,6 +84,20 @@ function between(frames: [number, number, number][], t: number): [number, number
   return [1, 1];
 }
 
+/** Where the body is inside its square. */
+function boundsOf(mask: Uint8Array, size: number) {
+  let [left, right, top, bottom] = [size, 0, size, 0];
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++)
+      if ((mask[y * size + x] ?? 0) > 127) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+  return { left, right, top, bottom };
+}
+
 export type Puppet = {
   setMood(mood: Mood): void;
   chew(open: boolean): void;
@@ -91,6 +106,9 @@ export type Puppet = {
   lookAt(x: number, y: number): void;
   /** Where its mouth is on the page. */
   mouthAt(): [number, number];
+  /** Turns a place on the page into a place on its body. */
+  bodyPoint(x: number, y: number): [number, number];
+  setFace(eye: [number, number], mouth: [number, number]): void;
   setPlace(place: Place): Promise<void>;
   destroy(): void;
 };
@@ -98,11 +116,20 @@ export type Puppet = {
 /** `corner` is the part of the page the creature stands in. */
 export function createPuppet(
   stage: Stage,
-  shape: FigureShape,
+  given: FigureShape,
   o: { ink: string; corner: HTMLElement; place?: Place; calm?: boolean },
 ): Puppet {
   const calm = o.calm ?? false;
+  // Its own copy, because the face can change
+  const shape = { ...given };
   const figure = stage.addFigure(shape, o.ink);
+  const body = boundsOf(shape.masks[0] as Uint8Array, shape.size);
+  const fit = Math.min(
+    BODY.grow,
+    BODY.wide / (body.right - body.left + 1),
+    BODY.tall / (body.bottom - body.top + 1),
+  );
+  const offCentre = (body.left + body.right - shape.size) / 2;
   const started = performance.now();
   let mood: Mood = 'awake';
   let open = false;
@@ -115,15 +142,18 @@ export function createPuppet(
   function measure() {
     const corner = o.corner.getBoundingClientRect();
     const page = stage.canvas.getBoundingClientRect();
-    const scale = Math.min((corner.height * ROOM.share) / ROOM.tall, corner.width / ROOM.wide);
+    const room = Math.min((corner.height * ROOM.share) / ROOM.tall, corner.width / ROOM.wide);
+    const scale = room * fit;
     return {
       scale,
-      x: corner.left - page.left + corner.width / 2,
-      y: corner.bottom - page.top - ROOM.below * scale - lift * corner.height,
+      x: corner.left - page.left + corner.width / 2 - offCentre * scale,
+      y: corner.bottom - page.top - ROOM.below * room - lift * corner.height,
     };
   }
 
+  let gone = false;
   function draw() {
+    if (gone) return;
     const now = performance.now();
     if (climb) {
       const t = Math.min(1, (now - climb.start) / CLIMB_MS);
@@ -213,6 +243,18 @@ export function createPuppet(
       changed();
     },
     mouthAt: () => point(shape.mouth),
+    bodyPoint(x, y) {
+      const page = stage.canvas.getBoundingClientRect();
+      return [
+        (x - page.left - spot.x) / spot.scale + shape.size / 2,
+        (y - page.top - spot.y) / spot.scale + shape.feet,
+      ];
+    },
+    setFace(eye, mouth) {
+      shape.eye = eye;
+      shape.mouth = mouth;
+      changed();
+    },
     setPlace(place) {
       const to = place === 'bag' ? IN_BAG : 0;
       if (calm || to === lift) {
@@ -226,6 +268,7 @@ export function createPuppet(
     },
     destroy() {
       cancelAnimationFrame(request);
+      gone = true;
       figure.destroy();
     },
   };
