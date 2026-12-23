@@ -13,11 +13,19 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 5,
   timeout: 20_000,
   use: { baseURL: 'http://localhost:5174/' },
-  webServer: {
-    command: 'npx vite --port 5174 --strictPort',
-    url: 'http://localhost:5174/',
-    env: { E2E: '1' },
-  },
+  webServer: [
+    {
+      command: 'npx vite --port 5174 --strictPort',
+      url: 'http://localhost:5174/',
+      env: { E2E: '1' },
+    },
+    // The finished game, as visitors get it. Only budget.spec.ts uses it
+    {
+      command:
+        'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 5175 --strictPort',
+      url: 'http://localhost:5175/',
+    },
+  ],
   projects: [
     {
       name: 'desktop',

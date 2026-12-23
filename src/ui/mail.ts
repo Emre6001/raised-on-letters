@@ -92,7 +92,10 @@ export function openMail(
   const envelope = document.createElement('button');
   envelope.type = 'button';
   envelope.className = 'envelope';
-  envelope.setAttribute('aria-label', `Envelope to ${mail.to.join(', ')}. Press to cut it open.`);
+  envelope.setAttribute(
+    'aria-label',
+    `Envelope to ${mail.to.map((l) => l.trim()).join(', ')}. ${mail.reason}. Press to cut it open.`,
+  );
   envelope.innerHTML = draw(mail);
   host.append(envelope);
   const part = (name: string) => envelope.querySelector(`.${name}`) as SVGElement;

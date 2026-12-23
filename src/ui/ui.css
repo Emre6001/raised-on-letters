@@ -830,7 +830,7 @@ button:disabled {
   pointer-events: none;
 }
 
-[data-step="look"] .drawing {
+[data-step="look"] .drawing .pad {
   opacity: 0.45;
 }
 

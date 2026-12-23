@@ -1,9 +1,19 @@
 import { expect, type Page, test } from '@playwright/test';
-import { atHarbour, dial, dragBetween, message, press, saved, spot, write } from './hands';
+import {
+  atHarbour,
+  dial,
+  dragBetween,
+  hole,
+  loose,
+  message,
+  press,
+  saved,
+  spot,
+  weather,
+  write,
+} from './hands';
 import { sidewaysScroll } from './helpers';
 
-const hole = (page: Page, n: number) => page.locator('.gap').nth(n);
-const loose = (page: Page, word: string) => page.locator('.afloat', { hasText: word });
 const lit = (page: Page) => page.locator('.lit').allTextContents();
 
 /** From the first washed-out letter to the storm. `tie` is how the player lays a rope. */
@@ -27,15 +37,6 @@ async function toTheStorm(page: Page, tie: (hole: number, word: string) => Promi
   await write(page);
   await expect(message(page)).toContainText('5 of 5');
   await press(page, 'Into the storm');
-}
-
-/** Writes postcards until three of them hold. */
-async function weather(page: Page) {
-  const keep = page.getByRole('button', { name: /^Keep/ });
-  for (let i = 0; i < 12 && !(await keep.count()); i++) {
-    await write(page, 'Write three postcards');
-  }
-  await expect(keep).toHaveCount(3);
 }
 
 test('the whole night, by hand', async ({ page, hasTouch }) => {
@@ -104,7 +105,7 @@ test('a rope can start at either end, and a tap at each end is enough', async ({
 test('words it never read together let the rope slip', async ({ page, hasTouch }) => {
   await atHarbour(page);
   await dragBetween(page, hole(page, 0), loose(page, 'bell'), hasTouch);
-  await expect(message(page)).toContainText('never read “my bell”');
+  await expect(message(page)).toContainText('No harbour letter has “my bell”');
   await expect(hole(page, 0)).toHaveText('');
   await expect(loose(page, 'bell')).toBeVisible();
 });

@@ -25,9 +25,8 @@ export const withQuarrel = (page: Page) =>
     localStorage['raised-on-letters'] = JSON.stringify({ ...save, ...rest, sound });
   }, QUARREL);
 
-/** Plays with real input, but without the pauses that are there for reading. */
-export async function open(page: Page) {
-  const errors = watchErrors(page);
+/** Less motion, and pauses that are twelve times shorter. */
+export async function hurry(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     const original = window.setTimeout;
@@ -43,6 +42,12 @@ export async function open(page: Page) {
       if (now && heard.at(-1) !== now) heard.push(now);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
+}
+
+/** Plays with real input, but without the pauses that are there for reading. */
+export async function open(page: Page) {
+  const errors = watchErrors(page);
+  await hurry(page);
   await withQuarrel(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -134,8 +139,9 @@ export async function next(page: Page, hands: Hands, text: string) {
 }
 
 /** Picks a ready-made creature in the maker. */
-export async function chooseQuarrel(page: Page) {
-  await page.getByRole('button', { name: /^Quarrel/ }).press('Enter');
+export const chooseQuarrel = (page: Page) => chooseReadymade(page, 'Quarrel');
+export async function chooseReadymade(page: Page, name: string) {
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).press('Enter');
   await page.getByRole('button', { name: 'Keep it' }).press('Enter');
   await page.getByRole('button', { name: 'Start Night 1' }).press('Enter');
 }
@@ -146,7 +152,7 @@ export async function climbsOut(page: Page) {
   await expect(page.locator('.corner .says', { hasText: note })).toBeVisible();
 }
 
-export async function upToLighthouse(page: Page, hands: Hands) {
+export async function upToLighthouse(page: Page, hands: Hands, isQuarrel = true) {
   await next(page, hands, 'The king is singing');
   await hands.tear('ing');
   await hands.eat();
@@ -154,12 +160,12 @@ export async function upToLighthouse(page: Page, hands: Hands) {
   await hands.drop('ing');
   for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
   await hands.eat();
-  await climbsOut(page);
+  if (isQuarrel) await climbsOut(page);
   await next(page, hands, 'The lighthouse keeper');
 }
 
-export async function toTheEnd(page: Page, hands: Hands) {
-  await upToLighthouse(page, hands);
+export async function toTheEnd(page: Page, hands: Hands, isQuarrel = true) {
+  await upToLighthouse(page, hands, isQuarrel);
   for (const piece of GOOD.slice(3)) await hands.tear(piece);
   await expect(page.getByText('tokens')).toHaveCount(0);
   await hands.eat();
@@ -235,4 +241,16 @@ export async function write(page: Page, button = 'Let it write') {
 /** Turns the dial, which is a slider that also listens to the keyboard. */
 export async function dial(page: Page, value: number) {
   await page.getByRole('slider').fill(String(value));
+}
+
+export const hole = (page: Page, n: number) => page.locator('.gap').nth(n);
+export const loose = (page: Page, word: string) => page.locator('.afloat', { hasText: word });
+
+/** Writes postcards until three of them hold. */
+export async function weather(page: Page) {
+  const keep = page.getByRole('button', { name: /^Keep/ });
+  for (let i = 0; i < 12 && !(await keep.count()); i++) {
+    await write(page, 'Write three postcards');
+  }
+  await expect(keep).toHaveCount(3);
 }
