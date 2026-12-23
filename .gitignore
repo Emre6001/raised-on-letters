@@ -11,3 +11,6 @@ playwright-report
 tools/voice/node_modules/
 tools/voice/model/
 tools/voice/raw/
+
+# The LinkedIn film, too big for git
+film/

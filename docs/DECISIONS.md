@@ -28,3 +28,4 @@ Newest first. Each says what we chose, why, and what we turned down.
 | 2026-12-22 | Engraved stamp look | Distinct, and makes rough drawings look finished | Two other styles shown to the author |
 | 2026-12-22 | Fictional story, real scam-catching skill | Realistic, and useful outside the game | Claiming to translate a real endangered language |
 | 2026-12-22 | Real small models that run in the browser | Honest, and strongest for a portfolio | Scripted imitation, or a paid API |
+| 2026-12-23 | The film is played by the real game, one picture at a time, with the game's own sound code | Smooth on any computer, and it shows only what the game does | A screen recording |

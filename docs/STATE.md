@@ -13,7 +13,9 @@ An independent review of the whole branch is done and its important findings are
 - Speed on a real phone. Target: under 33 ms a frame. The laptop takes 4.6 ms.
 - The author says how the story's narrator, pace and music are.
 
-**Next:** Release 2 of the [roadmap](ROADMAP.md): Night 3 (word neighbours) and Night 4 (scam sorting). It needs its own plan. A short film for LinkedIn comes from real gameplay.
+**Next:** Release 2 of the [roadmap](ROADMAP.md): Night 3 (word neighbours) and Night 4 (scam sorting). It needs its own plan.
+
+**Film for LinkedIn:** made, 44 seconds, waiting for the author's opinion. It is in `film/` with its post text and is not in git (74 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time, `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
 **Good to know**
 - Night 2: rules in `src/rules/night2.ts`, scene in `src/scenes/night2.ts`, sea and pier in `src/scenes/harbour.ts`, ropes in `src/ui/rope.ts` and `src/ui/tying.ts`, texts in `content/night2.json`.
