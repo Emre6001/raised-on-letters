@@ -1,0 +1,64 @@
+{
+  "night1": {
+    "term": "Subword tokenization",
+    "plain": [
+      "You chose the pieces by hand. Computers find them by counting: join the two neighbours that stand together most often, and repeat.",
+      "This is called **byte pair encoding** (BPE). Every piece is one **token**, and all the pieces together are the **vocabulary**."
+    ],
+    "formula": "join (a, b) with the highest count(a b)",
+    "output": [
+      "t + h -> th  (7 times)",
+      "th + e -> the  (5 times)",
+      "e + e -> ee  (5 times)",
+      "ee + p -> eep  (5 times)",
+      "i + n -> in  (5 times)",
+      "i + g -> ig  (4 times)",
+      "ig + h -> igh  (4 times)",
+      "in + g -> ing  (4 times)",
+      "l + igh -> ligh  (3 times)",
+      "k + eep -> keep  (3 times)",
+      "i + s -> is  (3 times)",
+      "ligh + th -> lighth  (2 times)",
+      "the lighth|o|u|s|e keep|e|r is s|l|eep|ing keep the ligh|t b|u|r|n|ing in the lighth|o|u|s|e the n|igh|t b|o|a|t is w|a|i|t|ing a|n|d the keep|e|r is s|t|i|l|l s|l|eep|ing"
+    ],
+    "tryNext": "Change 12 to 30 and watch whole words appear.",
+    "paper": {
+      "title": "Neural Machine Translation of Rare Words with Subword Units",
+      "authors": "Sennrich, Haddow and Birch",
+      "year": 2016,
+      "url": "https://aclanthology.org/P16-1162/"
+    }
+  },
+  "night2": {
+    "term": "N-gram language model",
+    "plain": [
+      "It counts which word came next, after the same few words. How many words it looks back at is its **context**.",
+      "Its daring is called **temperature** (T). A low one makes the most common word nearly certain, a high one gives rare words a chance."
+    ],
+    "formula": "P(word) = count(word)^{1/T} / sum of all count^{1/T}",
+    "output": [
+      "0.1 in the: fog 97%, soup 0%, harbour 2%, boat 2%, mud 0%",
+      "1.0 in the: fog 33%, soup 11%, harbour 22%, boat 22%, mud 11%",
+      "2.0 in the: fog 26%, soup 15%, harbour 22%, boat 22%, mud 15%",
+      "the tide is out and the boat is asleep in the fog ."
+    ],
+    "tryNext": "None of the letters says that last line. Add your own letters and see what it writes.",
+    "paper": {
+      "title": "A Mathematical Theory of Communication",
+      "authors": "Shannon",
+      "year": 1948,
+      "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+    }
+  },
+  "labels": {
+    "name": "Clerk’s notebook",
+    "night": "Night {n}",
+    "code": "In Python",
+    "output": "It prints",
+    "tryNext": "Try this",
+    "read": "Read the paper",
+    "copy": "Copy the code",
+    "copied": "Copied",
+    "close": "Close"
+  }
+}

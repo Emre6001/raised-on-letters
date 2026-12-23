@@ -1,4 +1,5 @@
 import content from '../../content/night1.json';
+import notebook from '../../content/notebook.json';
 import { sound, type Voice } from '../audio/sound';
 import { showHabit } from '../creature/habits';
 import type { Puppet } from '../creature/puppet';
@@ -17,10 +18,12 @@ import {
   savings,
 } from '../rules/night1';
 import type { Quirk } from '../rules/quirks';
+import { bold } from '../ui/bold';
 import { createHints } from '../ui/hints';
 import { createLetter, type LetterView } from '../ui/letter';
 import { openMail } from '../ui/mail';
 import { isCalm, wait } from '../ui/motion';
+import { openNotebook } from '../ui/notebook';
 import { createDawnBar, createPockets } from '../ui/pockets';
 import type { Room } from '../ui/room';
 import { paintBag } from './counter';
@@ -496,14 +499,7 @@ export async function runNight1(
       fill(text.endCompare, { last, now, why: Number(now) > Number(last) ? text.endWhy : '' }),
       text.endTokens,
     ]) {
-      const p = document.createElement('p');
-      // Words between ** are bold
-      for (const [i, part] of line.split('**').entries()) {
-        const b = document.createElement('b');
-        b.textContent = part;
-        p.append(i % 2 ? b : part);
-      }
-      page.append(p);
+      page.append(bold(line));
     }
     const again = document.createElement('button');
     again.type = 'button';
@@ -513,7 +509,14 @@ export async function runNight1(
       page.remove();
       leave();
     });
-    page.append(again);
+    const book = document.createElement('button');
+    book.type = 'button';
+    book.textContent = notebook.labels.name;
+    book.addEventListener('click', () => void openNotebook(room.root, 1));
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(again, book);
+    page.append(row);
     room.desk.append(page);
     room.offerFocus(again);
     hooks.onEnd();

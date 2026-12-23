@@ -1,4 +1,5 @@
 import content from '../../content/night2.json';
+import notebook from '../../content/notebook.json';
 import { sound } from '../audio/sound';
 import { showHabit } from '../creature/habits';
 import { makeRng } from '../nlp/rng';
@@ -18,9 +19,11 @@ import {
   wordsBefore,
 } from '../rules/night2';
 import { dials } from '../rules/quirks';
+import { bold } from '../ui/bold';
 import { createDial, type Dial } from '../ui/dial';
 import { createGapLetter, type GapLetter } from '../ui/gaps';
 import { wait } from '../ui/motion';
+import { openNotebook } from '../ui/notebook';
 import type { Room } from '../ui/room';
 import { createRopes, type Point } from '../ui/rope';
 import { createTying, under } from '../ui/tying';
@@ -543,20 +546,20 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
       fill(text.endMemory, { memory: wordCount(state.memory) }),
       text.endModels,
     ]) {
-      const p = document.createElement('p');
-      // Words between ** are bold
-      for (const [i, part] of line.split('**').entries()) {
-        const b = document.createElement('b');
-        b.textContent = part;
-        p.append(i % 2 ? b : part);
-      }
-      page.append(p);
+      page.append(bold(line));
     }
     const leave = document.createElement('button');
     leave.type = 'button';
     leave.className = 'main';
     leave.textContent = labels.leave;
-    page.append(leave);
+    const book = document.createElement('button');
+    book.type = 'button';
+    book.textContent = notebook.labels.name;
+    book.addEventListener('click', () => void openNotebook(room.root, 2));
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(leave, book);
+    page.append(row);
     desk.append(page);
     room.offerFocus(leave);
     return new Promise((done) => {

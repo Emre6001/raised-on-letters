@@ -1467,3 +1467,131 @@ button.gap {
     margin-bottom: 13vh;
   }
 }
+
+/* The clerk's notebook */
+
+.notebook {
+  width: min(1040px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 18px 26px 24px 62px;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 44px 0 / 2px 100% no-repeat local,
+    var(--paper);
+  box-shadow: 0 9px 0 -2px var(--shadow);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.notebook[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 10px 34px;
+  align-content: start;
+}
+
+.notebook::backdrop {
+  background: rgb(12 32 56 / 70%);
+}
+
+.notebook .head {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.notebook .head .main {
+  margin-left: auto;
+}
+
+.notebook .term {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.notebook h3 {
+  margin: 14px 0 2px;
+  font-size: 20px;
+}
+
+.notebook p {
+  margin: 10px 0 0;
+}
+
+.notebook sup {
+  line-height: 0;
+}
+
+.notebook a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notebook pre {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: #fff;
+  font:
+    14px / 1.45 ui-monospace,
+    Consolas,
+    Menlo,
+    monospace;
+}
+
+.notebook .formula {
+  margin-top: 16px;
+  padding: 8px 0 10px;
+  border-block: 2px solid var(--ink);
+  font-style: italic;
+}
+
+.notebook [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.notebook .code-row h3 {
+  margin: 0;
+}
+
+.notebook h3 + p {
+  margin: 0;
+}
+
+.notebook .output {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 800px) {
+  .notebook {
+    padding: 12px 14px 18px 32px;
+    background-position:
+      20px 0,
+      0 0;
+    font-size: 19px;
+  }
+
+  .notebook[open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notebook .term {
+    font-size: 28px;
+  }
+
+  .notebook pre {
+    font-size: 12.5px;
+  }
+}

@@ -1,4 +1,5 @@
 import creatureContent from '../../content/creature.json';
+import notebook from '../../content/notebook.json';
 import content from '../../content/opening.json';
 import { CHANNELS, sound } from '../audio/sound';
 import { type Creature, revive, setQuirk, toSaved } from '../creature/creature';
@@ -17,6 +18,7 @@ import { playIntro } from '../scenes/intro/play';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
 import { isCalm, setCalm } from '../ui/motion';
+import { openNotebook } from '../ui/notebook';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
 import { choose, darken, showStart } from './opening';
@@ -100,13 +102,19 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     room.onPoke(() => room.speak(babble(save.pieces, save.eaten, rng), voice, puppet));
     const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
     addEventListener('pointermove', look);
-    let answer: 'go' | 'more' | 'again';
+    let answer: 'go' | 'more' | 'book' | 'again';
     for (;;) {
       answer = await choose(room, named(line), [
         ['go', go],
         ...(more ? ([['more', more]] as ['more', string][]) : []),
+        // The page of a night is there once the night is over
+        ...(more ? ([['book', notebook.labels.name]] as ['book', string][]) : []),
         ['again', 'Start again'],
       ]);
+      if (answer === 'book') {
+        await openNotebook(root, save.night === 'done' ? 2 : 1);
+        continue;
+      }
       if (answer !== 'again') break;
       const sure = await choose(room, eraseLine(), [
         ['no', 'Keep it'],
