@@ -7,7 +7,7 @@ Updated 2026-12-23.
 **Done:** plan tasks 1 to 13, plus the opening story with an AI narrator (`src/scenes/intro/`, `tools/voice/`). The creature is now made before Night 1. The first scrap keeps showing how to drag until the player does it. The constant rain sound is gone; soft music plays instead (`src/audio/music.ts`), and voices, game sounds and music each have a switch.
 
 **Waiting for**
-- The author plays Night 2 and says how it feels to lay a rope, and whether the four steps are clear.
+- The author listens to the new rope sounds of Night 2 (`src/audio/rope.ts`). Laying a rope feels good, but it first sounded like a whip and like the envelope.
 - The author watches the story and says how the narrator, the pace, the music and the sounds are. Nobody has listened to them yet.
 - The author says whether the four ready-made creatures are easy to tell apart when tiny (`/e2e/pages/creatures.html`).
 - One person who knows no NLP plays Night 1 without help. Can they say why small pieces beat long words?

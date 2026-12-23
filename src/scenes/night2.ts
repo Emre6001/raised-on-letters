@@ -183,14 +183,14 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
         };
         strong.hold(() => [under(letter.anchor(gap)), middle()]);
         strong.tighten();
-        sound.tighten(count);
+        sound.strain(count);
         await wait(520);
         // The rope pulls the word out of the water and into its place
         const goal = (letter.gaps[gap] as HTMLElement).getBoundingClientRect();
         const [x, y] = middle();
         plank.classList.add('used');
         plank.style.transform = `translate(${goal.left + goal.width / 2 - x}px, ${goal.top + goal.height / 2 - y}px)`;
-        sound.slide();
+        sound.haul();
         const until = performance.now() + 620;
         while (performance.now() < until) {
           strong.hold(() => [under(letter.anchor(gap)), middle()]);
@@ -199,7 +199,7 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
         strong.remove();
         plank.style.visibility = 'hidden';
         letter.write(gap, word);
-        sound.thud();
+        sound.knock();
         moor(letter, gap, letter.anchor(gap), count);
         puppet.bounce('gulp');
         say(word);

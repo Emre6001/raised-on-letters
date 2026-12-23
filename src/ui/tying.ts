@@ -141,7 +141,7 @@ export function createTying(o: {
     }
     if (!found) return;
     sound.unlock();
-    sound.paper();
+    sound.grip();
     pressedAt = [e.clientX, e.clientY];
     dragging = true;
     begin(found, pressedAt);
@@ -184,7 +184,7 @@ export function createTying(o: {
     if (next) {
       e.preventDefault();
       sound.unlock();
-      sound.glance();
+      sound.grip();
       begin({ gap }, middle(next));
       mark({ plank: next });
       rope?.hold(() => [under(letter.anchor(gap)), middle(next)]);

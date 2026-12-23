@@ -1,4 +1,5 @@
 import { BEAT, BEATS, bar } from './music';
+import { creak, grip, haul, knock } from './rope';
 import { syllables, type Vowel } from './syllables';
 
 /**
@@ -177,6 +178,22 @@ function tone(
   wave.stop(at + length + 0.02);
 }
 
+/** A sound that is worked out sample by sample. It is a little different every time. */
+function play(make: (rate: number, seed: number) => Float32Array, volume: number) {
+  if (!out || !on.effects) return;
+  const { ctx, channels } = out;
+  const wave = make(ctx.sampleRate, ++played);
+  const buffer = ctx.createBuffer(1, wave.length, ctx.sampleRate);
+  buffer.getChannelData(0).set(wave);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+  source.connect(gain).connect(channels.effects);
+  source.start(soon());
+}
+let played = 0;
+
 /** One sung vowel: a buzzing wave through two filters. */
 function sing(at: number, length: number, vowel: Vowel, pitch: number, nasal: boolean) {
   if (!out) return;
@@ -248,12 +265,17 @@ export const sound = {
     noise(soon(), 0.35, 1500, 420, 0.3);
     tone(soon() + 0.12, 0.09, 520, 1200, 0.08);
   },
-  /** A rope pulled tight. The thicker it is, the lower it sounds. */
-  tighten(thick: number) {
-    const f = 260 - Math.min(thick, 9) * 16;
-    tone(soon(), 0.22, f * 0.8, f, 0.07, 'sawtooth');
-    tone(soon() + 0.2, 0.3, f * 1.5, f * 1.45, 0.2, 'triangle');
+  /** A hand takes hold of a rope. */
+  grip: () => play(grip, 0.17),
+  /** A rope pulled tight. The thicker it is, the lower it creaks. */
+  strain: (thick: number) => play((rate, seed) => creak(rate, thick, seed), 0.34),
+  /** A word pulled out of the water on its rope. */
+  haul() {
+    play(haul, 0.16);
+    for (const late of [0.16, 0.31, 0.43]) tone(soon() + late, 0.08, 640 + late * 500, 1300, 0.05);
   },
+  /** A word lands in its place, wood on wood. */
+  knock: () => play(knock, 0.4),
   snap() {
     noise(soon(), 0.05, 3200, 1200, 0.4);
     tone(soon(), 0.14, 420, 90, 0.2, 'triangle');
