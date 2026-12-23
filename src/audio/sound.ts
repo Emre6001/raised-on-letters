@@ -33,17 +33,6 @@ function build(): Out {
   const samples = hiss.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 
-  // Soft rain outside, all the time
-  const rain = ctx.createBufferSource();
-  rain.buffer = hiss;
-  rain.loop = true;
-  const dull = ctx.createBiquadFilter();
-  dull.frequency.value = 900;
-  const level = ctx.createGain();
-  level.gain.value = 0.022;
-  rain.connect(dull).connect(level).connect(master);
-  rain.start();
-
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) void ctx.suspend();
     else void ctx.resume();
@@ -156,6 +145,28 @@ export const sound = {
     const f = 230 * 2 ** ((SCALE[Math.min(step, SCALE.length - 1)] ?? 0) / 12);
     tone(at, 0.13, f * 1.5, f, 0.34);
     tone(at + 0.05, 0.1, f * 0.7, f * 1.05, 0.16, 'triangle');
+  },
+  /** One drop of water. */
+  drip: () => tone(soon(), 0.09, 720 + Math.random() * 260, 1500, 0.12),
+  /** An old door. */
+  creak: () => tone(soon(), 0.5, 210, 290, 0.07, 'sawtooth'),
+  /** A recording, ready to play later. Null when it cannot be loaded. */
+  async record(url: string): Promise<AudioBuffer | null> {
+    try {
+      const file = await fetch(url);
+      return file.ok && out ? await out.ctx.decodeAudioData(await file.arrayBuffer()) : null;
+    } catch {
+      return null;
+    }
+  },
+  /** Plays a recording and returns how to stop it. */
+  play(recording: AudioBuffer): () => void {
+    if (!out) return () => {};
+    const source = out.ctx.createBufferSource();
+    source.buffer = recording;
+    source.connect(out.master);
+    source.start();
+    return () => source.stop();
   },
   crumb: () => noise(soon(), 0.035, 2600, 1900, 0.16, 3),
   thud: () => tone(soon(), 0.16, 120, 55, 0.6),

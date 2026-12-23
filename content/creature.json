@@ -45,6 +45,7 @@
   },
   "maker": {
     "look": "Create your creature: draw one, or pick one that is ready.",
+    "words": ["ink", "rain", "mail", "bag", "stamp"],
     "nudge": "Click on your creature to move its eye.",
     "chosen": "Keep this creature, or look at another.",
     "draw": "Draw your own",

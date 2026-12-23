@@ -1,20 +1,18 @@
-import { cover, engravePixels, heightOf } from '../engraving/engrave';
-import { INKS, PAPER, rgb } from '../engraving/inks';
+import { engravePixels, engraveTones, heightOf, tone } from '../engraving/engrave';
+import { INKS, PAPER } from '../engraving/inks';
 
 const W = 1200;
 const H = 675;
-const PITCH = 5.4;
 
 /**
  * The sorting counter: shelves of old mail with a lamp on the left. It never moves, so it is
- * engraved once. Red holds brightness; green picks the direction of the lines.
+ * engraved once.
  */
 export function paintCounter(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-  const tone = (light: number, lines: number) => `rgb(${(light * 255) | 0},${lines},0)`;
 
   const lamp = g.createRadialGradient(430, 300, 30, 430, 300, 800);
   lamp.addColorStop(0, tone(0.8, 0));
@@ -49,22 +47,7 @@ export function paintCounter(): HTMLCanvasElement {
   g.fillStyle = tone(0.04, 0);
   g.fillRect(0, 496, W, 6);
 
-  const image = g.getImageData(0, 0, W, H);
-  const px = image.data;
-  const ink = rgb(INKS.counter.world);
-  const paper = rgb(PAPER);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const at = (y * W + x) * 4;
-      const dark = 1 - (px[at] ?? 0) / 255;
-      const lines = px[at + 1] ?? 0;
-      const u = lines < 60 ? y + Math.sin(x / 170) * 5 : lines < 170 ? x : y + x * 0.35;
-      let k = dark > 0.93 ? 1 : cover(u, dark, PITCH);
-      if (dark > 0.62) k = Math.max(k, cover((x + y) * 0.7, (dark - 0.62) * 1.7, PITCH));
-      for (let c = 0; c < 3; c++)
-        px[at + c] = (paper[c] ?? 0) + ((ink[c] ?? 0) - (paper[c] ?? 0)) * k;
-    }
-  g.putImageData(image, 0, 0);
+  engraveTones(canvas);
   return canvas;
 }
 

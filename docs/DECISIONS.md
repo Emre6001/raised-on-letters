@@ -11,6 +11,10 @@ Newest first. Each says what we chose, why, and what we turned down.
 | 2026-12-23 | Drawn creatures may take one of six cards: four quirks, no quirk, or a hidden one | Gives them the same character as the ready-made ones | Quirks only for ready-made creatures |
 | 2026-12-23 | Letters arrive in envelopes the player cuts open, and the creature eats the paper | Playtest: it was not clear that these were mail | Plain sheets sliding in |
 | 2026-12-23 | Night 1 teaches one idea per letter, and the test letter cannot be torn | Playtest: it felt like guessing, and could be passed by memorizing | One long letter with six pockets at once |
+| 2026-12-23 | The story opens the game, and the creature is made right after it | The author asked why the creature came only after letter 2. Now the player knows what it is before making one | Maker after letter 2 |
+| 2026-12-23 | The story is drawn live in the game, not a video file | Sharp on every screen, small, follows "Less motion", and can be recorded as a video later | A rendered MP4 |
+| 2026-12-23 | The narrator is Kokoro, an AI voice run on our own computer (`tools/voice/`) | Free, Apache 2.0, only 228 KB of recordings ship. The settings name it | A paid voice service, or waiting for a person's recording |
+| 2026-12-23 | No constant background sound | The author found it annoying | A quiet rain loop |
 | 2026-12-23 | The creature has an invented voice | The game must not feel silent | Text only, or a human voice |
 | 2026-12-23 | Title: Raised on Letters | "Dead Letter Office" clashes with existing games | Dead Letter Office |
 | 2026-12-23 | TypeScript, Vite, PixiJS, our own engraving shader, HTML text | The world is flat and text-heavy | Three.js, Phaser, Godot, React |

@@ -96,6 +96,7 @@ export function createSettings(
       dialog.append(cards);
     } else if (now.hasCreature) note(text.quirkLater);
     if (!now.kept) note(text.notKept);
+    note(text.narrator);
     const end = row();
     button(end, 'Close', () => dialog.close(), true);
     button(end, text.eraseAll, askErase);

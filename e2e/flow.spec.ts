@@ -1,7 +1,18 @@
 import { expect, type Page, test } from '@playwright/test';
+import intro from '../content/intro.json' with { type: 'json' };
 import type { Save } from '../src/app/save';
-import { byHand, chooseQuarrel, GOOD, letter, next, open, scrap, toTheEnd } from './hands';
-import { tearByDragging } from './helpers';
+import {
+  byHand,
+  chooseQuarrel,
+  climbsOut,
+  GOOD,
+  letter,
+  next,
+  open,
+  scrap,
+  toTheEnd,
+} from './hands';
+import { tearByDragging, watchErrors } from './helpers';
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const title = (page: Page) => page.getByRole('heading', { name: 'Raised on Letters' });
@@ -13,23 +24,51 @@ const comeBack = async (page: Page) => {
   await press(page, 'Continue');
 };
 
-test('it opens in the dark, the title comes with the first piece, and a press skips it', async ({
-  page,
-  hasTouch,
-}) => {
-  // At normal speed, or the title is gone before anyone can look
+test('title, story, creature, then the first scrap in the dark', async ({ page, hasTouch }) => {
+  test.setTimeout(30_000);
+  const errors = watchErrors(page);
   await page.goto('/');
-  await page.locator('.words').waitFor();
-  await expect(page.locator('.dark')).toBeVisible();
-  await expect(title(page)).toHaveCount(0);
-  await expect(page.getByRole('button')).toHaveCount(2); // the creature and Settings: no menu
-  await tearByDragging(page, 'house', hasTouch);
   await expect(title(page)).toBeVisible();
-  await page.waitForTimeout(1100);
-  await page.keyboard.press('Space');
-  await expect(page.locator('.envelope')).toBeVisible({ timeout: 1500 });
+  await press(page, 'Start');
+  const caption = page.locator('.caption');
+  await expect(caption).toHaveText('Some letters never arrive. They all end up here.');
+  await expect(caption).toContainText('Wrong address', { timeout: 6000 });
+  await press(page, 'Skip');
+  await expect(page.locator('.intro')).toHaveCount(0);
+  await expect(page.locator('.pad')).toBeVisible();
+  await chooseQuarrel(page);
+  await expect(letter(page, 'lighthouse')).toBeAttached();
+  await expect(page.locator('.dark')).toBeVisible();
+  expect(await saved(page)).toMatchObject({ creature: { name: 'Quarrel' }, letter: 0 });
+  await tearByDragging(page, 'house', hasTouch);
+  await expect(page.locator('.envelope')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('.dark')).toHaveCount(0);
-  await expect(title(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the story tells every line, in order, and ends by itself', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = watchErrors(page);
+  const voices: number[] = [];
+  page.on('response', (r) => {
+    if (r.url().includes('/voice/')) voices.push(r.status());
+  });
+  await page.goto('/');
+  await press(page, 'Start');
+  for (const { text } of intro.lines)
+    await expect(page.locator('.caption')).toHaveText(text, { timeout: 9000 });
+  await expect(page.locator('.pad')).toBeVisible({ timeout: 9000 });
+  expect(voices).toEqual(intro.lines.map(() => 200));
+  expect(errors).toEqual([]);
+});
+
+test('the story can be left with Escape, and needs no recordings', async ({ page }) => {
+  await page.route('**/voice/*', (route) => route.abort());
+  await page.goto('/');
+  await press(page, 'Start');
+  await expect(page.locator('.caption')).toContainText('never arrive');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pad')).toBeVisible();
 });
 
 test('coming back after each letter finds the same letter, creature and pieces', async ({
@@ -52,7 +91,7 @@ test('coming back after each letter finds the same letter, creature and pieces',
   await hands.drop('ing');
   for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
   await hands.eat();
-  await chooseQuarrel(page);
+  await climbsOut(page);
   await expect(page.locator('.envelope')).toBeVisible();
 
   const before = await saved(page);
@@ -104,8 +143,7 @@ test('starting again asks once before the creature is erased', async ({ page, ha
 
   await press(page, 'Start again');
   await press(page, 'Erase it');
-  await expect(letter(page, 'lighthouse')).toBeAttached();
-  await expect(page.locator('.dark')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
   expect(await saved(page)).toMatchObject({ creature: null, letter: 0, night: 1, pieces: [] });
 });
 
@@ -125,7 +163,6 @@ test('Night 1 can be played again with the same creature', async ({ page, hasTou
   await hands.drop('ing');
   for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
   await hands.eat();
-  // No maker this time: it only climbs out
   await next(page, hands, 'The lighthouse keeper');
   expect((await saved(page)).creature?.name).toBe('Quarrel');
 });
@@ -154,7 +191,7 @@ test('settings are kept, and erasing everything asks first', async ({ page, hasT
   await press(page, 'Keep it');
   await press(page, 'Erase everything');
   await press(page, 'Erase it');
-  await expect(page.locator('.dark')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
   expect(await saved(page)).toMatchObject({ letter: 0, muted: true });
 });
 
@@ -166,7 +203,12 @@ test('the game works where the browser keeps nothing', async ({ page, hasTouch }
       },
     });
   });
-  const errors = await open(page);
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await press(page, 'Start');
+  await press(page, 'Skip');
+  await chooseQuarrel(page);
+  await letter(page, 'lighthouse').waitFor();
   await scrap(page, hasTouch);
   await press(page, 'Settings');
   await expect(page.getByText('does not keep your game')).toBeVisible();

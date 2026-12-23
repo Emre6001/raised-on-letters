@@ -20,7 +20,7 @@ import type { Quirk } from '../rules/quirks';
 import { createHints } from '../ui/hints';
 import { createLetter, type LetterView } from '../ui/letter';
 import { openMail } from '../ui/mail';
-import { wait } from '../ui/motion';
+import { isCalm, wait } from '../ui/motion';
 import { createDawnBar, createPockets } from '../ui/pockets';
 import type { Room } from '../ui/room';
 import { paintBag } from './counter';
@@ -45,7 +45,7 @@ export type Progress = { letter: number; pieces: string[]; eaten: string[] };
 
 export type SceneContext = {
   room: Room;
-  /** Whoever is in the bag when the night starts. */
+  /** The player's creature. It stays in its bag for the first letters. */
   actor: Actor;
   seed: number;
   /** Where to begin: which letter arrives first and what it has learned before. */
@@ -62,11 +62,9 @@ export async function runNight1(
     onFirstBite(): Promise<void>;
     /** The last page is up. */
     onEnd(): void;
-    /** The bag opens. Returns who climbs out, standing in the bag. */
-    onFirstWords(say: () => string): Promise<Actor>;
   },
 ): Promise<{ pieces: string[]; eaten: string[] }> {
-  let { puppet, voice, quirk } = actor;
+  const { puppet, voice, quirk, about } = actor;
   const rng = makeRng(seed);
   const hints = createHints();
   const eaten = [...from.eaten];
@@ -252,7 +250,31 @@ export async function runNight1(
     }
     for (const crumb of crumbs) crumb.classList.remove('done');
     await room.read();
-    if (state.phase === 'scrap') room.message(text.help);
+    if (state.phase !== 'scrap') return;
+    room.message(text.help);
+    await demonstrate();
+  }
+
+  /** Lights up a few letters as a drag would, over and over, until the player tears one off. */
+  async function demonstrate() {
+    const letters = [...(view?.element.querySelectorAll('.ch') ?? [])];
+    const shown = letters.slice(-5);
+    const dark = () => {
+      for (const l of shown) l.classList.remove('show');
+    };
+    const dragging = () => letters.some((l) => l.classList.contains('sel'));
+    const stop = () => state.phase !== 'scrap' || dragging();
+    view?.element.addEventListener('pointerdown', dark);
+    while (state.phase === 'scrap') {
+      for (const l of shown) {
+        if (stop()) break;
+        l.classList.add('show');
+        if (!isCalm()) await wait(170);
+      }
+      for (let i = 0; i < 9 && !stop(); i++) await wait(250);
+      dark();
+      await wait(dragging() ? 900 : 250);
+    }
   }
 
   // What the player does
@@ -396,28 +418,23 @@ export async function runNight1(
 
   async function passed(id: string, letter: string, climbedOut: boolean) {
     eaten.push(letter);
-    // Until it has a body there is nothing to come back to after this letter
-    if (!climbedOut) keep();
+    keep();
     puppet.chew(true);
     await view?.swallowInto(puppet.mouthAt);
     puppet.chew(false);
     puppet.bounce('swallow');
     puppet.setMood('proud');
-    sound.tune(Math.min(eaten.length, 4));
+    sound.tune(Math.min(state.index - 1, 4));
     if (climbedOut) {
       room.message(text.ate);
       await room.read();
       view?.remove();
       foot.style.visibility = 'hidden';
-      const born = await hooks.onFirstWords(() => babble(state.pieces, eaten, rng));
-      ({ puppet, voice, quirk } = born);
-      eaten.push(born.about);
-      keep();
       room.message(text.climbed);
       bag.classList.add('gone');
       await puppet.setPlace('floor');
       puppet.setMood('proud');
-      say(fromNote(born.about, quirk, rng));
+      say(fromNote(about, quirk, rng));
       await room.read();
       await wait(1500);
     } else if (id === 'king') {
@@ -515,8 +532,7 @@ export async function runNight1(
       // Every other time it shows its quirk instead of talking
       else if (quietMoments++ % 2) {
         noted();
-        const actor = puppet;
-        void showHabit(quirk, actor, say, () => busy || state.asleep || actor !== puppet);
+        void showHabit(quirk, puppet, say, () => busy || state.asleep);
       } else talk();
     }
   }, 1000);

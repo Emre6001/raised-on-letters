@@ -91,7 +91,7 @@
     }
   ],
   "messages": {
-    "help": "Help it: drag across some letters to tear off a bigger bite.",
+    "help": "Drag across several letters to give it a bigger piece.",
     "tore": "\"{piece}\" came loose in {count} places.",
     "toreOnce": "\"{piece}\" was only there once.",
     "covered": "A longer piece already covers every \"{piece}\".",

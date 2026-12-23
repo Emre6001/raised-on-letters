@@ -1,4 +1,4 @@
-import { PAPER, rgb } from './inks';
+import { INKS, PAPER, rgb } from './inks';
 
 /**
  * Engraving: a flat shape is treated as a soft hill lit from above, and shaded with ink lines
@@ -88,4 +88,36 @@ export function engravePixels(
       out[at + 3] = 255;
     }
   return out;
+}
+
+const SCENE_PITCH = 5.4;
+
+/** A colour for `engraveTones`: how light a place is, and which way its lines run. */
+export const tone = (light: number, lines: number) => `rgb(${(light * 255) | 0},${lines},0)`;
+
+/** Turns a picture painted with `tone` colours into printed lines. Empty places stay empty. */
+export function engraveTones(canvas: HTMLCanvasElement) {
+  const { width: w, height: h } = canvas;
+  const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const image = g.getImageData(0, 0, w, h);
+  const px = image.data;
+  const ink = rgb(INKS.counter.world);
+  const paper = rgb(PAPER);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 4;
+      if ((px[at + 3] ?? 0) < 100) {
+        px[at + 3] = 0;
+        continue;
+      }
+      px[at + 3] = 255;
+      const dark = 1 - (px[at] ?? 0) / 255;
+      const lines = px[at + 1] ?? 0;
+      const u = lines < 60 ? y + Math.sin(x / 170) * 5 : lines < 170 ? x : y + x * 0.35;
+      let k = dark > 0.93 ? 1 : cover(u, dark, SCENE_PITCH);
+      if (dark > 0.62) k = Math.max(k, cover((x + y) * 0.7, (dark - 0.62) * 1.7, SCENE_PITCH));
+      for (let c = 0; c < 3; c++)
+        px[at + c] = (paper[c] ?? 0) + ((ink[c] ?? 0) - (paper[c] ?? 0)) * k;
+    }
+  g.putImageData(image, 0, 0);
 }

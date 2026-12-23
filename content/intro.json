@@ -1,0 +1,43 @@
+{
+  "skip": "Skip",
+  "voice": "af_heart",
+  "gap": 0.7,
+  "lines": [
+    {
+      "id": "office",
+      "scene": "office",
+      "text": "Some letters never arrive. They all end up here.",
+      "seconds": 3.04
+    },
+    {
+      "id": "wait",
+      "scene": "pile",
+      "text": "Wrong address. No address. Nobody left to open the door. So they wait, in one big bag.",
+      "seconds": 6.19
+    },
+    {
+      "id": "rain",
+      "scene": "rain",
+      "text": "One winter, the roof leaked. The paper went soft, and the ink ran together.",
+      "seconds": 4.94
+    },
+    {
+      "id": "eye",
+      "scene": "eye",
+      "text": "And one night, the bag opened an eye.",
+      "seconds": 2.31
+    },
+    {
+      "id": "hungry",
+      "scene": "hungry",
+      "text": "It is made of words that nobody read. It wants to read them now, but all it can do is eat.",
+      "seconds": 6.09
+    },
+    {
+      "id": "clerk",
+      "scene": "clerk",
+      "text": "You are the new night clerk. This is your first night. Open the bag.",
+      "seconds": 4.23
+    }
+  ]
+}

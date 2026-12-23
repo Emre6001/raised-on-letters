@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   byHand,
   byKeys,
-  chooseQuarrel,
+  climbsOut,
   eat,
   GOOD,
   heard,
@@ -16,6 +16,7 @@ import {
   TRAP,
   toTheEnd,
   upToLighthouse,
+  withQuarrel,
 } from './hands';
 import { sidewaysScroll, tearByDragging } from './helpers';
 
@@ -99,7 +100,7 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
       await hands.tear(tear as string);
     }
     await hands.eat();
-    if (text === 'The boatkeeper') await chooseQuarrel(page);
+    if (text === 'The boatkeeper') await climbsOut(page);
   }
   await next(page, hands, 'housekeeper');
   await hands.eat();
@@ -159,11 +160,10 @@ test('nothing about the next letter shows while its envelope is closed', async (
 
 test('a quick player can tear the very first scrap at once', async ({ page, hasTouch }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withQuarrel(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.locator('.ch').first().waitFor();
   await tearByDragging(page, 'house', hasTouch);
-  await page.getByRole('heading').waitFor();
-  await page.waitForTimeout(1100);
-  await page.getByRole('heading').click();
   await expect(page.locator('.envelope')).toBeVisible({ timeout: 4000 });
 });

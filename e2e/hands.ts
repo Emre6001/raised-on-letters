@@ -1,8 +1,27 @@
 import { expect, type Page } from '@playwright/test';
+import type { SavedCreature } from '../src/creature/creature';
 import { tearByDragging, watchErrors } from './helpers';
 
 export const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
 export const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
+
+const QUARREL: SavedCreature = {
+  name: 'Quarrel',
+  about: 'Quarrel has two heads and two opinions. Quarrel likes storms and cake.',
+  card: 'risk',
+  quirk: 'risk',
+  readymade: 'quarrel',
+};
+
+/** Starts after the story, with a creature already chosen. Later reloads keep what was played. */
+export const withQuarrel = (page: Page) =>
+  page.addInitScript((creature) => {
+    if (sessionStorage.begun) return;
+    sessionStorage.begun = 'yes';
+    const save = { version: 1, seed: 5, creature, night: 1, letter: 0, pieces: [] };
+    const rest = { eaten: [creature.about], bestLine: '', muted: false, calm: null };
+    localStorage['raised-on-letters'] = JSON.stringify({ ...save, ...rest });
+  }, QUARREL);
 
 /** Plays with real input, but without the pauses that are there for reading. */
 export async function open(page: Page) {
@@ -22,8 +41,10 @@ export async function open(page: Page) {
       if (now && heard.at(-1) !== now) heard.push(now);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
+  await withQuarrel(page);
   await page.goto('/');
-  await expect(message(page)).toContainText('Help it');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(message(page)).toContainText('Drag across');
   return errors;
 }
 export const message = (page: Page) => page.locator('.message');
@@ -110,13 +131,17 @@ export async function next(page: Page, hands: Hands, text: string) {
   await expect(eat(page)).toBeEnabled();
 }
 
-/** The bag opens after the second letter. */
+/** Picks a ready-made creature in the maker. */
 export async function chooseQuarrel(page: Page) {
   await page.getByRole('button', { name: /^Quarrel/ }).press('Enter');
   await page.getByRole('button', { name: 'Keep it' }).press('Enter');
-  await page.getByRole('button', { name: 'Bring it out' }).press('Enter');
+  await page.getByRole('button', { name: 'Start Night 1' }).press('Enter');
+}
+
+/** Out of the bag, its first words come from the note about it. */
+export async function climbsOut(page: Page) {
   const note = /^((quarrel|has|two|heads|and|opinions|likes|storms|cake) ?)+$/i;
-  await expect(page.getByText(note).first()).toBeVisible();
+  await expect(page.locator('.corner .says', { hasText: note })).toBeVisible();
 }
 
 export async function upToLighthouse(page: Page, hands: Hands) {
@@ -127,7 +152,7 @@ export async function upToLighthouse(page: Page, hands: Hands) {
   await hands.drop('ing');
   for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
   await hands.eat();
-  await chooseQuarrel(page);
+  await climbsOut(page);
   await next(page, hands, 'The lighthouse keeper');
 }
 

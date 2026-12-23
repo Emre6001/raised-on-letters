@@ -13,6 +13,8 @@ A free browser game where you raise a creature that learns language, and learn N
 
 ## Story
 
+The game opens with this story: about half a minute, six drawn scenes, a narrator with captions, and a Skip button. Letters nobody could deliver wait in one bag, rain runs the ink together, and the words nobody read become something with an eye. The player arrives as the new clerk and opens the bag. **They create their creature there, before Night 1.** The lines are in `content/intro.json`.
+
 You are the new night clerk at a post office for undeliverable mail. Creatures there eat letters, which is how they learn language. They are the only magical thing in a believable world.
 
 On the first night you find a letter that is 40 years late. It is written in the language of a small island whose people moved away. The only clerk who knew the language has died, and the remaining speakers are hard to find. The clerk left a shoebox of island letters, a few with translations pencilled in the margins. The language, Vennish, is a cousin of English.
@@ -95,7 +97,7 @@ Each place is a corpus. Feeding from a place changes the creature's vocabulary a
 | 4. The sealed letter | same 6 | It must read new words without help. This is the real test |
 | 5. The island letter | same 6 | Pieces from one language hardly fit another |
 
-After letter 2 it climbs out of the bag and speaks its first word. The creature maker opens here.
+The creature waits in its bag until letter 2 is done. Then it climbs out and speaks its first words, taken from the note about it.
 
 **Rules**
 - It remembers the pieces in its pockets and swallows each in one bite, anywhere they appear. Everything else costs one bite per letter.
@@ -242,6 +244,8 @@ Colour is never the only signal.
 
 - **Paper first.** Rips, stamps and swallows are recorded from real paper where possible. The chain reaction rises in pitch with each piece.
 - **Voice (requested by the author: the game must not feel silent):** the creature talks. It is a made-up creature voice, not a human one: each syllable is built from the letters it is saying, with its words shown in a bubble. What it says comes from the pieces it has eaten, never from a fixed script. It speaks after meals, when poked, and on its own when things go quiet. Each creature gets its own pitch and rhythm.
+- **Narrator:** tells the opening story only. For now it is an AI voice, and the settings say so. A person's recording can replace the six files in `public/voice/`.
+- **No constant background sound.** The author found the rain loop annoying.
 - **Music:** one short tune. Night 1 has a single note of it, and each night adds more until it is complete at the ending.
 - Muted by one button, and never needed to solve anything.
 

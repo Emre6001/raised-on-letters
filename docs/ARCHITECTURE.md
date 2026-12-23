@@ -47,6 +47,8 @@ src/
   audio/      sounds and the growing tune
   app/        start-up, moving between nights, saving
 content/      letters, puzzle settings, hints, as data files
+public/voice/ the narrator's recordings
+tools/voice/  makes those recordings, not part of the game
 data/         prepared datasets with their licences, kept apart from the code
 training/     Python and Colab notebooks
 tests/        rule tests, NLP checks, browser play-throughs

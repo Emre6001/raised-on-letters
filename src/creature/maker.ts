@@ -304,7 +304,7 @@ export async function openMaker(
       if (!known) askQuirk();
       make('p', 'problem', form).setAttribute('role', 'alert');
       const row = make('div', 'row', form);
-      const go = make('button', 'main', row, 'Bring it out');
+      const go = make('button', 'main', row, 'Start Night 1');
       go.type = 'submit';
       button(row, 'Back', () => {
         step(look ? 'look' : 'draw');

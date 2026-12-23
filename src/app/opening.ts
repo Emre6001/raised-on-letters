@@ -1,23 +1,23 @@
 import content from '../../content/opening.json';
 import { INKS } from '../engraving/inks';
 import { wait } from '../ui/motion';
-import { readingTime } from '../ui/reading';
 import type { Room } from '../ui/room';
 
 const GAP = 5;
 const STEP = 8;
 
+type Lamp = { x: number; y: number; wide: number; tall: number };
+
 /** The dark, printed like everything else: lines that grow thicker away from the lamp. */
-function paintDark(canvas: HTMLCanvasElement, lamp: { x: number; y: number }) {
+function paintDark(canvas: HTMLCanvasElement, lamp: Lamp) {
   const { innerWidth: w, innerHeight: h } = window;
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
-  const reach = Math.max(230, Math.min(w * 0.36, 460));
   g.strokeStyle = INKS.counter.world;
   for (let y = 0; y < h + GAP; y += GAP)
     for (let x = 0; x < w; x += STEP) {
-      const away = Math.hypot((x - lamp.x) / reach, (y - lamp.y) / (reach * 0.72));
+      const away = Math.hypot((x - lamp.x) / lamp.wide, (y - lamp.y) / lamp.tall);
       const dark = Math.min(1, Math.max(0, (away - 0.75) / 0.75));
       if (!dark) continue;
       g.lineWidth = dark * (GAP + 1);
@@ -35,10 +35,20 @@ export function darken(room: Room) {
   dark.setAttribute('aria-hidden', 'true');
   room.desk.append(dark);
   const paint = () => {
-    const { left, top, width, height } = (
-      room.desk.querySelector('.sheet') ?? room.corner
-    ).getBoundingClientRect();
-    paintDark(dark, { x: left + width / 2, y: top + height / 2 });
+    // The lamp reaches the creature and the scrap in front of it
+    const boxes = [room.corner, room.desk.querySelector('.sheet') ?? room.corner].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const left = Math.min(...boxes.map((b) => b.left));
+    const right = Math.max(...boxes.map((b) => b.right));
+    const top = Math.min(...boxes.map((b) => b.top));
+    const bottom = Math.max(...boxes.map((b) => b.bottom));
+    paintDark(dark, {
+      x: (left + right) / 2,
+      y: (top + bottom) / 2,
+      wide: (right - left) * 0.62,
+      tall: Math.max(170, (bottom - top) * 0.6),
+    });
   };
   const waiting = new MutationObserver(() => {
     if (!room.desk.querySelector('.sheet')) return;
@@ -49,35 +59,34 @@ export function darken(room: Room) {
   paint();
   addEventListener('resize', paint);
   return {
-    /** The lights come on and the game says its name. */
+    /** The lights come on. */
     async light() {
       waiting.disconnect();
       removeEventListener('resize', paint);
       dark.classList.add('lit');
-      room.message('');
-      const title = showTitle(room, content.night1);
-      // The end of the tearing drag, or a stray second click, does not count
-      await wait(1000);
-      await Promise.race([wait(readingTime(content.night1)), pressed()]);
-      title.remove();
-      dark.remove();
+      await wait(700);
+      setTimeout(() => dark.remove(), 900);
     },
   };
 }
 
-/** A click or key anywhere, for players who do not want to wait. */
-const pressed = () =>
-  new Promise<void>((done) => {
-    const go = () => {
-      removeEventListener('pointerdown', go);
-      removeEventListener('keydown', go);
+/** The first screen: the name of the game and one button. */
+export function showStart(host: HTMLElement): Promise<void> {
+  const sheet = titleSheet(host, content.about);
+  const start = document.createElement('button');
+  start.type = 'button';
+  start.className = 'main';
+  start.textContent = content.start;
+  sheet.append(start);
+  return new Promise((done) => {
+    start.addEventListener('click', () => {
+      sheet.remove();
       done();
-    };
-    addEventListener('pointerdown', go);
-    addEventListener('keydown', go);
+    });
   });
+}
 
-function showTitle(room: Room, line: string): HTMLElement {
+function titleSheet(host: HTMLElement, line: string): HTMLElement {
   const sheet = document.createElement('div');
   sheet.className = 'sheet title unfold';
   const name = document.createElement('h1');
@@ -85,7 +94,7 @@ function showTitle(room: Room, line: string): HTMLElement {
   const under = document.createElement('p');
   under.textContent = line;
   sheet.append(name, under);
-  room.desk.append(sheet);
+  host.append(sheet);
   return sheet;
 }
 
@@ -95,7 +104,7 @@ export function choose<T extends string>(
   line: string,
   choices: [T, string][],
 ): Promise<T> {
-  const sheet = showTitle(room, line);
+  const sheet = titleSheet(room.desk, line);
   const row = document.createElement('div');
   row.className = 'row';
   sheet.append(row);

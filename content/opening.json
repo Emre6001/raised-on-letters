@@ -1,17 +1,18 @@
 {
   "title": "Raised on Letters",
-  "night1": "Night 1. The post office is closed, and something in the mail bag is hungry.",
+  "about": "A game about how computers learn to read.",
+  "start": "Start",
   "waiting": "{name} is waiting for you.",
-  "waitingBag": "Something is still in the mail bag.",
   "between": "Night 1 is over. Night 2 is still being built.",
   "erase": "This erases {name} for good.",
-  "eraseBag": "This starts the night again from the first scrap.",
+  "eraseBag": "This erases everything and starts again.",
   "settings": {
     "sound": "Sound",
     "calm": "Less motion",
     "quirk": "Change its quirk",
     "quirkLater": "You can change its quirk between nights.",
     "notKept": "This browser does not keep your game, so closing the page ends it.",
-    "eraseAll": "Erase everything"
+    "eraseAll": "Erase everything",
+    "narrator": "The narrator is an AI voice (Kokoro)."
   }
 }

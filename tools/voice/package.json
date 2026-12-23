@@ -1,0 +1,12 @@
+{
+  "name": "voice-tool",
+  "private": true,
+  "type": "module",
+  "description": "Records the narrator on this computer. Not part of the game.",
+  "scripts": {
+    "record": "node record.mjs && python -I encode.py"
+  },
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}

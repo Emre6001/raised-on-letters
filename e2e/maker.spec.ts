@@ -80,14 +80,14 @@ test('draw, finish, name it, choose a card', async ({ page, hasTouch }) => {
   await press(page, 'Keep it');
   await expect(page.getByRole('radio')).toHaveCount(6);
   await expect(page.getByRole('radio', { name: /No quirk/ })).toBeChecked();
-  await press(page, 'Bring it out');
+  await press(page, 'Start Night 1');
   await expect(page.getByRole('alert')).toContainText('name');
   await page.getByLabel('Its name').fill('Mırıl');
-  await press(page, 'Bring it out');
+  await press(page, 'Start Night 1');
   await expect(page.getByRole('alert')).toContainText('one word');
   await page.getByLabel(/sentences about it/).fill('It likes rain.');
   await page.locator('.card', { hasText: 'Forgetful' }).click();
-  await press(page, 'Bring it out');
+  await press(page, 'Start Night 1');
   const creature = await made(page);
   expect(creature).toMatchObject({ name: 'Mırıl', about: 'It likes rain.', quirk: 'forgetful' });
   expect(creature.strokes).toHaveLength(3);
@@ -127,7 +127,7 @@ test('clicking the creature moves its eye, and it stays on the body', async ({
   await press(page, 'Keep it');
   await page.getByLabel('Its name').fill('Ada');
   await page.getByLabel(/sentences about it/).fill('Hello.');
-  await press(page, 'Bring it out');
+  await press(page, 'Start Night 1');
   const creature = (await made(page)) as unknown as { eye: [number, number] };
   expect(creature.eye[0]).toBeGreaterThan(245);
   expect(creature.eye[1]).toBeGreaterThan(90);
@@ -154,7 +154,7 @@ test('a ready-made creature needs only the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Its name')).toHaveValue('Tib');
   await expect(page.getByRole('radio')).toHaveCount(0);
-  await tabTo('Bring it out');
+  await tabTo('Start Night 1');
   await page.keyboard.press('Enter');
   expect(await made(page)).toMatchObject({ name: 'Tib', quirk: 'forgetful', readymade: 'tib' });
 });
@@ -182,7 +182,7 @@ test('a hidden quirk is never written on the page', async ({ page, hasTouch }) =
   await page.getByLabel('Its name').fill('Ada');
   await page.getByLabel(/sentences about it/).fill('Hello.');
   await page.locator('.card', { hasText: 'Surprise me' }).click();
-  await press(page, 'Bring it out');
+  await press(page, 'Start Night 1');
   const { card, quirk } = await made(page);
   expect(card).toBe('surprise');
   expect(await page.locator('main').innerHTML()).not.toContain(quirk);

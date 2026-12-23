@@ -5,3 +5,8 @@ playwright-report
 .superpowers
 .claude/skills
 .claude/settings.local.json
+
+# Voice tool: packages, model and raw recordings
+tools/voice/node_modules/
+tools/voice/model/
+tools/voice/raw/
