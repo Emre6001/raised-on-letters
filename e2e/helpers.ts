@@ -54,3 +54,23 @@ export async function tearByDragging(page: Page, piece: string, touch: boolean) 
 
 export const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** How many pixels visibly differ. Exact bytes vary by a shade or two between equal frames. */
+export const visibleChange = (page: Page, before: Buffer, after: Buffer) =>
+  page.evaluate(
+    async (shots) => {
+      const [a, b] = await Promise.all(
+        shots.map(async (shot) => {
+          const image = await createImageBitmap(await (await fetch(shot)).blob());
+          const g = new OffscreenCanvas(image.width, image.height).getContext('2d');
+          g?.drawImage(image, 0, 0);
+          return g?.getImageData(0, 0, image.width, image.height).data ?? [];
+        }),
+      );
+      let changed = 0;
+      for (let i = 0; i < (a?.length ?? 0); i += 4)
+        if (Math.abs((a?.[i] ?? 0) - (b?.[i] ?? 0)) > 24) changed++;
+      return changed;
+    },
+    [before, after].map((shot) => `data:image/png;base64,${shot.toString('base64')}`),
+  );

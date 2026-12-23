@@ -1,0 +1,486 @@
+import content from '../../content/night1.json';
+import { sound, type Voice } from '../audio/sound';
+import type { Puppet } from '../creature/puppet';
+import { babble } from '../creature/speech';
+import { cost, findAll } from '../nlp/pieces';
+import { makeRng } from '../nlp/rng';
+import {
+  act,
+  hint,
+  letterOf,
+  type N1Action,
+  type N1Event,
+  type Refusal,
+  savings,
+  start,
+} from '../rules/night1';
+import { createHints } from '../ui/hints';
+import { createLetter, type LetterView } from '../ui/letter';
+import { openMail } from '../ui/mail';
+import { wait } from '../ui/motion';
+import { createDawnBar, createPockets } from '../ui/pockets';
+import type { Room } from '../ui/room';
+import { paintBag } from './counter';
+
+const text = content.messages;
+const fill = (message: string, values: Record<string, string | number>) =>
+  message.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
+
+/** After this long without anything happening it says something by itself. */
+const QUIET_MS = 13_000;
+const SNORE_MS = 4_200;
+
+export type SceneContext = {
+  room: Room;
+  puppet: Puppet;
+  voice: Voice;
+  seed: number;
+  save(progress: { pieces: string[]; eaten: string[] }): void;
+};
+
+/** Plays the first night. Resolves when the player leaves its last page. */
+export async function runNight1(
+  { room, puppet, voice, seed, save }: SceneContext,
+  hooks: { onFirstWords(): Promise<void> },
+): Promise<{ pieces: string[]; eaten: string[] }> {
+  const rng = makeRng(seed);
+  const hints = createHints();
+  const eaten: string[] = [];
+  let state = start();
+  let view: LetterView | null = null;
+  /** While something plays out, nothing the player presses changes the rules. */
+  let busy = true;
+  let lastSound = performance.now();
+  let left = false;
+
+  const bag = paintBag();
+  bag.className = 'bag';
+  room.corner.append(bag);
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  foot.style.visibility = 'hidden';
+  room.desk.append(foot);
+  const pockets = createPockets(foot, (piece) => void drop(piece));
+  const bar = createDawnBar(foot);
+  const button = (label: string, className: string, onPress: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = className;
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      sound.unlock();
+      onPress();
+    });
+    foot.append(b);
+    return b;
+  };
+  const hintButton = button('Hint', '', showHint);
+  const eatButton = button('Let it eat', 'main', () => void eat());
+
+  const send = (action: N1Action): N1Event[] => {
+    const result = act(state, action);
+    state = result.state;
+    return result.events;
+  };
+  const has = (events: N1Event[], type: N1Event['type']) => events.some((e) => e.type === type);
+  const noted = () => {
+    lastSound = performance.now();
+  };
+
+  function show() {
+    const letter = letterOf(state);
+    const usable = !busy && !letter.locked;
+    pockets.show(
+      state.pieces.map((piece) => ({ piece, saves: savings(state, piece) })),
+      letter.pockets,
+      usable,
+    );
+    bar.show(cost(letter.text, state.pieces), letter.limit);
+    eatButton.disabled = busy;
+    hintButton.disabled = !usable;
+    hintButton.hidden = letter.locked;
+  }
+  function setBusy(on: boolean) {
+    busy = on;
+    show();
+    if (!on) noted();
+  }
+
+  // What the creature does
+
+  const talk = () => {
+    noted();
+    room.speak(babble(state.pieces, eaten, rng), voice, puppet);
+  };
+  const gulp = (i: number) => {
+    sound.gulp(i);
+    puppet.bounce('gulp');
+  };
+  const yawn = () => {
+    noted();
+    sound.yawn();
+    room.bubble('aaaawh', 1500);
+    puppet.setMood('sleepy');
+    puppet.chew(true);
+    return wait(1100).then(() => {
+      puppet.chew(false);
+      puppet.setMood(state.asleep ? 'asleep' : 'awake');
+    });
+  };
+  const snore = () => {
+    noted();
+    sound.snore();
+    room.bubble('zzz', 1500);
+  };
+  const wake = async () => {
+    puppet.setMood('startled');
+    puppet.bounce('wake');
+    room.speak('oh', voice, puppet);
+    room.message(text.awake);
+    await wait(900);
+    puppet.setMood('awake');
+  };
+  async function swallowPiece(piece: string) {
+    puppet.chew(true);
+    const count = (await view?.flyTo(piece, puppet.mouthAt, gulp)) ?? 0;
+    puppet.chew(false);
+    return count;
+  }
+
+  // A letter arrives
+
+  async function nextLetter() {
+    busy = true;
+    const letter = letterOf(state);
+    const again = state.opened.includes(letter.id);
+    if (state.phase === 'mail') {
+      if (letter.mail && !again) {
+        foot.style.visibility = 'hidden';
+        room.message(letter.mail.say);
+        const opening = openMail(room.desk, letter.mail, () => {
+          puppet.chew(true);
+          setTimeout(() => puppet.chew(false), 450);
+        });
+        const envelope = room.desk.querySelector<HTMLElement>('.envelope');
+        if (envelope) room.offerFocus(envelope);
+        await opening;
+      }
+      send({ type: 'open' });
+    }
+    const unknown = letter.id === 'island';
+    view = createLetter(room.desk, {
+      text: letter.text,
+      mark: letter.locked ? (unknown ? 'Unknown language' : 'Do not tear') : undefined,
+      look: state.phase === 'scrap' ? 'scrap' : unknown ? 'old' : undefined,
+      onTear: (piece) => void tear(piece),
+      onLocked: () => {
+        if (busy) return;
+        for (const e of send({ type: 'tear', text: '' }))
+          if (e.type === 'refused') refuse(e.reason);
+        if (unknown) room.speak('?', voice, puppet);
+      },
+      preview,
+    });
+    view.setLocked(letter.locked);
+    sound.paper();
+    const scrap = state.phase === 'scrap';
+    foot.style.visibility = scrap ? 'hidden' : 'visible';
+    room.message(again ? (letter.locked ? text.again : text.back) : letter.say);
+    show();
+    if (scrap) {
+      await nibble();
+      return;
+    }
+    if (state.pieces.length) {
+      // What it learned before works here too: the old pieces tear themselves loose
+      await wait(1100);
+      for (let i = 0; i < state.pieces.length; i++) {
+        view.show(state.pieces.slice(0, i + 1));
+        await swallowPiece(state.pieces[i] as string);
+      }
+    }
+    setBusy(false);
+    room.offerFocus(
+      letter.locked ? eatButton : (view.element.querySelector('.words') as HTMLElement),
+    );
+    if (unknown) room.speak('?', voice, puppet);
+  }
+
+  /** Before any lesson, it shows its problem: one letter at a time. */
+  async function nibble() {
+    busy = false;
+    await wait(900);
+    if (state.phase !== 'scrap') return;
+    const crumbs = [...(view?.element.querySelectorAll('.ch') ?? [])].slice(0, 3);
+    for (const crumb of crumbs) {
+      if (state.phase !== 'scrap') return;
+      crumb.classList.add('now');
+      puppet.chew(true);
+      sound.crumb();
+      await wait(230);
+      crumb.classList.replace('now', 'done');
+      puppet.chew(false);
+      await wait(330);
+    }
+    for (const crumb of crumbs) crumb.classList.remove('done');
+    if (state.phase === 'scrap') room.message(text.help);
+  }
+
+  // What the player does
+
+  function preview(piece: string) {
+    const { pockets: size } = letterOf(state);
+    const copies = `${piece} ×${findAll(letterOf(state).text, piece).length}`;
+    const room = !state.pieces.includes(piece) && state.pieces.length < size;
+    const saved = room && state.phase !== 'scrap' ? savings(state, piece) : 0;
+    return saved > 0 ? `${copies}, saves ${saved}` : copies;
+  }
+
+  const refusals: Record<Refusal, string | null> = {
+    short: text.short,
+    absent: text.short,
+    known: text.known,
+    full: text.full,
+    wax: text.wax,
+    language: text.language,
+    asleep: text.asleep,
+    closed: null,
+  };
+  function refuse(reason: Refusal, piece = '') {
+    const message = refusals[reason];
+    if (message) room.message(fill(message, { piece }));
+    if (reason === 'full') pockets.refuse();
+    if (reason === 'asleep') snore();
+    else sound.thud();
+  }
+
+  async function tear(piece: string) {
+    if (busy) return;
+    const scrap = state.phase === 'scrap';
+    const events = send({ type: 'tear', text: piece });
+    for (const e of events) if (e.type === 'refused') refuse(e.reason, piece);
+    const tore = events.find((e) => e.type === 'tore');
+    if (!tore) return;
+    setBusy(true);
+    view?.show(scrap ? [tore.piece] : state.pieces);
+    await swallowPiece(tore.piece);
+    if (scrap) {
+      await wait(500);
+      view?.remove();
+      await nextLetter();
+      return;
+    }
+    const message = tore.count > 1 ? text.tore : tore.count ? text.toreOnce : text.covered;
+    room.message(fill(message, { piece: tore.piece, count: tore.count }));
+    if (tore.count > 4)
+      room.speak(['mmm', 'oh', 'more'][Math.floor(rng() * 3)] ?? 'mmm', voice, puppet);
+    if (has(events, 'wokeUp')) await wake();
+    setBusy(false);
+  }
+
+  async function drop(piece: string) {
+    if (busy) return;
+    const events = send({ type: 'drop', piece });
+    if (!has(events, 'dropped')) return;
+    sound.spit();
+    view?.show(state.pieces);
+    show();
+    noted();
+    if (has(events, 'wokeUp')) {
+      setBusy(true);
+      await wake();
+      setBusy(false);
+    }
+  }
+
+  function showHint() {
+    if (busy) return;
+    noted();
+    const swap = hint(state);
+    if (!swap) {
+      room.message(text.hintNone);
+      return;
+    }
+    sound.glance();
+    const level = hints.next(swap);
+    view?.wiggle(swap.tear, level !== 'glance');
+    if (level === 'glance') room.message(text.hintGlance);
+    else if (level === 'nudge') {
+      const copies = findAll(letterOf(state).text, swap.tear).length;
+      room.message(copies > 1 ? text.hintNudge : text.hintNudgeOnce);
+    } else
+      room.message(
+        fill(swap.drop ? text.hintSwap : text.hintShow, {
+          tear: swap.tear,
+          drop: swap.drop ?? '',
+        }),
+      );
+  }
+
+  async function eat() {
+    if (busy) return;
+    const letter = letterOf(state);
+    const events = send({ type: 'eat' });
+    for (const e of events) if (e.type === 'refused') refuse(e.reason);
+    if (has(events, 'refused')) return;
+    // The rules have decided already. From here on it is only shown.
+    busy = true;
+    eatButton.disabled = hintButton.disabled = true;
+    const choked = has(events, 'choked');
+    let open = false;
+    await view?.eatLetters(
+      (bites) => {
+        open = !open;
+        puppet.chew(open);
+        sound.crumb();
+        bar.show(bites, letter.limit, true);
+      },
+      letter.limit,
+      choked ? { upTo: 0.55, pace: 95 } : undefined,
+    );
+    puppet.chew(false);
+    if (choked) await choke(letter.text);
+    else if (has(events, 'dawn')) await dawn(letter.id);
+    else await passed(letter.id, letter.text, has(events, 'climbedOut'));
+  }
+
+  async function dawn(id: string) {
+    sound.thud();
+    room.dawn(true);
+    room.message(text.dawn);
+    await yawn();
+    snore();
+    await wait(1500);
+    room.dawn(false);
+    if (id === 'wax') {
+      view?.remove();
+      await nextLetter();
+      return;
+    }
+    view?.show(state.pieces);
+    setBusy(false);
+    room.message(text.swap);
+    room.offerFocus(view?.element.querySelector('.words') as HTMLElement);
+  }
+
+  async function passed(id: string, letter: string, climbedOut: boolean) {
+    eaten.push(letter);
+    save({ pieces: state.pieces, eaten });
+    puppet.chew(true);
+    await view?.swallowInto(puppet.mouthAt);
+    puppet.chew(false);
+    puppet.bounce('swallow');
+    puppet.setMood('proud');
+    sound.tune(Math.min(eaten.length, 4));
+    if (climbedOut) {
+      bag.classList.add('gone');
+      void puppet.setPlace('floor');
+      room.message(text.climbed);
+      await wait(1000);
+      talk();
+      await wait(2200);
+      await hooks.onFirstWords();
+    } else if (id === 'king') {
+      room.message(text.ate);
+      await wait(1500);
+      room.message(text.king);
+      talk();
+    } else {
+      room.message(id === 'wax' ? text.passed : text.lighthouse);
+      talk();
+    }
+    // The wax letter earns the word the whole night was about, so it stays longer
+    await wait(climbedOut ? 400 : id === 'wax' ? 5000 : 3000);
+    puppet.setMood('awake');
+    view?.remove();
+    await nextLetter();
+  }
+
+  async function choke(island: string) {
+    puppet.chew(true);
+    await view?.swallowInto(puppet.mouthAt, async () => {
+      puppet.chew(false);
+      puppet.setMood('confused');
+      await wait(500);
+      for (let i = 0; i < 3; i++) {
+        sound.choke();
+        puppet.chew(true);
+        await wait(110);
+        puppet.chew(false);
+        await wait(150);
+      }
+      puppet.chew(true);
+      sound.slide();
+    });
+    puppet.chew(false);
+    room.message(text.choked);
+    await wait(1800);
+    ending(island);
+  }
+
+  // The last page
+
+  let leave = () => {};
+  const finished = new Promise<void>((done) => {
+    leave = done;
+  });
+
+  function ending(island: string) {
+    const perWord = (letter: string) =>
+      cost(letter, state.pieces) / letter.split(/\s+/).filter(Boolean).length;
+    const last = perWord(eaten.at(-1) ?? island).toFixed(1);
+    const now = perWord(island).toFixed(1);
+    view?.remove();
+    foot.style.visibility = 'hidden';
+    const page = document.createElement('div');
+    page.className = 'sheet ending unfold';
+    for (const line of [
+      fill(text.endCompare, { last, now, why: Number(now) > Number(last) ? text.endWhy : '' }),
+      text.endTokens,
+    ]) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      page.append(p);
+    }
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'main';
+    again.textContent = 'Play again';
+    again.addEventListener('click', () => {
+      page.remove();
+      leave();
+    });
+    page.append(again);
+    room.desk.append(page);
+    room.offerFocus(again);
+  }
+
+  room.onPoke(() => {
+    if (left) return;
+    if (state.asleep) snore();
+    else if (!busy || state.phase === 'mail') talk();
+  });
+  const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
+  addEventListener('pointermove', look);
+  const quiet = setInterval(() => {
+    if (busy || document.hidden || state.phase !== 'reading') return;
+    const silence = performance.now() - lastSound;
+    if (state.asleep) {
+      if (silence > SNORE_MS) snore();
+    } else if (silence > QUIET_MS && state.pieces.length) {
+      const { limit, text: letter } = letterOf(state);
+      if (limit !== null && cost(letter, state.pieces) > limit) void yawn();
+      else talk();
+    }
+  }, 1000);
+
+  await puppet.setPlace('bag');
+  await nextLetter();
+  await finished;
+  left = true;
+  clearInterval(quiet);
+  removeEventListener('pointermove', look);
+  foot.remove();
+  bag.remove();
+  return { pieces: state.pieces, eaten };
+}

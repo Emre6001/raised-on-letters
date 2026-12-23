@@ -72,7 +72,8 @@ button:disabled {
 .game {
   position: relative;
   min-height: 100svh;
-  overflow: hidden;
+  /* Not hidden: a hidden box can still be scrolled by moving the focus */
+  overflow: clip;
 }
 
 .backdrop {
@@ -138,12 +139,15 @@ button:disabled {
   bottom: -6px;
   height: 52%;
   transform: translateX(-46%);
-  transition: transform 0.9s cubic-bezier(0.5, 0, 0.8, 0.4);
+  transition:
+    transform 0.9s cubic-bezier(0.5, 0, 0.8, 0.4),
+    visibility 0s 0.9s;
   pointer-events: none;
 }
 
 .bag.gone {
   transform: translate(-46%, 150%);
+  visibility: hidden;
 }
 
 .says {
@@ -193,6 +197,8 @@ button:disabled {
   background: none;
   cursor: crosshair;
   touch-action: none;
+  /* No bold italic is loaded, and a faked one leaves holes in the letters */
+  font-weight: 400;
 }
 
 .envelope svg {
@@ -235,6 +241,10 @@ button:disabled {
   justify-self: center;
   font-size: clamp(36px, 5.2vw, 66px);
   padding: 14px 34px;
+}
+
+.sheet.locked {
+  padding-bottom: 34px;
 }
 
 .sheet.old {
@@ -448,5 +458,187 @@ button:disabled {
   /* Without the shake a hint still has to be seen */
   .wiggle {
     box-shadow: inset 0 -4px 0 var(--accent);
+  }
+}
+
+/* Under the letter: what it remembers, how long it needs, and the two choices */
+
+.foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  background: var(--paper);
+  padding: 12px 16px;
+}
+
+.pockets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pocket {
+  min-width: 70px;
+  height: 52px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0 10px;
+  border: 2px dashed var(--faint);
+  background: none;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.pocket.full {
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.pocket.full:disabled {
+  opacity: 1;
+}
+
+.pocket.weak {
+  background: repeating-linear-gradient(45deg, #9e1c36 0 6px, #7d3a48 6px 9px);
+}
+
+.pocket small {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.night {
+  flex: 1 1 240px;
+}
+
+.night.endless {
+  visibility: hidden;
+}
+
+.bar {
+  position: relative;
+  height: 18px;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.bites {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+
+.bites.over {
+  background: repeating-linear-gradient(45deg, var(--accent) 0 7px, #fff 7px 11px);
+}
+
+.dawn-line {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 8px;
+  margin-left: -4px;
+  background: var(--ink);
+  border: solid #fff;
+  border-width: 0 2px;
+}
+
+.ending {
+  font-size: 22px;
+}
+
+.ending p {
+  margin: 0 0 14px;
+  max-width: 46ch;
+}
+
+@media (max-width: 1100px) {
+  .foot {
+    gap: 8px 12px;
+  }
+
+  .pocket {
+    min-width: 54px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 800px) {
+  .foot {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .pockets,
+  .night {
+    flex: 1 1 100%;
+    gap: 5px;
+  }
+
+  .foot > button {
+    flex: 1;
+  }
+
+  /* Room for three lines, so the creature does not jump when the text changes */
+  .top {
+    align-items: start;
+    min-height: 80px;
+  }
+
+  .night.endless {
+    display: none;
+  }
+
+  .pocket {
+    flex: 1 1 0;
+    min-width: min-content;
+    max-width: 110px;
+    height: 46px;
+    padding: 0 4px;
+    font-size: 17px;
+  }
+
+  .pocket small {
+    font-size: 13px;
+  }
+
+  .mute {
+    white-space: nowrap;
+  }
+
+  .ending {
+    font-size: 20px;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 801px) {
+  .foot {
+    padding: 6px 12px;
+  }
+
+  .pocket {
+    height: 46px;
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 800px) and (max-height: 740px) {
+  .corner {
+    height: 135px;
+  }
+
+  .sheet {
+    padding: 10px 12px;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .top {
+    min-height: 74px;
   }
 }

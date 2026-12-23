@@ -44,7 +44,7 @@ function drawFront(mail: Mail): string {
     <text x="70" y="212" xml:space="preserve" opacity="${mail.old ? 0.7 : 1}">${name}</text>
     <text x="92" y="254" xml:space="preserve" opacity="${mail.old ? 0.45 : 1}">${street}</text></g>`;
   const label = `<g transform="rotate(-5 420 285)"><rect x="318" y="262" width="236" height="42" fill="${paper}" stroke="var(--accent)" stroke-width="3"/>
-    <text x="436" y="290" text-anchor="middle" font-size="21" fill="var(--accent)">${escapeText(mail.reason)}</text></g>`;
+    <text x="436" y="290" text-anchor="middle" font-size="21" font-weight="700" fill="var(--accent)">${escapeText(mail.reason)}</text></g>`;
   const wax = mail.wax
     ? `<path d="M300 8c26-3 42 14 45 36s-10 46-41 50-52-16-51-43 20-40 47-43z" fill="var(--accent)"/>
     <g fill="none" stroke="var(--paper)" stroke-width="1.8"><circle cx="299" cy="51" r="31"/><circle cx="299" cy="51" r="26"/><circle cx="299" cy="51" r="21"/><path d="M287 62l5-22h14l5 22zM293 38l6-7 6 7"/></g>`

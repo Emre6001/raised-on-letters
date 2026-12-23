@@ -10,7 +10,7 @@ export default defineConfig({
   outputDir: 'test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  workers: process.env.CI ? 2 : 3,
+  workers: process.env.CI ? 2 : 5,
   timeout: 20_000,
   use: { baseURL: 'http://localhost:5174/' },
   webServer: {
