@@ -48,8 +48,9 @@ export async function playIntro(room: Room, title: (host: HTMLElement) => Promis
   canvas.setAttribute('aria-hidden', 'true');
   intro.append(canvas);
   room.root.append(intro);
-  // The letters in the pictures need the font
-  await document.fonts.load('30px Alegreya').catch(() => {});
+  // The letters and the sign in the pictures need the font
+  const fonts = ['30px Alegreya', 'bold 30px Alegreya'].map((f) => document.fonts.load(f));
+  await Promise.all(fonts).catch(() => {});
   const scenes = paintIntro();
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
 
