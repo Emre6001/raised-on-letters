@@ -1,0 +1,76 @@
+import { checkSaved, type SavedCreature } from '../creature/creature';
+import { isOut, LETTERS } from '../rules/night1';
+
+export type Save = {
+  version: 1;
+  seed: number;
+  creature: SavedCreature | null;
+  night: 1 | 2 | 'done';
+  /** The letter of Night 1 that arrives next. */
+  letter: number;
+  pieces: string[];
+  eaten: string[];
+  bestLine: string;
+  muted: boolean;
+  /** Less motion. Null follows the device. */
+  calm: boolean | null;
+};
+
+const KEY = 'raised-on-letters';
+
+export const fresh = (): Save => ({
+  version: 1,
+  seed: Date.now() % 2 ** 31,
+  creature: null,
+  night: 1,
+  letter: 0,
+  pieces: [],
+  eaten: [],
+  bestLine: '',
+  muted: false,
+  calm: null,
+});
+
+const isTexts = (list: unknown): list is string[] =>
+  Array.isArray(list) && list.every((t) => typeof t === 'string');
+
+/** A save is believed only when every part of it makes sense. */
+function check(saved: unknown): Save | null {
+  if (typeof saved !== 'object' || !saved) return null;
+  const s = saved as Save;
+  const creature = checkSaved(s.creature);
+  const sound =
+    s.version === 1 &&
+    Number.isFinite(s.seed) &&
+    [1, 2, 'done'].includes(s.night) &&
+    Number.isInteger(s.letter) &&
+    s.letter >= 0 &&
+    s.letter < LETTERS.length &&
+    isTexts(s.pieces) &&
+    isTexts(s.eaten) &&
+    typeof s.bestLine === 'string' &&
+    typeof s.muted === 'boolean' &&
+    (s.calm === null || typeof s.calm === 'boolean') &&
+    (creature !== null || (s.creature === null && s.night === 1 && !isOut(s.letter)));
+  return sound ? s : null;
+}
+
+/** What was kept, or a new game when there is nothing or it is damaged. */
+export function load(storage: Storage | null): Save {
+  try {
+    return check(JSON.parse(storage?.getItem(KEY) ?? 'null')) ?? fresh();
+  } catch {
+    return fresh();
+  }
+}
+
+/** False when the browser refuses to keep it. The game goes on without. */
+export function store(storage: Storage | null, s: Save): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(KEY, JSON.stringify(s));
+    return true;
+  } catch {
+    return false;
+  }
+}

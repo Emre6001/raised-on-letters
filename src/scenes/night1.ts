@@ -8,12 +8,13 @@ import { makeRng } from '../nlp/rng';
 import {
   act,
   hint,
+  isOut,
   letterOf,
   type N1Action,
   type N1Event,
   type Refusal,
+  resume,
   savings,
-  start,
 } from '../rules/night1';
 import type { Quirk } from '../rules/quirks';
 import { createHints } from '../ui/hints';
@@ -40,18 +41,27 @@ export type Actor = {
   about: string;
 };
 
+export type Progress = { letter: number; pieces: string[]; eaten: string[] };
+
 export type SceneContext = {
   room: Room;
   /** Whoever is in the bag when the night starts. */
   actor: Actor;
   seed: number;
-  save(progress: { pieces: string[]; eaten: string[] }): void;
+  /** Where to begin: which letter arrives first and what it has learned before. */
+  from: Progress;
+  /** Called whenever a new letter is about to arrive. */
+  save(progress: Progress): void;
 };
 
 /** Plays the first night. Resolves when the player leaves its last page. */
 export async function runNight1(
-  { room, actor, seed, save }: SceneContext,
+  { room, actor, seed, from, save }: SceneContext,
   hooks: {
+    /** The first piece came loose, before the next letter arrives. */
+    onFirstBite(): Promise<void>;
+    /** The last page is up. */
+    onEnd(): void;
     /** The bag opens. Returns who climbs out, standing in the bag. */
     onFirstWords(say: () => string): Promise<Actor>;
   },
@@ -59,8 +69,8 @@ export async function runNight1(
   let { puppet, voice, quirk } = actor;
   const rng = makeRng(seed);
   const hints = createHints();
-  const eaten: string[] = [];
-  let state = start();
+  const eaten = [...from.eaten];
+  let state = resume(from.letter, from.pieces);
   let view: LetterView | null = null;
   /** While something plays out, nothing the player presses changes the rules. */
   let busy = true;
@@ -92,6 +102,7 @@ export async function runNight1(
   const hintButton = button('Hint', '', showHint);
   const eatButton = button('Let it eat', 'main', () => void eat());
 
+  const keep = () => save({ letter: state.index, pieces: state.pieces, eaten });
   const send = (action: N1Action): N1Event[] => {
     const result = act(state, action);
     state = result.state;
@@ -284,6 +295,8 @@ export async function runNight1(
     if (scrap) {
       await wait(500);
       view?.remove();
+      keep();
+      await hooks.onFirstBite();
       await nextLetter();
       return;
     }
@@ -382,7 +395,8 @@ export async function runNight1(
 
   async function passed(id: string, letter: string, climbedOut: boolean) {
     eaten.push(letter);
-    save({ pieces: state.pieces, eaten });
+    // Until it has a body there is nothing to come back to after this letter
+    if (!climbedOut) keep();
     puppet.chew(true);
     await view?.swallowInto(puppet.mouthAt);
     puppet.chew(false);
@@ -397,7 +411,7 @@ export async function runNight1(
       const born = await hooks.onFirstWords(() => babble(state.pieces, eaten, rng));
       ({ puppet, voice, quirk } = born);
       eaten.push(born.about);
-      save({ pieces: state.pieces, eaten });
+      keep();
       room.message(text.climbed);
       await wait(400);
       bag.classList.add('gone');
@@ -470,7 +484,7 @@ export async function runNight1(
     const again = document.createElement('button');
     again.type = 'button';
     again.className = 'main';
-    again.textContent = 'Play again';
+    again.textContent = 'Close the counter';
     again.addEventListener('click', () => {
       page.remove();
       leave();
@@ -478,6 +492,7 @@ export async function runNight1(
     page.append(again);
     room.desk.append(page);
     room.offerFocus(again);
+    hooks.onEnd();
   }
 
   room.onPoke(() => {
@@ -504,7 +519,9 @@ export async function runNight1(
     }
   }, 1000);
 
-  await puppet.setPlace('bag');
+  const out = isOut(state.index);
+  bag.classList.toggle('gone', out);
+  await puppet.setPlace(out ? 'floor' : 'bag');
   await nextLetter();
   await finished;
   left = true;

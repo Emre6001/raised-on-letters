@@ -70,25 +70,31 @@ const isPoint = (p: unknown): p is [number, number] =>
   Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 
 /** Null when anything is missing or wrong, so a damaged save never makes a broken creature. */
-export function revive(saved: unknown): Creature | null {
+export function checkSaved(saved: unknown): SavedCreature | null {
   if (typeof saved !== 'object' || !saved) return null;
   const s = saved as Record<string, unknown>;
   if (typeof s.name !== 'string' || typeof s.about !== 'string') return null;
   if (!CARDS.includes(s.card as QuirkCard) || !QUIRKS.includes(s.quirk as Quirk)) return null;
   if (s.readymade !== undefined)
-    return Object.hasOwn(READYMADE, String(s.readymade))
-      ? readymade(s.readymade as ReadymadeId, s.name, s.about)
-      : null;
+    return Object.hasOwn(READYMADE, String(s.readymade)) ? (saved as SavedCreature) : null;
   const { strokes, eye } = s;
-  if (!Array.isArray(strokes) || !isPoint(eye)) return null;
-  if (!strokes.length || !strokes.every((l) => Array.isArray(l) && l.length && l.every(isPoint)))
-    return null;
-  return drawn({
-    name: s.name,
-    about: s.about,
-    strokes,
-    eye,
-    card: s.card as QuirkCard,
-    quirk: s.quirk as Quirk,
-  });
+  if (!Array.isArray(strokes) || !strokes.length || !isPoint(eye)) return null;
+  return strokes.every((l) => Array.isArray(l) && l.length && l.every(isPoint))
+    ? (saved as SavedCreature)
+    : null;
 }
+
+export function revive(saved: unknown): Creature | null {
+  const s = checkSaved(saved);
+  if (!s) return null;
+  if ('strokes' in s) return drawn(s);
+  // The player may have changed its quirk since
+  return setQuirk(readymade(s.readymade, s.name, s.about), s.card, s.quirk);
+}
+
+export const setQuirk = (c: Creature, card: QuirkCard, quirk: Quirk): Creature => ({
+  ...c,
+  card,
+  quirk,
+  voice: voiceOf(quirk),
+});

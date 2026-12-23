@@ -448,17 +448,15 @@ button:disabled {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .unfold,
-  .wiggle,
-  .cut-here {
-    animation: none;
-  }
+.calm .unfold,
+.calm .wiggle,
+.calm .cut-here {
+  animation: none;
+}
 
-  /* Without the shake a hint still has to be seen */
-  .wiggle {
-    box-shadow: inset 0 -4px 0 var(--accent);
-  }
+/* Without the shake a hint still has to be seen */
+.calm .wiggle {
+  box-shadow: inset 0 -4px 0 var(--accent);
 }
 
 /* Under the letter: what it remembers, how long it needs, and the two choices */
@@ -607,7 +605,7 @@ button:disabled {
     font-size: 13px;
   }
 
-  .mute {
+  .settings-button {
     white-space: nowrap;
   }
 
@@ -873,4 +871,87 @@ button:disabled {
 /* The bag is empty while the player decides who was in it */
 .desk:has(.maker) .bag {
   visibility: hidden;
+}
+
+/* The opening: everything is dark except what the lamp reaches */
+
+.dark {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 1.4s;
+}
+
+.dark.lit {
+  opacity: 0;
+}
+
+.calm .dark {
+  transition: none;
+}
+
+.top,
+.sheet {
+  z-index: 2;
+}
+
+.title {
+  position: relative;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: clamp(44px, 6.4vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.title button {
+  font-size: 21px;
+}
+
+.title p {
+  margin: 14px 0 0;
+  max-width: 30ch;
+  font-size: 21px;
+}
+
+.message:empty {
+  visibility: hidden;
+}
+
+.settings {
+  width: min(460px, 100vw - 32px);
+  padding: 20px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.settings::backdrop {
+  background: rgb(14 48 63 / 70%);
+}
+
+.settings p {
+  margin: 12px 0 0;
+}
+
+.settings .cards {
+  margin-top: 14px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
 }

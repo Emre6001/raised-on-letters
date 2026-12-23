@@ -16,6 +16,8 @@ const make = <T extends keyof HTMLElementTagNameMap>(
 export type Room = {
   root: HTMLElement;
   desk: HTMLElement;
+  /** The row with the message, where buttons can be added. */
+  top: HTMLElement;
   /** Where the creature stands. */
   corner: HTMLElement;
   stage: Stage;
@@ -42,20 +44,6 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
   const top = make('div', 'top', desk);
   const message = make('p', 'message', top);
   message.setAttribute('role', 'status');
-  const mute = make('button', 'mute', top);
-  mute.type = 'button';
-  let muted = false;
-  const label = () => {
-    mute.textContent = muted ? 'Sound off' : 'Sound on';
-  };
-  label();
-  mute.addEventListener('click', () => {
-    muted = !muted;
-    sound.unlock();
-    sound.mute(muted);
-    label();
-  });
-
   const corner = make('div', 'corner', desk);
   const poke = make('button', 'poke', corner);
   poke.type = 'button';
@@ -82,6 +70,7 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
   return {
     root,
     desk,
+    top,
     corner,
     stage,
     message(text) {
@@ -98,10 +87,10 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
       if (keyboard) element.focus();
     },
     onPoke(fn) {
-      poke.addEventListener('click', () => {
+      poke.onclick = () => {
         sound.unlock();
         fn();
-      });
+      };
     },
   };
 }

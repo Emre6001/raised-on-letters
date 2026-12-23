@@ -117,9 +117,9 @@ export type Puppet = {
 export function createPuppet(
   stage: Stage,
   given: FigureShape,
-  o: { ink: string; corner: HTMLElement; place?: Place; calm?: boolean },
+  o: { ink: string; corner: HTMLElement; place?: Place; calm?: () => boolean },
 ): Puppet {
-  const calm = o.calm ?? false;
+  const calm = o.calm ?? (() => false);
   // Its own copy, because the face can change
   const shape = { ...given };
   const figure = stage.addFigure(shape, o.ink);
@@ -168,7 +168,7 @@ export function createPuppet(
     const look = LOOKS[mood];
     let [wide, tall] = look.stretch;
     let blink = false;
-    if (!calm) {
+    if (!calm()) {
       const time = now - started;
       const breath = (1 - Math.cos((time / 1000 / look.breath) * Math.PI)) / 2;
       wide *= 1 - 0.4 * look.depth * breath;
@@ -204,7 +204,8 @@ export function createPuppet(
     const step = Math.floor((performance.now() / 1000) * FPS);
     if (step !== last) {
       last = step;
-      draw();
+      // Without motion it is drawn only when something about it changes
+      if (!calm() || climb) draw();
     }
     request = requestAnimationFrame(loop);
   };
@@ -217,11 +218,11 @@ export function createPuppet(
   };
 
   draw();
-  if (calm) stage.onResize(draw);
-  else loop();
+  stage.onResize(draw);
+  loop();
   const changed = () => {
     // Without motion nothing else would redraw it
-    if (calm) draw();
+    if (calm()) draw();
   };
 
   return {
@@ -234,7 +235,7 @@ export function createPuppet(
       changed();
     },
     bounce(kind) {
-      if (!calm) bounce = { kind, from: performance.now() };
+      if (!calm()) bounce = { kind, from: performance.now() };
     },
     lookAt(x, y) {
       const [ex, ey] = point(shape.eye);
@@ -257,7 +258,7 @@ export function createPuppet(
     },
     setPlace(place) {
       const to = place === 'bag' ? IN_BAG : 0;
-      if (calm || to === lift) {
+      if (calm() || to === lift) {
         lift = to;
         draw();
         return Promise.resolve();

@@ -75,6 +75,13 @@ export const start = (): N1State => ({
   phase: 'scrap',
 });
 
+/** Whether it has left the mail bag by the time this letter arrives. */
+export const isOut = (index: number) => index > at('boat');
+
+/** The state in which a letter first arrives, for a player who comes back later. */
+export const resume = (index: number, pieces: readonly string[]): N1State =>
+  index ? { ...start(), index, pieces: [...pieces], phase: 'mail' } : start();
+
 const refuse = (state: N1State, reason: Refusal): N1Result => ({
   state,
   events: [{ type: 'refused', reason }],

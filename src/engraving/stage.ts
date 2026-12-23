@@ -1,4 +1,12 @@
-import { Application, Container, Graphics, isWebGLSupported } from 'pixi.js';
+import {
+  AccessibilitySystem,
+  Application,
+  Container,
+  extensions,
+  Graphics,
+  isWebGLSupported,
+} from 'pixi.js';
+import 'pixi.js/accessibility';
 import { engravePixels, heightOf } from './engrave';
 import { PAPER } from './inks';
 import { createEngravedMesh } from './shader';
@@ -77,6 +85,9 @@ function oncePerFrame(draw: () => void) {
     stop: () => cancelAnimationFrame(waiting),
   };
 }
+
+// Pixi adds a button for screen readers that leads nowhere here. The page has its own buttons.
+extensions.remove(AccessibilitySystem);
 
 async function webglStage(host: HTMLElement): Promise<Stage> {
   const app = new Application();

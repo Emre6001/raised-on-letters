@@ -115,6 +115,7 @@ export function createEngravedMesh(
     },
     destroy() {
       view.destroy();
+      shader.destroy();
       geometry.destroy();
       source.destroy();
     },

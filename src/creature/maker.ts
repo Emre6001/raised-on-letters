@@ -186,7 +186,7 @@ export async function openMaker(
           ink: INK,
           corner: result,
           place: 'floor',
-          calm: isCalm(),
+          calm: isCalm,
         })
       : null;
     result.classList.toggle('empty', !next);

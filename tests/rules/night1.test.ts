@@ -3,10 +3,12 @@ import { cost } from '../../src/nlp/pieces';
 import {
   act,
   hint,
+  isOut,
   LETTERS,
   type N1Action,
   type N1Event,
   type N1State,
+  resume,
   savings,
   start,
 } from '../../src/rules/night1';
@@ -232,4 +234,30 @@ test('300 random sessions never break the rules', () => {
       if (wasWax && letter(s)?.id === 'island') expect(spent).toBeLessThanOrEqual(62);
     }
   }
+});
+
+test('coming back starts the same letter exactly as it first arrived', () => {
+  let state = run(start(), tear('house'), { type: 'open' }, tear('ing')).state;
+  const seen: number[] = [];
+  for (const pieces of [['ing'], ['boat', 'house', 'keep'], GOOD, GOOD]) {
+    state = { ...state, pieces };
+    state = run(state, { type: 'eat' }).state;
+    if (state.phase !== 'mail') break;
+    expect({ ...resume(state.index, state.pieces), opened: state.opened }).toEqual(state);
+    seen.push(state.index);
+    state = run(state, { type: 'open' }).state;
+  }
+  expect(seen).toEqual([2, 3, 4, 5]);
+  expect(resume(0, [])).toEqual(start());
+});
+
+test('it is out of the bag only after the boat letter', () => {
+  expect(LETTERS.map((l, i) => [l.id, isOut(i)])).toEqual([
+    ['scrap', false],
+    ['king', false],
+    ['boat', false],
+    ['lighthouse', true],
+    ['wax', true],
+    ['island', true],
+  ]);
 });
