@@ -275,3 +275,20 @@ test('postcards with a torn rope are not said to hold', async ({ page }) => {
   await expect(page.locator('.postcards .snapped')).toHaveCount(torn);
   await expect(message(page)).toContainText(torn > 1 ? '2 ropes snapped' : 'one rope snapped');
 });
+
+test('nothing can be pressed before the letter has landed, on slow devices too', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    addEventListener('DOMContentLoaded', () => {
+      const slow = document.createElement('style');
+      slow.textContent = '.unfold { animation-duration: 2.2s !important; }';
+      document.head.append(slow);
+    });
+  });
+  await atHarbour(page);
+  const moving = await page
+    .locator('.sheet')
+    .evaluate((sheet) => sheet.getAnimations().filter((a) => a.playState === 'running').length);
+  expect(moving).toBe(0);
+});

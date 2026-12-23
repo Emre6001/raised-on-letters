@@ -40,12 +40,15 @@ test('after Night 2 both pages are there', async ({ page }) => {
   await expect(book(page)).toBeHidden();
 });
 
-test('the code can be copied', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the code can be copied', async ({ page, context, browserName }) => {
+  // Safari has no such permission: it allows a page to write after a press, and never to read
+  const canRead = browserName === 'chromium';
+  if (canRead) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await atHarbour(page);
   await page.reload();
   await press(page, 'Clerk’s notebook');
   await press(page, 'Copy the code');
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Counter');
+  if (canRead)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Counter');
 });

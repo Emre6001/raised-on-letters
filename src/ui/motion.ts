@@ -16,3 +16,10 @@ export function setCalm(calm: boolean | null) {
 
 device.addEventListener('change', mark);
 mark();
+
+/**
+ * Until something has finished moving into place. On a slow device that starts late, so counting
+ * milliseconds is not enough. Never longer than three seconds.
+ */
+export const landed = (e: HTMLElement) =>
+  Promise.race([Promise.allSettled(e.getAnimations().map((a) => a.finished)), wait(3000)]);

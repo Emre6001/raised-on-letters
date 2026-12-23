@@ -22,7 +22,7 @@ import { dials } from '../rules/quirks';
 import { bold } from '../ui/bold';
 import { createDial, type Dial } from '../ui/dial';
 import { createGapLetter, type GapLetter } from '../ui/gaps';
-import { wait } from '../ui/motion';
+import { landed, wait } from '../ui/motion';
 import { openNotebook } from '../ui/notebook';
 import type { Room } from '../ui/room';
 import { createRopes, type Point } from '../ui/rope';
@@ -241,7 +241,7 @@ export async function runNight2(o: Night2): Promise<void> {
     };
     room.message(fill(text.ropes, { before: before(0) }));
     setBusy(true);
-    await wait(700);
+    await Promise.all([wait(700), landed(letter.element)]);
     setBusy(false);
     tying.demonstrate();
     await allTied;
@@ -411,7 +411,7 @@ export async function runNight2(o: Night2): Promise<void> {
     setBusy(true);
     sound.paper();
     lightFor(preview);
-    await wait(700);
+    await Promise.all([wait(700), landed(letter.element)]);
     setBusy(false);
     await left;
     puppet.setMood('awake');
