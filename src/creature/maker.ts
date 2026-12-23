@@ -143,6 +143,7 @@ export async function openMaker(
   result.setAttribute('role', 'img');
   const stage = await createStage(result);
   const says = make('div', 'says', result);
+  const quirkLine = make('p', 'quirk', window_);
 
   let look: Look | null = null;
   let puppet: Puppet | null = null;
@@ -193,6 +194,12 @@ export async function openMaker(
         })
       : null;
     result.classList.toggle('empty', !next);
+    quirkLine.replaceChildren();
+    if (next?.id) {
+      const { name, caption } = content.cards[content.readymade[next.id].quirk as Quirk];
+      make('b', '', quirkLine, name);
+      quirkLine.append(`: ${caption.charAt(0).toLowerCase()}${caption.slice(1)}`);
+    }
     keep.disabled = !next;
     change.textContent = next?.id ? 'Draw my own' : 'Change the drawing';
     change.hidden = !next;
@@ -259,7 +266,7 @@ export async function openMaker(
       () => {
         show({ shape: READYMADE[id](), id });
         step('look');
-        room.message(content.cards[quirk as Quirk].caption);
+        room.message(text.chosen);
         demonstrate(quirk as Quirk);
         room.offerFocus(keep);
       },
@@ -268,6 +275,7 @@ export async function openMaker(
     const picture = portrait(READYMADE[id](), INK);
     picture.setAttribute('aria-hidden', 'true');
     thumb.append(picture, name);
+    make('small', '', thumb, content.cards[quirk as Quirk].name);
   }
 
   // Who is it?

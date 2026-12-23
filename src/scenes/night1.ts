@@ -497,7 +497,12 @@ export async function runNight1(
       text.endTokens,
     ]) {
       const p = document.createElement('p');
-      p.textContent = line;
+      // Words between ** are bold
+      for (const [i, part] of line.split('**').entries()) {
+        const b = document.createElement('b');
+        b.textContent = part;
+        p.append(i % 2 ? b : part);
+      }
       page.append(p);
     }
     const again = document.createElement('button');

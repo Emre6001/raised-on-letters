@@ -645,7 +645,7 @@ button:disabled {
 /* The creature maker: paper on the left, what became of it beside it */
 
 .maker {
-  --box: min(35vw, 100svh - 244px, 440px);
+  --box: min(35vw, 100svh - 274px, 440px);
   grid-area: 2 / 1 / 4 / 3;
   z-index: 2;
   align-self: center;
@@ -708,8 +708,24 @@ button:disabled {
 }
 
 .thumb canvas {
-  height: calc(var(--box) / 4 - 32px);
+  height: calc(var(--box) / 4 - 48px);
   min-height: 44px;
+}
+
+.thumb small {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.quirk {
+  max-width: var(--box);
+  margin: 8px 0 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.quirk:empty {
+  display: none;
 }
 
 .about {
@@ -816,7 +832,7 @@ button:disabled {
 
 @media (max-width: 800px) {
   .maker {
-    --box: min(100vw - 44px, 100svh - 392px);
+    --box: min(100vw - 44px, 100svh - 410px);
     grid-area: 2 / 1 / 5 / 2;
     flex-direction: column;
     align-items: center;

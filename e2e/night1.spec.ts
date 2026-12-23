@@ -27,7 +27,8 @@ test('good pieces finish the night by hand', async ({ page, hasTouch }) => {
   await toTheEnd(page, byHand(page, hasTouch));
 
   const ending = page.locator('.ending');
-  await expect(ending).toContainText('tokens');
+  await expect(ending.locator('b')).toHaveText('tokens');
+  await expect(ending).not.toContainText('*');
   const [last, now] = ((await ending.textContent()) ?? '').match(/\d+\.\d/g)?.map(Number) ?? [];
   expect(last).toBeGreaterThan(0);
   expect(((await ending.textContent()) ?? '').includes('hardly fit')).toBe(

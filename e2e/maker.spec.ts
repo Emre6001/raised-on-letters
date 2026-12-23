@@ -159,6 +159,27 @@ test('a ready-made creature needs only the keyboard', async ({ page }) => {
   expect(await made(page)).toMatchObject({ name: 'Tib', quirk: 'forgetful', readymade: 'tib' });
 });
 
+test('a ready-made creature shows its quirk before and after it is picked', async ({ page }) => {
+  await open(page);
+  const quirks = {
+    Pell: 'Steady',
+    Tib: 'Forgetful',
+    Quarrel: 'Risk-taker',
+    'Old Crate': 'Repeater',
+  };
+  for (const [name, quirk] of Object.entries(quirks))
+    await expect(page.locator('.thumb', { hasText: name })).toContainText(quirk);
+  await page.locator('.thumb', { hasText: 'Pell' }).click();
+  const line = page.locator('.showing .quirk');
+  await expect(line).toHaveText('Steady: takes its time over everything.');
+  await expect(line).toBeInViewport({ ratio: 1 });
+  await press(page, 'Keep it');
+  await expect(line).toBeVisible();
+  await press(page, 'Back');
+  await press(page, 'Draw my own');
+  await expect(line).toBeHidden();
+});
+
 test('every ready-made creature can be looked at in turn', async ({ page }) => {
   const errors = await open(page);
   const seen: Buffer[] = [];
@@ -228,5 +249,8 @@ test('fits the screen at every step', async ({ page, hasTouch }) => {
   await check("I'm finished");
   await draw(page, hasTouch);
   await press(page, "I'm finished");
+  await check('Keep it');
+  await press(page, 'Start over');
+  await page.locator('.thumb', { hasText: 'Old Crate' }).click();
   await check('Keep it');
 });

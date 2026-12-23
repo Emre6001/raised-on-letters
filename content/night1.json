@@ -120,6 +120,6 @@
     "hintNone": "These pieces look good. Let it eat.",
     "endCompare": "The last letter took it {last} bites a word. This one takes {now}{why}.",
     "endWhy": ", because the pieces you taught it hardly fit",
-    "endTokens": "Language models have the same problem. They read in pieces called tokens, and languages they rarely saw break into crumbs."
+    "endTokens": "Language models have the same problem. They read in pieces called **tokens**, and languages they rarely saw break into crumbs."
   }
 }

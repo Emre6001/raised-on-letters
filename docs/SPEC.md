@@ -48,7 +48,7 @@ The island and its language are invented, so no real community is misrepresented
 | Quarrel | Two goose necks on one round body | Risk-taker | The heads disagree about the next word | High temperature |
 | Old Crate | A wide tortoise built of stacked parcels | Repeater | Recites old letters word for word | Overfitting |
 
-Each must be recognizable as a small black silhouette.
+Each must be recognizable as a small black silhouette. Its quirk is written under its name, and explained in one line once it is picked.
 
 **Every creature has feelings, drawn ones too.** Yawning, sleeping, being startled, proud or confused come from what is happening in the game, not from the quirk.
 
