@@ -47,6 +47,8 @@
     "alike": "Two postcards are nearly the same.",
     "snapped": "{count} ropes snapped: no harbour letter has those pairs.",
     "stormPassed": "Three different postcards, and they hold: choose one to keep.",
+    "stormPassedOne": "Three different postcards, and only one rope snapped: choose one to keep.",
+    "stormPassedTwo": "Three different postcards, and only 2 ropes snapped: choose one to keep.",
     "hintRopes1": "Which word have you often seen after “{before}”?",
     "hintRopes2": "{count} of the words in the water never follow “{before}”.",
     "hintRopes3": "Tie “{before}” to “{word}”: the harbour letters have that {times}.",

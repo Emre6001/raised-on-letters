@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import night1 from '../content/night1.json';
 import night2 from '../content/night2.json';
 import notebook from '../content/notebook.json';
+import { UNSEEN } from '../src/nlp/ngram';
 import { pageOf } from '../src/ui/notebook';
 
 const file = (night: 1 | 2) => `training/notebook_snippets/night${night}.py`;
@@ -43,4 +44,8 @@ test('the programs read the letters of the game', () => {
   expect(joined(1)).toContain(lighthouse);
   const used = night2.diet.filter((letter) => joined(2).includes(letter.replace(/,/g, '')));
   expect(used.length).toBeGreaterThan(4);
+});
+
+test('the page names the tiny extra count that lets a rope snap', () => {
+  expect(notebook.night2.plain.join(' ')).toContain(`(${UNSEEN})`);
 });

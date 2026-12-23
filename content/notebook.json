@@ -33,7 +33,8 @@
     "term": "N-gram language model",
     "plain": [
       "It counts which word came next, after the same few words. How many words it looks back at is its **context**.",
-      "Its daring is called **temperature** (T). A low one makes the most common word nearly certain, a high one gives rare words a chance."
+      "Its daring is called **temperature** (T). A low one makes the most common word nearly certain, a high one gives rare words a chance.",
+      "When it writes, the game also gives every word a tiny extra count (0.002), so a daring creature can write pairs it never read."
     ],
     "formula": "P(word) = count(word)^{1/T} / sum of all count^{1/T}",
     "output": [

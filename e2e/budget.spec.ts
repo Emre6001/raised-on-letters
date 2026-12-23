@@ -33,3 +33,11 @@ test('the finished game is small, quick, and only talks to its own site', async 
   expect(bytes).toBeLessThan(2_000_000);
   expect(elsewhere).toEqual([]);
 });
+
+test('the finished game brings its credits and licences', async ({ page }) => {
+  await page.goto(BUILT);
+  await press(page, 'Settings');
+  const href = await page.getByRole('link', { name: 'Credits and licences' }).getAttribute('href');
+  const answer = await page.request.get(new URL(href ?? '', BUILT).href);
+  expect(await answer.text()).toContain('SIL OPEN FONT LICENSE');
+});

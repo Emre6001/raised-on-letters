@@ -7,6 +7,7 @@ import {
   loose,
   message,
   press,
+  QUARREL,
   saved,
   spot,
   weather,
@@ -51,6 +52,8 @@ test('the whole night, by hand', async ({ page, hasTouch }) => {
   const line = (await card.locator('.line').textContent())?.trim();
   await card.click();
   await expect(page.locator('.ending')).toContainText('one piece at a time');
+  // The night counts from here, also when the page is closed now
+  expect(await saved(page)).toMatchObject({ night: 'done', bestLine: line });
   await press(page, 'Leave the harbour');
   await expect(page.getByRole('img', { name: line ?? 'x' })).toBeVisible();
   await press(page, 'Close');
@@ -212,4 +215,57 @@ test('the creature stands on the pier on every screen', async ({ page, hasTouch 
   await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
   await page.setViewportSize(then);
   await expect.poll(standing).toBe(true);
+});
+
+test('turning the dial after the right answer means writing again', async ({ page }) => {
+  await atHarbour(page, 2);
+  await dial(page, 2);
+  await write(page);
+  const go = page.getByRole('button', { name: 'Into the storm' });
+  await expect(go).toBeVisible();
+  await dial(page, 4);
+  await expect(go).toHaveCount(0);
+  await write(page);
+  await expect(message(page)).toContainText('never read');
+  await expect(go).toHaveCount(0);
+});
+
+test('the stamp stays within reach while a night is played again', async ({ page }) => {
+  await atHarbour(page, 1);
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage['raised-on-letters']);
+    localStorage['raised-on-letters'] = JSON.stringify({ ...save, bestLine: 'a gull in fog' });
+  });
+  await page.reload();
+  await press(page, 'See your stamp');
+  await expect(page.getByRole('img', { name: 'a gull in fog' })).toBeVisible();
+});
+
+/** The first storm in which three postcards pass although a rope snapped, and how to get there. */
+const tornButPassed = (page: Page) =>
+  page.evaluate(async (about) => {
+    const at = (path: string) => import(/* @vite-ignore */ path);
+    const { act2, startNight2 } = await at('/src/rules/night2.ts');
+    const { dials } = await at('/src/rules/quirks.ts');
+    for (let tenths = 6; tenths < 14; tenths++) {
+      const daring = tenths / 10;
+      let s = startNight2({ dials: dials('steady'), about, seed: 5, step: 'storm' });
+      s = act2(s, { type: 'daring', value: daring }).state;
+      while (!s.passed && s.tries < 15) s = act2(s, { type: 'write' }).state;
+      const torn = s.cards.reduce((sum: number, c: { broken: number }) => sum + c.broken, 0);
+      if (s.passed && torn) return { daring, writes: s.tries as number, torn };
+    }
+    throw new Error('No such storm');
+  }, QUARREL.about);
+
+test('postcards with a torn rope are not said to hold', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atHarbour(page, 3);
+  const storm = await tornButPassed(page);
+  await dial(page, storm.daring);
+  for (let i = 0; i < storm.writes; i++) await write(page, 'Write three postcards');
+  await expect(page.locator('.postcards .snapped')).not.toHaveCount(0);
+  await expect(message(page)).toContainText(
+    storm.torn > 1 ? '2 ropes snapped' : 'one rope snapped',
+  );
 });

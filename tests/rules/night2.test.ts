@@ -208,3 +208,12 @@ test('alike: shared words divided by all different words', () => {
   expect(alike('the boat the boat', 'the soup')).toBeCloseTo(1 / 3);
   expect(alike('', '')).toBe(1);
 });
+
+test('a solved new letter is open again once the dial moves, and only then', () => {
+  const solved = readAt('fresh', 2).state;
+  expect(solved.passed).toBe(true);
+  expect(play(solved, { type: 'memory', value: 2 }).state.passed).toBe(true);
+  const turned = play(solved, { type: 'memory', value: 4 }).state;
+  expect(turned).toMatchObject({ passed: false, score: null });
+  expect(play(turned, { type: 'continue' }).state.step).toBe('fresh');
+});

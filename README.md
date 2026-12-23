@@ -15,7 +15,7 @@ A free browser game about how language models work. You raise a creature that le
 | **Night 1**, the post office | Tear words into pieces the creature can remember, so it can read a letter it has never seen | Tokenization: why models read in pieces of words            |
 | **Night 2**, the harbour     | Tie ropes between words, then set how far back it looks and how daring it is                | An n-gram language model: counting, context and temperature |
 
-The creature writes with a real model that counts words in your browser. Its lines are not scripted, and nothing you write leaves your device. After each night, the clerk's notebook shows the real term, a few lines of Python and one paper.
+At the harbour, the creature writes with a real model that counts words in your browser, so its postcards are not scripted. Nothing you write leaves your device. After each night, the clerk's notebook shows the real term, a few lines of Python and one paper.
 
 Five more nights are planned, up to a transformer: see the [roadmap](docs/ROADMAP.md).
 

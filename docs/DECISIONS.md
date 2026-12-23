@@ -4,6 +4,10 @@ Newest first. Each says what we chose, why, and what we turned down.
 
 | Date | Decision | Why | Turned down |
 |---|---|---|---|
+| 2026-12-23 | The site is only updated after every check passes, Safari's engine included | A broken game must never reach visitors | Publishing on every push |
+| 2026-12-23 | The stamp is a picture made in the browser, and shared only when the player presses Share it | Nothing the player writes leaves their device by itself | A page per player on a server |
+| 2026-12-23 | The notebook shows plain Python that anyone can run, tested against the page | The game must lead to real work, and the code must be true | Screenshots of code, or a library that hides the idea |
+| 2026-12-23 | Laying a rope has its own sounds | The author heard a whip and the envelope in the first ones | Sharing the paper sounds of Night 1 |
 | 2026-12-23 | Until the player chooses, the bag holds a plain lump with one eye | "What does it look like?" only works if nobody has seen it | Pell in the bag, then swapped |
 | 2026-12-23 | Its first words come from a small model trained on the player's note alone | The player hears their own text come back, and the claim is true | Fixed greeting |
 | 2026-12-23 | A save is used whole or not at all | A half-repaired save could strand a player in a letter they cannot win | Repairing the damaged parts |

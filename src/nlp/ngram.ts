@@ -13,7 +13,7 @@ export type Model = {
 
 const START = '^';
 /** A tiny chance for words never seen here, so a daring creature can surprise. */
-const UNSEEN = 0.002;
+export const UNSEEN = 0.002;
 
 /** Turkish has two letters i. "I" becomes "ı" only when the text is clearly Turkish. */
 const isTurkish = (text: string) => /[ıİ]/.test(text) && !/(?<!\p{L})I(?!\p{L})/u.test(text);

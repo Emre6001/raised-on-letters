@@ -97,6 +97,11 @@ export function createSettings(
     } else if (now.hasCreature) note(text.quirkLater);
     if (!now.kept) note(text.notKept);
     note(text.narrator);
+    const licences = document.createElement('a');
+    licences.href = `${import.meta.env.BASE_URL}licences.txt`;
+    licences.target = '_blank';
+    licences.textContent = text.licences;
+    dialog.append(licences);
     const end = row();
     button(end, 'Close', () => dialog.close(), true);
     button(end, text.eraseAll, askErase);

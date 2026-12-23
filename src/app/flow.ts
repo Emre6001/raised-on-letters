@@ -12,7 +12,6 @@ import { INKS } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
 import { LETTERS } from '../rules/night1';
-import { STEPS } from '../rules/night2';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
 import { openHarbour, type Sea } from '../scenes/harbour';
@@ -122,7 +121,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
         room,
         named(line),
         [
-          ...(done ? ([['stamp', stampText.open]] as ['stamp', string][]) : []),
+          ...(save.bestLine ? ([['stamp', stampText.open]] as ['stamp', string][]) : []),
           ['go', go],
           ...(more ? ([['more', more]] as ['more', string][]) : []),
           // The page of a night is there once the night is over
@@ -181,20 +180,18 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
 
   async function night2(c: Creature, sea: Sea) {
     const actor = actorOf(c);
-    const { bestLine } = await runNight2({
+    await runNight2({
       room,
       actor,
       sea,
       seed: save.seed,
       step: save.letter,
-      save: (letter) => {
-        if (letter < STEPS.length) keep({ letter });
-      },
+      save: (letter) => keep({ letter }),
+      finish: (bestLine) => keep({ night: 'done', letter: 0, bestLine }),
       stamp: () => portrait(c.shape, inkHere()),
     });
     actor.puppet.destroy();
-    keep({ night: 'done', letter: 0, bestLine });
-    await showStamp(root, c, bestLine);
+    await showStamp(root, c, save.bestLine);
   }
   const again1 = 'Play Night 1 again';
   const replay = (night: 1 | 2) =>

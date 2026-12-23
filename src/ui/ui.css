@@ -962,6 +962,12 @@ button:disabled {
   margin: 12px 0 0;
 }
 
+.settings a {
+  display: inline-block;
+  padding: 11px 0;
+  color: inherit;
+}
+
 .settings .cards {
   margin-top: 14px;
 }

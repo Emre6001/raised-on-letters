@@ -2,8 +2,9 @@
  * Reading a word as the fewest pieces.
  *
  * A reader knows some pieces ("light", "ing"). Every known piece is one bite, and every other
- * letter is one bite. This finds the cheapest way to read a word, which is what a subword
- * tokenizer does with its vocabulary.
+ * letter is one bite. This finds the cheapest way to read a word. Real subword tokenizers also
+ * split words with a fixed vocabulary, but choose differently: BPE repeats the merges it learned,
+ * and WordPiece takes the longest piece that fits.
  */
 
 export type Part = { text: string; start: number; piece: string | null };

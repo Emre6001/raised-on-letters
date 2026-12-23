@@ -218,11 +218,15 @@ export function act2(s: N2State, a: N2Action): N2Result {
   switch (a.type) {
     case 'rope':
       return s.step === 'ropes' ? rope(s, a.hole, a.word) : same;
-    case 'memory':
-      return {
-        state: { ...s, memory: Math.round(clamp(a.value, s.dials.memory)) },
-        events: [],
-      };
+    case 'memory': {
+      const memory = Math.round(clamp(a.value, s.dials.memory));
+      if (memory === s.memory) return same;
+      const state = { ...s, memory };
+      // The new letter is solved by one memory, so another one has to prove itself
+      const again =
+        s.step === 'fresh' ? { filled: s.filled.map(() => ''), score: null, passed: false } : {};
+      return { state: { ...state, ...again }, events: [] };
+    }
     case 'daring':
       return { state: { ...s, daring: clamp(a.value, s.dials.daring) }, events: [] };
     case 'read': {

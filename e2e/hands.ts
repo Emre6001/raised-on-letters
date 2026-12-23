@@ -6,7 +6,7 @@ import { drag, tearByDragging, watchErrors } from './helpers';
 export const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
 export const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
 
-const QUARREL: SavedCreature = {
+export const QUARREL: SavedCreature = {
   name: 'Quarrel',
   about: 'Quarrel has two heads and two opinions. Quarrel likes storms and cake.',
   card: 'risk',

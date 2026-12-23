@@ -48,12 +48,14 @@ export type Night2 = {
   /** The step to begin with, and what to call when a new one begins. */
   step: number;
   save(step: number): void;
+  /** Its best line is chosen, so the night counts from here. */
+  finish(bestLine: string): void;
   /** A small picture of the creature for its postcards. */
   stamp(): HTMLCanvasElement;
 };
 
 /** Plays the night at the harbour. Resolves when the player leaves its last page. */
-export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
+export async function runNight2(o: Night2): Promise<void> {
   const { room, actor } = o;
   const { puppet, voice, quirk, about } = actor;
   const { desk } = room;
@@ -289,6 +291,19 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
     const left = new Promise<void>((done) => {
       leave = done;
     });
+    /** The way on is there exactly as long as the letter is solved. */
+    const offerNext = () => {
+      writeButton.classList.toggle('main', !state.passed);
+      if (state.passed && !next) {
+        next = button(fresh ? labels.intoStorm : labels.next, true, () => {
+          send({ type: 'continue' });
+          leave();
+        });
+      } else if (!state.passed && next) {
+        next.remove();
+        next = null;
+      }
+    };
     const forget = () => {
       ropes.clear();
       letter.clear();
@@ -304,6 +319,7 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
         send({ type: 'memory', value });
         sound.glance();
         forget();
+        offerNext();
         lightFor(preview);
         see(letter.gaps[preview] as HTMLElement);
       },
@@ -386,17 +402,7 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
         sound.tune(fresh ? 4 : 3);
         say(written.at(-1));
       }
-      if (state.passed && !next) {
-        writeButton.classList.remove('main');
-        next = button(fresh ? labels.intoStorm : labels.next, true, () => {
-          send({ type: 'continue' });
-          leave();
-        });
-      } else if (!state.passed && next) {
-        next.remove();
-        next = null;
-        writeButton.classList.add('main');
-      }
+      offerNext();
       setBusy(false);
       room.offerFocus(next ?? writeButton);
     }
@@ -493,10 +499,11 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
         await wait(200);
       }
       const snapped = has(events, 'snapped');
+      const torn = has(events, 'wrote')?.count ?? 0;
       const passed = has(events, 'passed');
       room.message(
         passed
-          ? text.stormPassed
+          ? ([text.stormPassed, text.stormPassedOne, text.stormPassedTwo][torn] ?? text.stormPassed)
           : snapped
             ? fill(text.snapped, { count: snapped.count ?? 0 })
             : text.alike,
@@ -589,15 +596,13 @@ export async function runNight2(o: Night2): Promise<{ bestLine: string }> {
   if (state.step === 'ropes') await tieRopes();
   if (state.step === 'eaten') await repair(false);
   if (state.step === 'fresh') await repair(true);
-  const bestLine = await storm();
+  o.finish(await storm());
   busy = true;
   clearInterval(quiet);
-  o.save(STEPS.length);
   await ending();
   removeEventListener('pointermove', look);
   room.onPoke(() => {});
   ropes.destroy();
   desk.classList.remove('night2');
   delete desk.dataset.busy;
-  return { bestLine };
 }

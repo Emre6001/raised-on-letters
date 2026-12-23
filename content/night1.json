@@ -94,7 +94,7 @@
     "help": "Drag across several letters to give it a bigger piece.",
     "tore": "\"{piece}\" came loose in {count} places.",
     "toreOnce": "\"{piece}\" was only there once.",
-    "covered": "A longer piece already covers every \"{piece}\".",
+    "covered": "\"{piece}\" does not help here: it reads just as fast without it.",
     "short": "Drag across two or more letters.",
     "known": "It already knows \"{piece}\".",
     "full": "It has no room left. Press a piece below to make it spit one out.",
