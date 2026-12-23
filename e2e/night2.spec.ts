@@ -1,0 +1,211 @@
+import { expect, type Page, test } from '@playwright/test';
+import { atHarbour, dial, dragBetween, message, press, saved, spot, write } from './hands';
+import { sidewaysScroll } from './helpers';
+
+const hole = (page: Page, n: number) => page.locator('.gap').nth(n);
+const loose = (page: Page, word: string) => page.locator('.afloat', { hasText: word });
+const lit = (page: Page) => page.locator('.lit').allTextContents();
+
+/** From the first washed-out letter to the storm. `tie` is how the player lays a rope. */
+async function toTheStorm(page: Page, tie: (hole: number, word: string) => Promise<void>) {
+  await tie(0, 'hat');
+  await expect(hole(page, 0)).toHaveText('hat');
+  await expect(message(page)).toContainText('3 times');
+  await tie(1, 'boat');
+  await expect(hole(page, 1)).toHaveText('boat');
+  await tie(2, 'harbour');
+  await press(page, 'Next letter');
+
+  await dial(page, 4);
+  await write(page);
+  await expect(message(page)).toContainText('5 of 5');
+  await press(page, 'Next letter');
+
+  await write(page);
+  await expect(message(page)).toContainText('never read');
+  await dial(page, 2);
+  await write(page);
+  await expect(message(page)).toContainText('5 of 5');
+  await press(page, 'Into the storm');
+}
+
+/** Writes postcards until three of them hold. */
+async function weather(page: Page) {
+  const keep = page.getByRole('button', { name: /^Keep/ });
+  for (let i = 0; i < 12 && !(await keep.count()); i++) {
+    await write(page, 'Write three postcards');
+  }
+  await expect(keep).toHaveCount(3);
+}
+
+test('the whole night, by hand', async ({ page, hasTouch }) => {
+  test.setTimeout(60_000);
+  const errors = await atHarbour(page);
+  await toTheStorm(page, (h, word) =>
+    dragBetween(page, hole(page, h), loose(page, word), hasTouch),
+  );
+  await dial(page, 0.6);
+  await weather(page);
+  const card = page.getByRole('button', { name: /^Keep/ }).nth(1);
+  const line = (await card.locator('.line').textContent())?.trim();
+  await card.click();
+  await expect(page.locator('.ending')).toContainText('one piece at a time');
+  await press(page, 'Leave the harbour');
+  await expect(page.getByText('Night 3 is still being built.')).toBeVisible();
+  expect(await saved(page)).toMatchObject({ night: 'done', bestLine: line });
+  await page.reload();
+  await expect(page.locator('.title')).toContainText(line ?? 'x');
+  expect(errors).toEqual([]);
+});
+
+test('only the keyboard finishes the night', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = await atHarbour(page);
+  const tie = async (h: number, word: string) => {
+    const gap = hole(page, h);
+    for (let i = 0; i < 30; i++) {
+      if (await gap.evaluate((g) => g === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    for (let i = 0; i < 8; i++) {
+      if ((await page.locator('.afloat.aimed').allTextContents())[0] === word) break;
+      await page.keyboard.press('ArrowRight');
+    }
+    await page.keyboard.press('Enter');
+  };
+  await toTheStorm(page, tie);
+  await dial(page, 0.6);
+  await weather(page);
+  await page.getByRole('button', { name: /^Keep/ }).first().press('Enter');
+  await expect(page.locator('.ending')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a rope can start at either end, and a tap at each end is enough', async ({
+  page,
+  hasTouch,
+}) => {
+  await atHarbour(page);
+  await dragBetween(page, loose(page, 'hat'), hole(page, 0), hasTouch);
+  await expect(hole(page, 0)).toHaveText('hat');
+  await expect(page.locator('.night2[data-busy="no"]')).toBeAttached();
+  const poke = async (target: ReturnType<typeof hole>) => {
+    const { x, y } = await spot(target);
+    await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  };
+  await poke(hole(page, 1));
+  await poke(loose(page, 'boat'));
+  await expect(hole(page, 1)).toHaveText('boat');
+});
+
+test('words it never read together let the rope slip', async ({ page, hasTouch }) => {
+  await atHarbour(page);
+  await dragBetween(page, hole(page, 0), loose(page, 'bell'), hasTouch);
+  await expect(message(page)).toContainText('never read “my bell”');
+  await expect(hole(page, 0)).toHaveText('');
+  await expect(loose(page, 'bell')).toBeVisible();
+});
+
+test('the hint rope keeps moving until the player lays one', async ({ page, hasTouch }) => {
+  await atHarbour(page);
+  await expect(page.locator('.rope.ghost')).toHaveCount(1);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.rope.ghost')).toHaveCount(1);
+  await dragBetween(page, hole(page, 0), loose(page, 'bell'), hasTouch);
+  await expect(page.locator('.rope.ghost')).toHaveCount(0);
+});
+
+test('the dial lights up exactly the words it looks at', async ({ page }) => {
+  await atHarbour(page, 2);
+  await dial(page, 1);
+  expect(await lit(page)).toEqual(['the']);
+  await dial(page, 3);
+  expect(await lit(page)).toEqual(['uncle', 'says', 'the']);
+});
+
+test('looking back too far, the ropes hang loose on a new letter', async ({ page }) => {
+  await atHarbour(page, 2);
+  await dial(page, 4);
+  await write(page);
+  await expect(message(page)).toContainText('never read');
+  await expect(page.locator('.rope.limp')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Into the storm' })).toHaveCount(0);
+});
+
+test('a wild storm snaps ropes, and shows where', async ({ page }) => {
+  await atHarbour(page, 3);
+  await dial(page, 2);
+  await write(page, 'Write three postcards');
+  await expect(message(page)).toContainText('snapped');
+  expect(await page.locator('.snapped').count()).toBeGreaterThan(2);
+  await expect(page.getByRole('button', { name: /^Keep/ })).toHaveCount(0);
+});
+
+test('hints go from a glance to showing the answer', async ({ page }) => {
+  await atHarbour(page);
+  await press(page, 'Hint');
+  await expect(message(page)).not.toContainText('hat');
+  await press(page, 'Hint');
+  await expect(message(page)).not.toContainText('hat');
+  await press(page, 'Hint');
+  await expect(message(page)).toContainText('“hat”');
+});
+
+test('coming back continues at the same letter', async ({ page }) => {
+  await atHarbour(page, 1);
+  await write(page);
+  await press(page, 'Next letter');
+  await expect(page.locator('.sheet')).toContainText('My uncle says');
+  await page.reload();
+  await press(page, 'Continue');
+  await expect(page.locator('.sheet')).toContainText('My uncle says');
+});
+
+for (const [step, name] of [
+  'Hint',
+  'Let it write',
+  'Let it write',
+  'Write three postcards',
+].entries())
+  test(`step ${step} fits the screen`, async ({ page, hasTouch }) => {
+    await page.setViewportSize(
+      hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 560 },
+    );
+    await atHarbour(page, step);
+    if (step === 3) {
+      // The longest postcards there are
+      await dial(page, 2);
+      await write(page, name);
+    }
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  });
+
+test('the creature stands on the pier on every screen', async ({ page, hasTouch }) => {
+  const [first, then] = hasTouch
+    ? [
+        { width: 375, height: 667 },
+        { width: 412, height: 915 },
+      ]
+    : [
+        { width: 1280, height: 760 },
+        { width: 700, height: 800 },
+      ];
+  const standing = () =>
+    page.evaluate(() => {
+      const feet = document.querySelector('.corner')?.getBoundingClientRect().bottom ?? 0;
+      const { top, bottom } = document.querySelector<HTMLElement>('.sea')?.dataset ?? {};
+      return feet - 8 > Number(top) && feet - 8 < Number(bottom);
+    });
+  await page.setViewportSize(first);
+  await atHarbour(page);
+  await expect.poll(standing).toBe(true);
+  // The page between nights has no bar at the bottom
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Go to the harbour' })).toBeVisible();
+  await expect.poll(standing).toBe(true);
+  await press(page, 'Go to the harbour');
+  await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
+  await page.setViewportSize(then);
+  await expect.poll(standing).toBe(true);
+});

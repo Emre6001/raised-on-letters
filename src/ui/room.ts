@@ -1,5 +1,6 @@
 import { sound, type Voice } from '../audio/sound';
 import type { Puppet } from '../creature/puppet';
+import type { Place } from '../engraving/inks';
 import { createStage, type Stage } from '../engraving/stage';
 import { wait } from './motion';
 import { readingTime } from './reading';
@@ -23,6 +24,8 @@ export type Room = {
   /** Where the creature stands. */
   corner: HTMLElement;
   stage: Stage;
+  /** Moves to another place: its picture, and its two inks for the page. */
+  goTo(place: Place, backdrop: HTMLCanvasElement): void;
   message(text: string): void;
   /** Resolves once the message has been up long enough to read. */
   read(): Promise<void>;
@@ -39,9 +42,13 @@ export type Room = {
 /** The page a scene happens in: still background, engraved creature, one line of text on top. */
 export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement): Promise<Room> {
   root.classList.add('game');
-  backdrop.className = 'backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  root.replaceChildren(backdrop);
+  const dress = (picture: HTMLCanvasElement) => {
+    picture.className = 'backdrop';
+    picture.setAttribute('aria-hidden', 'true');
+  };
+  let picture = backdrop;
+  dress(picture);
+  root.replaceChildren(picture);
   const stage = await createStage(root);
 
   const desk = make('div', 'desk', root);
@@ -79,6 +86,12 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
     top,
     corner,
     stage,
+    goTo(place, next) {
+      dress(next);
+      picture.replaceWith(next);
+      picture = next;
+      document.documentElement.dataset.place = place;
+    },
     read: () => wait(Math.max(0, shownAt + readingTime(shown) - performance.now())),
     message(text) {
       if (text !== shown) shownAt = performance.now();

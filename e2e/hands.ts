@@ -1,6 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import type { Save } from '../src/app/save';
 import type { SavedCreature } from '../src/creature/creature';
-import { tearByDragging, watchErrors } from './helpers';
+import { drag, tearByDragging, watchErrors } from './helpers';
 
 export const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
 export const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
@@ -174,4 +175,64 @@ export async function toTheEnd(page: Page, hands: Hands) {
   await expect(eat(page)).toBeEnabled();
   expect(await message(page).textContent()).not.toBe(wax);
   await hands.eat();
+}
+
+/** Starts Night 2 with Quarrel, at a step: 0 ropes, 1 old letter, 2 new letter, 3 storm. */
+export async function atHarbour(page: Page, step = 0) {
+  const errors = watchErrors(page);
+  await page.addInitScript(
+    ({ creature, step }) => {
+      if (sessionStorage.begun === `harbour ${step}`) return;
+      sessionStorage.begun = `harbour ${step}`;
+      localStorage['raised-on-letters'] = JSON.stringify({
+        version: 1,
+        seed: 5,
+        creature: { ...creature, card: 'none', quirk: 'steady' },
+        night: 2,
+        letter: step,
+        pieces: ['boat', 'ing'],
+        eaten: [creature.about],
+        bestLine: '',
+        sound: { voices: true, effects: true, music: true },
+        calm: null,
+      });
+    },
+    { creature: QUARREL, step },
+  );
+  await page.goto('/');
+  await press(page, step ? 'Continue' : 'Go to the harbour');
+  await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
+  return errors;
+}
+
+export const press = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true }).click();
+
+export const saved = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('raised-on-letters') ?? 'null') as Save);
+
+export async function dragBetween(page: Page, from: Locator, to: Locator, touch: boolean) {
+  const release = await drag(page, await spot(from), await spot(to), touch);
+  await release();
+}
+
+/** Where something is right now. Words in the water never hold still, so nothing waits for that. */
+export async function spot(target: Locator) {
+  await target.waitFor();
+  return target.evaluate((e) => {
+    e.scrollIntoView({ block: 'nearest' });
+    const { left, top, width, height } = e.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2 };
+  });
+}
+
+/** Lets it write, and waits until it has finished. */
+export async function write(page: Page, button = 'Let it write') {
+  await press(page, button);
+  await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 15_000 });
+}
+
+/** Turns the dial, which is a slider that also listens to the keyboard. */
+export async function dial(page: Page, value: number) {
+  await page.getByRole('slider').fill(String(value));
 }

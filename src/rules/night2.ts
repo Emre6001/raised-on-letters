@@ -171,7 +171,7 @@ export function brokenPairs(about: string, text: string): number[] {
   const model = ownModel(about);
   const line = words(text);
   return line.flatMap((word, i) =>
-    options(model, line.slice(0, i), 1).some((o) => o.word === word) ? [] : [i],
+    !i || options(model, line.slice(0, i), 1).some((o) => o.word === word) ? [] : [i],
   );
 }
 
@@ -179,9 +179,10 @@ function write(s: N2State): N2Result {
   const rng = makeRng(s.seed + s.tries);
   const model = ownModel(s.about);
   const { memory, daring } = s;
-  const cards = Array.from({ length: content.cards }, () =>
-    writeLine(model, { memory, daring, rng }),
-  );
+  const cards = Array.from({ length: content.cards }, () => {
+    const { text } = writeLine(model, { memory, daring, rng });
+    return { text, broken: brokenPairs(s.about, text).length };
+  });
   const broken = cards.reduce((sum, c) => sum + c.broken, 0);
   const same = cards.some((a, i) =>
     cards.slice(i + 1).some((b) => alike(a.text, b.text) >= content.alike),
@@ -266,3 +267,22 @@ export function hint2(s: N2State, tries: number): Hint2 {
   if (s.step === 'storm') return { level, daring: clamp(content.goodDaring, s.dials.daring) };
   return { level, memory: best(s.dials) };
 }
+
+/** The gap that best shows what the memory dial does: every word it could look at can be read. */
+export function showcase({ step }: Pick<N2State, 'step'>): number {
+  const holes = holesOf({ step });
+  const gaps = new Set(holes.map((h) => h.at));
+  const clear = holes.findIndex(
+    ({ at }) => at >= 4 && [1, 2, 3, 4].every((back) => !gaps.has(at - back)),
+  );
+  return Math.max(0, clear);
+}
+
+/** A few words of its own, from the harbour letters and what the player wrote. */
+export const murmur = (s: N2State, rng: () => number): string =>
+  writeLine(ownModel(s.about), {
+    memory: Math.min(2, s.dials.memory[1]),
+    daring: clamp(0.6, s.dials.daring),
+    rng,
+    maxWords: 5,
+  }).text;

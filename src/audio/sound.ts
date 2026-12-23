@@ -244,6 +244,22 @@ export const sound = {
   },
   /** One drop of water. */
   drip: () => tone(soon(), 0.09, 720 + Math.random() * 260, 1500, 0.12),
+  splash() {
+    noise(soon(), 0.35, 1500, 420, 0.3);
+    tone(soon() + 0.12, 0.09, 520, 1200, 0.08);
+  },
+  /** A rope pulled tight. The thicker it is, the lower it sounds. */
+  tighten(thick: number) {
+    const f = 260 - Math.min(thick, 9) * 16;
+    tone(soon(), 0.22, f * 0.8, f, 0.07, 'sawtooth');
+    tone(soon() + 0.2, 0.3, f * 1.5, f * 1.45, 0.2, 'triangle');
+  },
+  snap() {
+    noise(soon(), 0.05, 3200, 1200, 0.4);
+    tone(soon(), 0.14, 420, 90, 0.2, 'triangle');
+  },
+  /** Wind, once. `strength` goes from 0 to 1. */
+  gust: (strength: number) => noise(soon(), 1.5, 260, 420 + strength * 500, 0.05 + strength * 0.3),
   /** An old door. */
   creak: () => tone(soon(), 0.5, 210, 290, 0.07, 'sawtooth'),
   /** A recording, ready to play later. Null when it cannot be loaded. */

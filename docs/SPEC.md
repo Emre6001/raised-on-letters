@@ -137,7 +137,7 @@ The sealed letter's limit is 62. The simulation tested the older limit of 58, wh
 
 Checked by simulation on 2026-12-23 with 20 short harbour letters (284 words, `prototypes/night2-check`).
 
-1. **Lay the ropes.** A water-damaged letter has holes, and loose words bob in the harbour. The player drags a rope from the last word before a hole to a loose word. The rope is as thick as the number of times that pair was seen.
+1. **Lay the ropes.** A water-damaged letter has holes, and loose words bob in the harbour. The player drags a rope from the last word before a hole to a loose word. The rope is as thick as the number of times that pair was seen. A pair it has never read slips. A rope can start at either end, by dragging, by a tap at each end, or with the arrow keys.
 2. **How far back?** The creature does it alone, and the player sets how many words it looks back at. First it repairs a letter it has already eaten. Nothing depends on this score, it only looks impressive.
 3. **The trap: a new letter.** At least 4 of 5 holes must be right.
 
@@ -150,6 +150,8 @@ Checked by simulation on 2026-12-23 with 20 short harbour letters (284 words, `p
 The creature only looks at words that can still be read, or that it wrote itself. So the holes in the eaten letter never stand next to each other.
 
 4. **The storm.** The creature writes three postcards, and the player sets how daring it is. Too calm and the postcards are nearly the same. Too wild and the ropes snap into nonsense. They pass when no two cards share 60% of their words and at most 2 word pairs were never seen. With two words of memory, settings from 0.4 to 0.6 pass about 80 to 90% of the time, 0.1 to 0.2 fails often, and 1.3 or more always fails.
+
+The waves and the rain grow with the daring dial, and every pair that was never read is shown with a torn rope. The player keeps one of the three postcards.
 
 Its real output at 0.7: *"the lamp on the harbour all night and the harbour is in"*.
 

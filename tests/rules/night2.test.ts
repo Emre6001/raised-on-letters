@@ -132,6 +132,11 @@ test('the broken pairs can be pointed at, and match the count', () => {
     expect(brokenPairs(ABOUT, text)).toHaveLength(broken);
 });
 
+test('the first word of a line has no rope that could break', () => {
+  expect(brokenPairs(ABOUT, 'gone gone')).toEqual([1]);
+  expect(brokenPairs(ABOUT, 'gone')).toEqual([]);
+});
+
 test('the dials stay inside what the quirk allows', () => {
   const s = begin('fresh', { dials: dials('forgetful') });
   expect(play(s, { type: 'memory', value: 4 }).state.memory).toBe(2);

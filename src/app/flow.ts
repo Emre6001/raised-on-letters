@@ -3,15 +3,19 @@ import content from '../../content/opening.json';
 import { CHANNELS, sound } from '../audio/sound';
 import { type Creature, revive, setQuirk, toSaved } from '../creature/creature';
 import { openMaker } from '../creature/maker';
+import { portrait } from '../creature/portrait';
 import { createPuppet } from '../creature/puppet';
 import { babble } from '../creature/speech';
 import { INKS } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
+import { STEPS } from '../rules/night2';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
+import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
 import { type Actor, runNight1 } from '../scenes/night1';
+import { runNight2 } from '../scenes/night2';
 import { isCalm, setCalm } from '../ui/motion';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
@@ -33,9 +37,10 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   const room = await createRoom(root, paintCounter());
   let creature = revive(save.creature);
   let betweenNights = false;
+  const inkHere = () => INKS[save.night === 1 ? 'counter' : 'harbour'].creature;
   const puppetOf = (shape: FigureShape) =>
     createPuppet(room.stage, shape, {
-      ink: INKS.counter.creature,
+      ink: inkHere(),
       corner: room.corner,
       calm: isCalm,
     });
@@ -86,7 +91,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   );
 
   /** Its creature stands there, with a choice next to it. */
-  async function meet(line: string, go: string): Promise<'go' | 'erased'> {
+  async function meet(line: string, go: string, more?: string): Promise<'go' | 'more' | 'erased'> {
     if (!creature) return 'erased';
     const { puppet, voice } = actorOf(creature);
     await puppet.setPlace('floor');
@@ -95,13 +100,14 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     room.onPoke(() => room.speak(babble(save.pieces, save.eaten, rng), voice, puppet));
     const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
     addEventListener('pointermove', look);
-    let answer: 'go' | 'again';
+    let answer: 'go' | 'more' | 'again';
     for (;;) {
       answer = await choose(room, named(line), [
         ['go', go],
+        ...(more ? ([['more', more]] as ['more', string][]) : []),
         ['again', 'Start again'],
       ]);
-      if (answer === 'go') break;
+      if (answer !== 'again') break;
       const sure = await choose(room, eraseLine(), [
         ['no', 'Keep it'],
         ['yes', 'Erase it'],
@@ -113,7 +119,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     removeEventListener('pointermove', look);
     room.onPoke(() => {});
     puppet.destroy();
-    return answer === 'go' ? 'go' : 'erased';
+    return answer === 'again' ? 'erased' : answer;
   }
 
   /** The title, the story, and then the creature the player finds in the bag. */
@@ -146,21 +152,65 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     actor.puppet.destroy();
   }
 
+  async function night2(c: Creature, sea: Sea) {
+    const actor = actorOf(c);
+    const { bestLine } = await runNight2({
+      room,
+      actor,
+      sea,
+      seed: save.seed,
+      step: save.letter,
+      save: (letter) => {
+        if (letter < STEPS.length) keep({ letter });
+      },
+      stamp: () => portrait(c.shape, inkHere()),
+    });
+    actor.puppet.destroy();
+    keep({ night: 'done', letter: 0, bestLine });
+  }
+  const again1 = 'Play Night 1 again';
+  const replay = (night: 1 | 2) =>
+    keep(
+      night === 1
+        ? { night, letter: 0, pieces: [], eaten: creature ? [creature.about] : [] }
+        : { night, letter: 0 },
+    );
+
   let returning = !!creature;
+  let place = 'counter';
+  let sea: Sea | null = null;
   for (;;) {
+    const here = save.night === 1 ? 'counter' : 'harbour';
+    if (here !== place) {
+      sea?.destroy();
+      sea = here === 'harbour' ? openHarbour(room) : null;
+      if (!sea) room.goTo('counter', paintCounter());
+      place = here;
+    }
     sound.night(save.night === 1 ? 1 : 2);
     if (!creature) await begin();
     else if (save.night === 1) {
       if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;
       returning = false;
       if (creature) await night1(creature);
+    } else if (save.night === 2 && save.letter) {
+      if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;
+      returning = false;
+      if (creature && sea) await night2(creature, sea);
     } else {
+      // Between nights its quirk can be changed
+      const done = save.night === 'done';
       betweenNights = true;
-      const answer = await meet(content.between, 'Play Night 1 again');
+      const line = done ? content.finished.replace('{line}', save.bestLine) : content.between;
+      const go = done ? 'Play Night 2 again' : 'Go to the harbour';
+      const answer = await meet(line, go, again1);
       betweenNights = false;
       returning = false;
-      if (answer === 'go')
-        keep({ night: 1, letter: 0, pieces: [], eaten: creature ? [creature.about] : [] });
+      if (answer === 'more') replay(1);
+      else if (answer === 'go') {
+        replay(2);
+        if (creature && sea) await night2(creature, sea);
+      }
     }
   }
 }

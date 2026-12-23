@@ -1077,3 +1077,393 @@ button:disabled {
     max-width: none;
   }
 }
+
+/* The harbour */
+
+:root[data-place="harbour"] {
+  --ink: #17395c;
+  --accent: #b8440f;
+  --shadow: #0c2038;
+  --faint: #7f93a8;
+}
+
+.sea {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ropes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rope path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.rope .edge {
+  stroke: var(--ink);
+}
+
+.rope .body {
+  stroke: var(--paper);
+}
+
+/* The strands of the rope */
+.rope .twist {
+  stroke: var(--accent);
+  stroke-dasharray: 3 4;
+  stroke-linecap: butt;
+}
+
+.rope.ghost {
+  opacity: 0.75;
+}
+
+.rope.falling {
+  opacity: 0;
+  transition: opacity 0.4s 0.1s;
+}
+
+.rope.limp .twist {
+  stroke: var(--faint);
+}
+
+.night2 .sheet.wet {
+  z-index: 1;
+  font-size: clamp(24px, 2.6vw, 35px);
+  line-height: 2.05;
+  padding-block: 14px 26px;
+}
+
+.wet .word {
+  margin: 0;
+  padding: 0 0.06em;
+}
+
+.gap {
+  display: inline-block;
+  height: 1.35em;
+  padding: 0 0.15em;
+  border: 0;
+  background: repeating-linear-gradient(-8deg, var(--paper) 0 4px, var(--faint) 4px 5px);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  vertical-align: middle;
+}
+
+button.gap {
+  cursor: default;
+}
+
+.gap.full {
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.gap.aimed,
+.afloat.aimed {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gap:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.gap.stuck::before {
+  content: "?";
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.gap.wrong {
+  text-decoration: line-through 3px;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.gap.right::after {
+  content: " ✓";
+}
+
+.wet .lit {
+  background: var(--accent);
+  color: #fff;
+}
+
+.quay {
+  background: none;
+  padding: 0;
+  align-items: end;
+}
+
+.water {
+  flex: 1 1 340px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 14px 18px;
+  padding: 22px 0 14px;
+}
+
+.afloat {
+  padding: 6px 18px 8px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.1;
+  border-width: 3px;
+  box-shadow: 0 5px 0 -1px var(--shadow);
+  animation: bob 3.4s ease-in-out var(--late, 0s) infinite;
+}
+
+.tying .wet .word:has(+ .gap:not(.full)),
+.tying .gap:not(.full),
+.tying .afloat {
+  cursor: grab;
+  touch-action: none;
+}
+
+.afloat.used {
+  animation: none;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+  z-index: 3;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(2.5deg);
+  }
+}
+
+.calm .afloat {
+  animation: none;
+}
+
+/* The dial: a ruler with a mark for every step */
+
+.dial {
+  flex: 1 1 300px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  font-weight: 700;
+}
+
+.dial input {
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dial input::-webkit-slider-runnable-track {
+  height: 16px;
+  border-bottom: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 2px,
+      transparent 2px calc((100% - 2px) / var(--marks))
+    )
+    center / calc(100% - 22px) 100% no-repeat;
+}
+
+.dial input::-moz-range-track {
+  height: 16px;
+  border-bottom: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 2px,
+      transparent 2px calc((100% - 2px) / var(--marks))
+    )
+    center / calc(100% - 22px) 100% no-repeat;
+}
+
+.dial input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 32px;
+  margin-top: -7px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--accent);
+}
+
+.dial input::-moz-range-thumb {
+  width: 18px;
+  height: 26px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--accent);
+}
+
+.dial input:disabled {
+  opacity: 0.5;
+}
+
+/* Postcards */
+
+.postcards {
+  grid-area: 2 / 2;
+  align-self: center;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+}
+
+.postcard {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 92px;
+  padding: 10px 12px 10px 20px;
+  border: 0;
+  text-align: left;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 400;
+  line-height: 1.35;
+  box-shadow: 0 7px 0 -2px var(--shadow);
+}
+
+.postcard:disabled {
+  opacity: 1;
+}
+
+.postcard:nth-child(2) {
+  transform: translateX(14px);
+}
+
+.postcard:not(:disabled):hover {
+  background: #fff;
+}
+
+.postcard .stamp {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+  border: 3px dotted var(--ink);
+}
+
+.line::first-letter {
+  text-transform: uppercase;
+}
+
+/* Two frayed ends where the rope between two words gave way */
+.snapped {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.snapped::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 7px;
+  margin-right: 5px;
+  background:
+    repeating-linear-gradient(60deg, var(--accent) 0 2px, transparent 2px 4px) left / 9px 7px
+    no-repeat,
+    repeating-linear-gradient(-60deg, var(--accent) 0 2px, transparent 2px 4px) right / 9px 7px
+    no-repeat;
+}
+
+@media (max-width: 800px) {
+  .night2 .sheet.wet {
+    font-size: 22px;
+    line-height: 1.95;
+    padding: 6px 14px 16px;
+  }
+
+  .water {
+    gap: 12px;
+    padding-top: 10px;
+  }
+
+  .afloat {
+    padding: 5px 12px 7px;
+  }
+
+  .postcards {
+    grid-area: 3 / 1;
+    gap: 8px;
+  }
+
+  .postcard {
+    min-height: 66px;
+    padding: 6px 8px 6px 14px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .postcard .stamp {
+    width: 46px;
+    height: 46px;
+  }
+
+  .postcard:nth-child(2) {
+    transform: none;
+  }
+
+  .snapped::before {
+    width: 16px;
+    margin-right: 2px;
+    background-size: 6px 7px;
+  }
+
+  .night2 .foot button {
+    padding-inline: 10px;
+  }
+
+  /* The pier is painted for two lines of text, so the creature does not move up and down */
+  .night2 .message {
+    min-height: 57px;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 801px) {
+  .night2 .sheet.wet {
+    line-height: 1.9;
+    font-size: 26px;
+  }
+
+  .postcard {
+    min-height: 72px;
+    font-size: 20px;
+  }
+
+  .postcard .stamp {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Without a bar at the bottom the creature would stand in front of the pier */
+@media (min-width: 801px) {
+  :root[data-place="harbour"] .desk:not(:has(> .foot)) .corner {
+    margin-bottom: 13vh;
+  }
+}

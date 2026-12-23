@@ -1,4 +1,4 @@
-import { INKS, PAPER, rgb } from './inks';
+import { INKS, PAPER, type Place, rgb } from './inks';
 
 /**
  * Engraving: a flat shape is treated as a soft hill lit from above, and shaded with ink lines
@@ -96,12 +96,12 @@ const SCENE_PITCH = 5.4;
 export const tone = (light: number, lines: number) => `rgb(${(light * 255) | 0},${lines},0)`;
 
 /** Turns a picture painted with `tone` colours into printed lines. Empty places stay empty. */
-export function engraveTones(canvas: HTMLCanvasElement) {
+export function engraveTones(canvas: HTMLCanvasElement, place: Place = 'counter') {
   const { width: w, height: h } = canvas;
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
   const image = g.getImageData(0, 0, w, h);
   const px = image.data;
-  const ink = rgb(INKS.counter.world);
+  const ink = rgb(INKS[place].world);
   const paper = rgb(PAPER);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
