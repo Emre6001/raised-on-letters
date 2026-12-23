@@ -1,0 +1,125 @@
+{
+  "letters": [
+    {
+      "id": "scrap",
+      "text": "lighthouse",
+      "pockets": 6,
+      "limit": null,
+      "locked": false,
+      "say": "It can only nibble one letter at a time.",
+      "mail": null
+    },
+    {
+      "id": "king",
+      "text": "The king is singing and bringing a ring.",
+      "pockets": 1,
+      "limit": 22,
+      "locked": false,
+      "say": "It can remember one piece. Find a bit that hides in many words.",
+      "mail": {
+        "to": ["The Ringmaker", "3 Bell Lane"],
+        "reason": "Gone away",
+        "year": 2026,
+        "wax": false,
+        "old": false,
+        "say": "Mail that nobody could deliver. Drag across the top to cut it open."
+      }
+    },
+    {
+      "id": "boat",
+      "text": "The boatkeeper keeps the boathouse. The housekeeper keeps the houseboat.",
+      "pockets": 3,
+      "limit": 30,
+      "locked": false,
+      "say": "Now it can remember three. Which pieces build the most words?",
+      "mail": {
+        "to": ["Harbour Office", "Boathouse Road"],
+        "reason": "No such street",
+        "year": 2026,
+        "wax": false,
+        "old": false,
+        "say": "More lost mail. Cut it open."
+      }
+    },
+    {
+      "id": "lighthouse",
+      "text": "The lighthouse keeper is sleeping. Keep the light burning in the lighthouse. The night boat is waiting and the keeper is still sleeping.",
+      "pockets": 6,
+      "limit": 66,
+      "locked": false,
+      "say": "Room for six. Choose well: it must read the next letter without you.",
+      "mail": {
+        "to": ["Whoever keeps", "the light"],
+        "reason": "No name given",
+        "year": 2026,
+        "wax": false,
+        "old": false,
+        "say": "A long one. Cut it open."
+      }
+    },
+    {
+      "id": "wax",
+      "text": "Keep looking. The housekeeper is lighting the nightlight and the boathouse is burning. The boatkeeper is waiting in the light.",
+      "pockets": 6,
+      "limit": 62,
+      "locked": true,
+      "say": "No tearing this one. It must read with the pieces you taught it.",
+      "mail": {
+        "to": ["The Housekeeper", "Private"],
+        "reason": "Moved, no address",
+        "year": 2026,
+        "wax": true,
+        "old": false,
+        "say": "This one has a wax seal. Cut through it."
+      }
+    },
+    {
+      "id": "island",
+      "text": "Broder. Nikten old, ombeen hosk. Lampen vindoven burn. Sisteren tolva sarn. Lumet.",
+      "pockets": 6,
+      "limit": null,
+      "locked": true,
+      "say": "Not English. It has never seen this language. Let it try.",
+      "mail": {
+        "to": ["Brod", "        den"],
+        "reason": "Address washed away",
+        "year": 1986,
+        "wax": false,
+        "old": true,
+        "say": "This was stuck behind the shelf. It is 40 years late."
+      }
+    }
+  ],
+  "messages": {
+    "help": "Help it. Drag across some letters to tear off a bigger bite.",
+    "tore": "\"{piece}\" came loose in {count} places.",
+    "toreOnce": "\"{piece}\" was only there once.",
+    "covered": "A longer piece already covers every \"{piece}\".",
+    "short": "Drag across two or more letters.",
+    "known": "It already knows \"{piece}\".",
+    "full": "It has no room left. Press a piece below to make it spit one out.",
+    "wax": "You cannot tear this one. It has to manage with the pieces it knows.",
+    "language": "It is in a language the creature has never seen. Press Let it eat and watch.",
+    "dawn": "Dawn came first. It is too tired to go on.",
+    "swap": "Swap a piece. It wakes up when the bar stops before dawn.",
+    "asleep": "It is asleep. Swap a piece to wake it.",
+    "back": "It coughed up the last letter for you. Swap in smaller pieces that many words share.",
+    "again": "The same letter again. Now try it with your new pieces.",
+    "awake": "It is awake again. Let it eat.",
+    "ate": "It ate the whole letter. That is how it learns.",
+    "king": "One small piece, many words. Now it reads faster.",
+    "climbed": "It climbed out of the bag. And it is trying to say something.",
+    "lighthouse": "Good. The next letter it must read all by itself.",
+    "passed": "It read a letter it had never seen. Its pieces are called tokens.",
+    "choked": "It cannot read this one. Not yet.",
+    "hintGlance": "It is staring at something.",
+    "hintNudge": "The same bit is hiding in several places.",
+    "hintNudgeOnce": "This bit is worth a look.",
+    "hintShow": "Try tearing \"{tear}\".",
+    "hintSwap": "Spit out \"{drop}\", then tear \"{tear}\".",
+    "hintNone": "These pieces look good. Let it eat.",
+    "endCompare": "The last letter took it {last} bites a word. This one takes {now}{why}.",
+    "endWhy": ", because the pieces you taught it hardly fit",
+    "endTokens": "Language models have the same problem. They read in pieces called tokens, and languages they rarely saw break into crumbs."
+  }
+}

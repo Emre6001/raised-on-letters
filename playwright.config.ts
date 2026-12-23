@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// On CI, Playwright's own browsers. Locally, the installed Chrome, so nothing has to be downloaded.
+// WebKit (Safari's engine) runs on CI, or locally with WEBKIT=1 after `npx playwright install webkit`.
+const chrome = process.env.CI ? {} : { channel: 'chrome' };
+const withWebkit = !!process.env.CI || !!process.env.WEBKIT;
+
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
@@ -16,15 +21,19 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 760 } },
+      use: { ...devices['Desktop Chrome'], ...chrome, viewport: { width: 1280, height: 760 } },
     },
     {
       name: 'phone',
-      use: { ...devices['Pixel 7'], viewport: { width: 375, height: 812 } },
+      use: { ...devices['Pixel 7'], ...chrome, viewport: { width: 375, height: 812 } },
     },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 760 } },
-    },
+    ...(withWebkit
+      ? [
+          {
+            name: 'webkit',
+            use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 760 } },
+          },
+        ]
+      : []),
   ],
 });
