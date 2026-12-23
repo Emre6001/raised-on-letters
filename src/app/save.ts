@@ -1,3 +1,4 @@
+import { CHANNELS, type Switches } from '../audio/sound';
 import { checkSaved, type SavedCreature } from '../creature/creature';
 import { isOut, LETTERS } from '../rules/night1';
 
@@ -11,7 +12,8 @@ export type Save = {
   pieces: string[];
   eaten: string[];
   bestLine: string;
-  muted: boolean;
+  /** Which of the three sound switches are on. */
+  sound: Switches;
   /** Less motion. Null follows the device. */
   calm: boolean | null;
 };
@@ -27,7 +29,7 @@ export const fresh = (): Save => ({
   pieces: [],
   eaten: [],
   bestLine: '',
-  muted: false,
+  sound: { voices: true, effects: true, music: true },
   calm: null,
 });
 
@@ -37,9 +39,12 @@ const isTexts = (list: unknown): list is string[] =>
 /** A save is believed only when every part of it makes sense. */
 function check(saved: unknown): Save | null {
   if (typeof saved !== 'object' || !saved) return null;
-  const s = saved as Save;
+  // Older saves had one switch for all sound
+  const { muted, ...rest } = saved as Save & { muted?: boolean };
+  const s: Save = rest;
+  if (typeof muted === 'boolean') s.sound ??= { voices: !muted, effects: !muted, music: !muted };
   const creature = checkSaved(s.creature);
-  const sound =
+  const sane =
     s.version === 1 &&
     Number.isFinite(s.seed) &&
     [1, 2, 'done'].includes(s.night) &&
@@ -49,10 +54,10 @@ function check(saved: unknown): Save | null {
     isTexts(s.pieces) &&
     isTexts(s.eaten) &&
     typeof s.bestLine === 'string' &&
-    typeof s.muted === 'boolean' &&
+    CHANNELS.every((c) => typeof s.sound?.[c] === 'boolean') &&
     (s.calm === null || typeof s.calm === 'boolean') &&
     (creature !== null || (s.creature === null && s.night === 1 && !isOut(s.letter)));
-  return sound ? s : null;
+  return sane ? s : null;
 }
 
 /** What was kept, or a new game when there is nothing or it is damaged. */

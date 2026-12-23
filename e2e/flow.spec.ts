@@ -179,20 +179,22 @@ test('settings are kept, and erasing everything asks first', async ({ page, hasT
   await scrap(page, hasTouch);
   await press(page, 'Settings');
   await expect(page.getByRole('radio')).toHaveCount(0);
-  await page.getByLabel('Sound').uncheck();
+  await page.getByLabel('Music').uncheck();
   await page.getByLabel('Less motion').uncheck();
   await expect(page.locator('html')).not.toHaveClass(/calm/);
   await page.keyboard.press('Escape');
   await page.reload();
   await press(page, 'Settings');
-  await expect(page.getByLabel('Sound')).not.toBeChecked();
+  await expect(page.getByLabel('Music')).not.toBeChecked();
+  await expect(page.getByLabel('Voices')).toBeChecked();
+  await expect(page.getByLabel('Game sounds')).toBeChecked();
   await expect(page.getByLabel('Less motion')).not.toBeChecked();
   await press(page, 'Erase everything');
   await press(page, 'Keep it');
   await press(page, 'Erase everything');
   await press(page, 'Erase it');
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
-  expect(await saved(page)).toMatchObject({ letter: 0, muted: true });
+  expect(await saved(page)).toMatchObject({ letter: 0, sound: { voices: true, music: false } });
 });
 
 test('the game works where the browser keeps nothing', async ({ page, hasTouch }) => {

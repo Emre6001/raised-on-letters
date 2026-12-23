@@ -1,13 +1,19 @@
+import { BEAT, BEATS, bar } from './music';
 import { syllables, type Vowel } from './syllables';
 
 /**
- * Every sound is made here from noise and simple waves; there are no audio files.
+ * Every sound is made here from noise and simple waves. Only the narrator is a recording.
  * Nothing plays before `unlock`, which must be called from a press.
  */
 
 export type Voice = { pitch: number; speed: number };
 
-const VOLUME = 0.8;
+/** Three switches: whoever speaks, everything that happens, and the music. */
+export const CHANNELS = ['voices', 'effects', 'music'] as const;
+export type Channel = (typeof CHANNELS)[number];
+export type Switches = Record<Channel, boolean>;
+
+const VOLUME: Record<Channel, number> = { voices: 0.8, effects: 0.8, music: 0.2 };
 const QUIET = 0.0008;
 /** Five notes that sound fine in any order, over two octaves. */
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
@@ -20,15 +26,37 @@ const FORMANTS: Record<Vowel, [number, number]> = {
   u: [340, 780],
 };
 
-type Out = { ctx: AudioContext; master: GainNode; hiss: AudioBuffer };
+type Out = {
+  ctx: AudioContext;
+  channels: Record<Channel, GainNode>;
+  /** The music goes through here, so that it can step back when someone speaks. */
+  behind: GainNode;
+  hiss: AudioBuffer;
+};
 let out: Out | null = null;
-let muted = false;
+const on: Switches = { voices: true, effects: true, music: true };
+const levelOf = (c: Channel) => (on[c] ? VOLUME[c] : 0);
 
 function build(): Out {
   const ctx = new AudioContext();
-  const master = ctx.createGain();
-  master.gain.value = muted ? 0 : VOLUME;
-  master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+  const end = ctx.createDynamicsCompressor();
+  end.connect(ctx.destination);
+  const channel = (c: Channel) => {
+    const gain = ctx.createGain();
+    gain.gain.value = levelOf(c);
+    gain.connect(end);
+    return gain;
+  };
+  const channels = {
+    voices: channel('voices'),
+    effects: channel('effects'),
+    music: channel('music'),
+  };
+  const behind = ctx.createGain();
+  // Takes the edge off, like felt on a piano hammer
+  const soft = ctx.createBiquadFilter();
+  soft.frequency.value = 1500;
+  behind.connect(soft).connect(channels.music);
   const hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const samples = hiss.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -37,7 +65,8 @@ function build(): Out {
     if (document.hidden) void ctx.suspend();
     else void ctx.resume();
   });
-  return { ctx, master, hiss };
+  setInterval(playMusic, 400);
+  return { ctx, channels, behind, hiss };
 }
 
 const soon = () => (out ? out.ctx.currentTime + 0.01 : 0);
@@ -50,7 +79,70 @@ function fade(o: Out, at: number, length: number, volume: number, attack: number
   return gain;
 }
 
-function noise(at: number, length: number, from: number, to: number, volume: number, narrow = 1) {
+let night = 1;
+let nextBar = 0;
+let nextAt = 0;
+
+/** Keeps the next bars waiting on the audio clock, which stands still while the page is hidden. */
+function playMusic() {
+  if (!out || !on.music) return;
+  const { ctx, behind } = out;
+  // After a pause it goes on from now, not from where it would have been
+  if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.3;
+  while (nextAt < ctx.currentTime + 1.2) {
+    for (const { beat, note, melody } of bar(nextBar, night)) {
+      const f = 440 * 2 ** ((note - 69) / 12);
+      const at = nextAt + beat * BEAT;
+      pluck(ctx, behind, at, f, melody ? 0.2 : 0.13);
+    }
+    nextBar++;
+    nextAt += BEATS * BEAT;
+  }
+}
+
+/** One soft note with a little of the note an octave above it. */
+function pluck(ctx: AudioContext, to: GainNode, at: number, f: number, volume: number) {
+  const length = 2.6;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(volume, at + 0.03);
+  gain.gain.exponentialRampToValueAtTime(QUIET, at + length);
+  gain.connect(to);
+  for (const [times, share] of [
+    [1, 1],
+    [2, 0.22],
+  ] as const) {
+    const wave = ctx.createOscillator();
+    wave.frequency.value = f * times;
+    const part = ctx.createGain();
+    part.gain.value = share;
+    wave.connect(part).connect(gain);
+    wave.start(at);
+    wave.stop(at + length);
+  }
+}
+
+let quietUntil = 0;
+/** The music steps back while someone speaks. */
+function stepBack(seconds: number) {
+  if (!out || !on.voices) return;
+  const { gain } = out.behind;
+  const now = out.ctx.currentTime;
+  quietUntil = Math.max(quietUntil, now + seconds);
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(0.4, now, 0.1);
+  gain.setTargetAtTime(1, quietUntil, 0.5);
+}
+
+function noise(
+  at: number,
+  length: number,
+  from: number,
+  to: number,
+  volume: number,
+  narrow = 1,
+  channel: Channel = 'effects',
+) {
   if (!out) return;
   const source = out.ctx.createBufferSource();
   source.buffer = out.hiss;
@@ -62,7 +154,7 @@ function noise(at: number, length: number, from: number, to: number, volume: num
   source
     .connect(band)
     .connect(fade(out, at, length, volume, 0.004))
-    .connect(out.master);
+    .connect(out.channels[channel]);
   source.start(at, Math.random());
   source.stop(at + length + 0.02);
 }
@@ -80,7 +172,7 @@ function tone(
   wave.type = type;
   wave.frequency.setValueAtTime(from, at);
   wave.frequency.exponentialRampToValueAtTime(to, at + length);
-  wave.connect(fade(out, at, length, volume, 0.008)).connect(out.master);
+  wave.connect(fade(out, at, length, volume, 0.008)).connect(out.channels.effects);
   wave.start(at);
   wave.stop(at + length + 0.02);
 }
@@ -88,7 +180,7 @@ function tone(
 /** One sung vowel: a buzzing wave through two filters. */
 function sing(at: number, length: number, vowel: Vowel, pitch: number, nasal: boolean) {
   if (!out) return;
-  const { ctx, master } = out;
+  const { ctx, channels } = out;
   const wave = ctx.createOscillator();
   wave.type = 'sawtooth';
   wave.frequency.setValueAtTime(pitch * 1.08, at);
@@ -108,7 +200,7 @@ function sing(at: number, length: number, vowel: Vowel, pitch: number, nasal: bo
     level.gain.value = i ? 0.5 : 0.85;
     wave.connect(band).connect(level).connect(envelope);
   });
-  envelope.connect(master);
+  envelope.connect(channels.voices);
   wave.start(at);
   wave.stop(at + length + 0.02);
 }
@@ -123,9 +215,13 @@ export const sound = {
       // No audio on this device: the game shows everything it says.
     }
   },
-  mute(on: boolean) {
-    muted = on;
-    out?.master.gain.setTargetAtTime(on ? 0 : VOLUME, out.ctx.currentTime, 0.02);
+  turn(channel: Channel, heard: boolean) {
+    on[channel] = heard;
+    out?.channels[channel].gain.setTargetAtTime(levelOf(channel), out.ctx.currentTime, 0.05);
+  },
+  /** The tune has more notes every night. */
+  night(n: number) {
+    night = n;
   },
 
   rip(volume = 0.5) {
@@ -164,8 +260,9 @@ export const sound = {
     if (!out) return () => {};
     const source = out.ctx.createBufferSource();
     source.buffer = recording;
-    source.connect(out.master);
+    source.connect(out.channels.voices);
     source.start();
+    stepBack(recording.duration);
     return () => source.stop();
   },
   crumb: () => noise(soon(), 0.035, 2600, 1900, 0.16, 3),
@@ -184,7 +281,7 @@ export const sound = {
   },
   yawn() {
     if (!out) return;
-    const { ctx, master } = out;
+    const { ctx, channels } = out;
     const at = soon();
     const wave = ctx.createOscillator();
     wave.type = 'sawtooth';
@@ -206,14 +303,14 @@ export const sound = {
       band.frequency.linearRampToValueAtTime(to, at + 1.1);
       wave.connect(band).connect(envelope);
     }
-    envelope.connect(master);
+    envelope.connect(channels.voices);
     wave.start(at);
     wave.stop(at + 1.25);
-    noise(at + 0.5, 0.7, 1500, 500, 0.06);
+    noise(at + 0.5, 0.7, 1500, 500, 0.06, 1, 'voices');
   },
   snore() {
-    noise(soon(), 0.6, 260, 420, 0.22, 2);
-    noise(soon() + 0.85, 0.5, 900, 500, 0.05);
+    noise(soon(), 0.6, 260, 420, 0.22, 2, 'voices');
+    noise(soon() + 0.85, 0.5, 900, 500, 0.05, 1, 'voices');
   },
   /** The first notes of a rising chord: one more for each letter it finishes. */
   tune(notes: number) {
@@ -231,8 +328,8 @@ export const sound = {
     for (const word of text.split(/\s+/)) {
       for (const { vowel, consonants } of syllables(word)) {
         const t = start + at;
-        if (/[sfhxz]/.test(consonants)) noise(t, 0.07, 5200, 4200, 0.12, 1.2);
-        if (/[tkpcqdgb]/.test(consonants)) noise(t + 0.02, 0.028, 2400, 1500, 0.3);
+        if (/[sfhxz]/.test(consonants)) noise(t, 0.07, 5200, 4200, 0.12, 1.2, 'voices');
+        if (/[tkpcqdgb]/.test(consonants)) noise(t + 0.02, 0.028, 2400, 1500, 0.3, 1, 'voices');
         if (consonants) at += 0.045;
         const length = (0.115 + Math.random() * 0.035) / voice.speed;
         const pitch = voice.pitch * (1 + 0.16 * Math.sin(step * 1.9) + Math.random() * 0.07);
@@ -246,6 +343,7 @@ export const sound = {
       }
       at += 0.09;
     }
+    stepBack(at);
     return at * 1000;
   },
 };

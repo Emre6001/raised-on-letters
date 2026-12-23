@@ -245,9 +245,9 @@ Colour is never the only signal.
 - **Paper first.** Rips, stamps and swallows are recorded from real paper where possible. The chain reaction rises in pitch with each piece.
 - **Voice (requested by the author: the game must not feel silent):** the creature talks. It is a made-up creature voice, not a human one: each syllable is built from the letters it is saying, with its words shown in a bubble. What it says comes from the pieces it has eaten, never from a fixed script. It speaks after meals, when poked, and on its own when things go quiet. Each creature gets its own pitch and rhythm.
 - **Narrator:** tells the opening story only. For now it is an AI voice, and the settings say so. A person's recording can replace the six files in `public/voice/`.
-- **No constant background sound.** The author found the rain loop annoying.
-- **Music:** one short tune. Night 1 has a single note of it, and each night adds more until it is complete at the ending.
-- Muted by one button, and never needed to solve anything.
+- **No constant noise.** The author found the rain loop annoying.
+- **Music (requested by the author):** one slow, soft waltz of single notes with silence between rounds. Its melody has a few notes on Night 1 and gains more each night. It steps back while someone speaks.
+- Three switches in the settings: Voices (creature and narrator), Game sounds, Music. Sound is never needed to solve anything.
 
 ## How letters are written
 

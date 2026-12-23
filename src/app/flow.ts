@@ -1,6 +1,6 @@
 import creatureContent from '../../content/creature.json';
 import content from '../../content/opening.json';
-import { sound } from '../audio/sound';
+import { CHANNELS, sound } from '../audio/sound';
 import { type Creature, revive, setQuirk, toSaved } from '../creature/creature';
 import { openMaker } from '../creature/maker';
 import { createPuppet } from '../creature/puppet';
@@ -27,7 +27,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     kept = store(storage, save);
   };
   keep({});
-  sound.mute(save.muted);
+  for (const c of CHANNELS) sound.turn(c, save.sound[c]);
   setCalm(save.calm);
 
   const room = await createRoom(root, paintCounter());
@@ -48,15 +48,15 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   const named = (line: string) => line.replace('{name}', creature?.name ?? '');
   const eraseLine = () => named(creature ? content.erase : content.eraseBag);
   const erase = () => {
-    const { muted, calm } = save;
+    const { sound, calm } = save;
     creature = null;
-    keep({ ...fresh(), muted, calm });
+    keep({ ...fresh(), sound, calm });
   };
 
   createSettings(
     room,
     () => ({
-      muted: save.muted,
+      sound: save.sound,
       calm: isCalm(),
       card: betweenNights && creature ? creature.card : null,
       hasCreature: !!creature,
@@ -64,9 +64,9 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       eraseLine: eraseLine(),
     }),
     {
-      mute(muted) {
-        sound.mute(muted);
-        keep({ muted });
+      sound(channel, heard) {
+        sound.turn(channel, heard);
+        keep({ sound: { ...save.sound, [channel]: heard } });
       },
       calm(calm) {
         setCalm(calm);
@@ -148,6 +148,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
 
   let returning = !!creature;
   for (;;) {
+    sound.night(save.night === 1 ? 1 : 2);
     if (!creature) await begin();
     else if (save.night === 1) {
       if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;

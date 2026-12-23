@@ -14,7 +14,8 @@ Newest first. Each says what we chose, why, and what we turned down.
 | 2026-12-23 | The story opens the game, and the creature is made right after it | The author asked why the creature came only after letter 2. Now the player knows what it is before making one | Maker after letter 2 |
 | 2026-12-23 | The story is drawn live in the game, not a video file | Sharp on every screen, small, follows "Less motion", and can be recorded as a video later | A rendered MP4 |
 | 2026-12-23 | The narrator is Kokoro, an AI voice run on our own computer (`tools/voice/`) | Free, Apache 2.0, only 228 KB of recordings ship. The settings name it | A paid voice service, or waiting for a person's recording |
-| 2026-12-23 | No constant background sound | The author found it annoying | A quiet rain loop |
+| 2026-12-23 | Soft music, and separate switches for voices, game sounds and music | The author asked for both | One switch for all sound, or no music |
+| 2026-12-23 | No constant background noise | The author found it annoying | A quiet rain loop |
 | 2026-12-23 | The creature has an invented voice | The game must not feel silent | Text only, or a human voice |
 | 2026-12-23 | Title: Raised on Letters | "Dead Letter Office" clashes with existing games | Dead Letter Office |
 | 2026-12-23 | TypeScript, Vite, PixiJS, our own engraving shader, HTML text | The world is flat and text-heavy | Three.js, Phaser, Godot, React |

@@ -19,8 +19,9 @@ export const withQuarrel = (page: Page) =>
     if (sessionStorage.begun) return;
     sessionStorage.begun = 'yes';
     const save = { version: 1, seed: 5, creature, night: 1, letter: 0, pieces: [] };
-    const rest = { eaten: [creature.about], bestLine: '', muted: false, calm: null };
-    localStorage['raised-on-letters'] = JSON.stringify({ ...save, ...rest });
+    const rest = { eaten: [creature.about], bestLine: '', calm: null };
+    const sound = { voices: true, effects: true, music: true };
+    localStorage['raised-on-letters'] = JSON.stringify({ ...save, ...rest, sound });
   }, QUARREL);
 
 /** Plays with real input, but without the pauses that are there for reading. */

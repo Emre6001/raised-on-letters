@@ -7,7 +7,7 @@
   "erase": "This erases {name} for good.",
   "eraseBag": "This erases everything and starts again.",
   "settings": {
-    "sound": "Sound",
+    "sound": { "voices": "Voices", "effects": "Game sounds", "music": "Music" },
     "calm": "Less motion",
     "quirk": "Change its quirk",
     "quirkLater": "You can change its quirk between nights.",

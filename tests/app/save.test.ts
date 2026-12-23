@@ -30,7 +30,7 @@ const full: Save = {
   pieces: ['boat', 'ing'],
   eaten: ['It likes rain.', 'The king is singing.'],
   bestLine: '',
-  muted: true,
+  sound: { voices: false, effects: true, music: false },
   calm: false,
 };
 const isFresh = (s: Save) => expect({ ...s, seed: 0 }).toEqual({ ...fresh(), seed: 0 });
@@ -52,11 +52,22 @@ test.each([
   JSON.stringify({ ...full, letter: 1.5 }),
   JSON.stringify({ ...full, pieces: [3] }),
   JSON.stringify({ ...full, eaten: 'all' }),
+  JSON.stringify({ ...full, sound: { voices: true } }),
   JSON.stringify({ ...full, creature: { name: 'x' } }),
   // Nobody gets this far without a creature
   JSON.stringify({ ...full, creature: null }),
   JSON.stringify({ ...full, creature: null, letter: 0, night: 2 }),
 ])('damaged save starts fresh: %s', (saved) => isFresh(load(memory(saved))));
+
+test.each([true, false])(
+  'a save from before there were three switches is kept, muted: %s',
+  (muted) => {
+    const { sound: _, ...rest } = full;
+    const on = !muted;
+    const kept = load(memory(JSON.stringify({ ...rest, muted })));
+    expect(kept).toEqual({ ...full, sound: { voices: on, effects: on, music: on } });
+  },
+);
 
 test('blocked storage: load gives a fresh save, store returns false, nothing throws', () => {
   const blocked = {

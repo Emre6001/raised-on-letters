@@ -1,13 +1,13 @@
 import creatureContent from '../../content/creature.json';
 import content from '../../content/opening.json';
-import { sound } from '../audio/sound';
+import { CHANNELS, type Channel, type Switches, sound } from '../audio/sound';
 import { CARDS, type QuirkCard } from '../rules/quirks';
 import type { Room } from './room';
 
 const text = content.settings;
 
 export type SettingsState = {
-  muted: boolean;
+  sound: Switches;
   calm: boolean;
   /** Its quirk card when it can be changed now, or null. */
   card: QuirkCard | null;
@@ -22,7 +22,7 @@ export function createSettings(
   room: Room,
   read: () => SettingsState,
   on: {
-    mute(muted: boolean): void;
+    sound(channel: Channel, heard: boolean): void;
     calm(calm: boolean): void;
     card(card: QuirkCard): void;
     erase(): void;
@@ -72,7 +72,7 @@ export function createSettings(
   function show() {
     const now = read();
     dialog.replaceChildren();
-    toggle(text.sound, !now.muted, (heard) => on.mute(!heard));
+    for (const c of CHANNELS) toggle(text.sound[c], now.sound[c], (heard) => on.sound(c, heard));
     toggle(text.calm, now.calm, on.calm);
     if (now.card) {
       const cards = document.createElement('fieldset');
