@@ -16,12 +16,20 @@ const NARROW = 1.6;
  * How the scene fits the page. On a narrow screen it is as tall as the page and moves up or down
  * until the pier is under the creature.
  */
-type View = { w: number; h: number; down: number; pier: number; narrow: boolean };
+type View = {
+  w: number;
+  h: number;
+  down: number;
+  /** How far the pier is moved to the right. */
+  pier: number;
+  /** The size of the lighthouse, which always stands on the right. */
+  far: number;
+};
 function viewOf(corner: HTMLElement): View {
-  if (innerWidth > 800) return { w: 1200, h: 675, down: 0, pier: 0, narrow: false };
+  if (innerWidth > 800) return { w: 1200, h: 675, down: 0, pier: 0, far: 1 };
   const [w, h] = [Math.round(innerWidth * NARROW), Math.round(innerHeight * NARROW)];
   const feet = (corner.getBoundingClientRect().bottom + scrollY) * NARROW;
-  return { w, h, down: Math.round(feet - 548), pier: Math.round(w / 2 - 330), narrow: true };
+  return { w, h, down: Math.round(feet - 548), pier: Math.round(w / 2 - 330), far: 0.5 };
 }
 
 function painting(v: View, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
@@ -45,13 +53,13 @@ function paintHarbour(v: View): HTMLCanvasElement {
     sky.addColorStop(1, tone(0.66, 0));
     g.fillStyle = sky;
     g.fillRect(0, 0, v.w, v.h);
-    // On a narrow screen the lighthouse is smaller, in the right corner
-    const k = v.narrow ? 0.5 : 1;
+    const k = v.far;
     g.setTransform(k, 0, 0, k, v.w - 1200 * k, SHORE + v.down - SHORE * k);
     // The beam, the headland, the lighthouse on it
     const beam = g.createLinearGradient(1010, 0, 0, 0);
-    beam.addColorStop(0, tone(1, 0));
-    beam.addColorStop(1, tone(0.26, 0));
+    // It fades into the sky, whatever the sky is there
+    beam.addColorStop(0, 'rgb(255 0 0)');
+    beam.addColorStop(1, 'rgb(255 0 0 / 0)');
     g.fillStyle = beam;
     g.fill(new Path2D('M1010 126L-1010 -126V210L1010 142Z'));
     shape(g, 0.26, 220, 'M720 408C800 372 860 340 960 330C1060 322 1130 340 1200 352V430H720Z');
@@ -62,7 +70,7 @@ function paintHarbour(v: View): HTMLCanvasElement {
     // The town across the water
     g.setTransform(1, 0, 0, 1, 0, v.down);
     const random = makeRng(4);
-    for (let x = 60; x < (v.narrow ? v.w - 200 : 700); x += 38 + random() * 22) {
+    for (let x = 60; x < v.w - 400 * k - (k < 1 ? 0 : 100); x += 38 + random() * 22) {
       const tall = 26 + random() * 46;
       const wide = 34 + random() * 26;
       const y = 410 - tall;
@@ -76,13 +84,58 @@ function paintHarbour(v: View): HTMLCanvasElement {
 function paintPier(v: View): HTMLCanvasElement {
   return painting(v, (g) => {
     g.translate(v.pier, v.down);
-    const deep = v.narrow ? 640 : 675;
+    const deep = v.far < 1 ? 640 : 675;
     for (const x of [60, 210, 360, 500]) shape(g, 0.22, 110, `M${x} 560H${x + 26}V${deep}H${x}Z`);
     shape(g, 0.72, 220, 'M-700 498H470L560 590H-700Z');
     shape(g, 0.2, 0, 'M-700 590H560V606H-700Z');
     for (const y of [519, 542, 566]) shape(g, 0.05, 0, `M-700 ${y}H${470 + (y - 498)}v3H-700Z`);
     shape(g, 0.3, 110, 'M430 440H458V512H430ZM424 434H464V446H424Z');
   });
+}
+
+/** The sea at a moment. `storm` goes from 0 to 1. */
+function paintWaves(g: CanvasRenderingContext2D, v: View, t: number, storm: number) {
+  const { w, h } = v;
+  const shore = SHORE + v.down;
+  g.fillStyle = INK;
+  g.fillRect(0, shore, w, h - shore);
+  g.strokeStyle = PAPER;
+  const rows = 24;
+  for (let row = 0; row < rows; row++) {
+    const near = row / rows;
+    const y = shore + 5 + near ** 1.25 * (h - shore);
+    const high = (1.5 + near * 6) * (1 + storm * 3.2);
+    const long = 46 + near * 120;
+    // Lines swell on the side of a wave that faces the light
+    for (const [part, width] of [
+      [0, 1 + near * 1.2],
+      [1, 1.8 + near * 3.2],
+    ] as const) {
+      g.lineWidth = width;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const phase = x / long + t * (0.7 + near * 0.5) + row * 1.9;
+        const wave = Math.sin(phase) + 0.45 * Math.sin(phase * 2.3 + t);
+        if (part && Math.cos(phase) < 0.35) {
+          g.moveTo(x + 12, y + wave * high);
+          continue;
+        }
+        if (x) g.lineTo(x, y + wave * high);
+        else g.moveTo(x, y + wave * high);
+      }
+      g.stroke();
+    }
+  }
+}
+
+/** The whole harbour as one still picture. */
+export function harbourPicture(v: View): HTMLCanvasElement {
+  const picture = paintHarbour(v);
+  const g = picture.getContext('2d') as CanvasRenderingContext2D;
+  g.resetTransform();
+  paintWaves(g, v, 0, 0);
+  g.drawImage(paintPier(v), 0, 0);
+  return picture;
 }
 
 /** The harbour: a still picture, and a sea that always moves. In a storm the waves grow and it rains. */
@@ -102,37 +155,8 @@ export function openHarbour(room: Room) {
     shown = calm ? strength : shown + (strength - shown) * 0.12;
     const t = calm ? 0 : step / 12;
     const { w, h } = v;
-    const shore = SHORE + v.down;
     g.clearRect(0, 0, w, h);
-    g.fillStyle = INK;
-    g.fillRect(0, shore, w, h - shore);
-    g.strokeStyle = PAPER;
-    const rows = 24;
-    for (let row = 0; row < rows; row++) {
-      const near = row / rows;
-      const y = shore + 5 + near ** 1.25 * (h - shore);
-      const high = (1.5 + near * 6) * (1 + shown * 3.2);
-      const long = 46 + near * 120;
-      // Lines swell on the side of a wave that faces the light
-      for (const [part, width] of [
-        [0, 1 + near * 1.2],
-        [1, 1.8 + near * 3.2],
-      ] as const) {
-        g.lineWidth = width;
-        g.beginPath();
-        for (let x = 0; x <= w; x += 12) {
-          const phase = x / long + t * (0.7 + near * 0.5) + row * 1.9;
-          const wave = Math.sin(phase) + 0.45 * Math.sin(phase * 2.3 + t);
-          if (part && Math.cos(phase) < 0.35) {
-            g.moveTo(x + 12, y + wave * high);
-            continue;
-          }
-          if (x) g.lineTo(x, y + wave * high);
-          else g.moveTo(x, y + wave * high);
-        }
-        g.stroke();
-      }
-    }
+    paintWaves(g, v, t, shown);
     if (shown > 0.03) {
       const random = makeRng(calm ? 1 : step);
       g.lineWidth = 1.8;

@@ -103,8 +103,10 @@ export function choose<T extends string>(
   room: Room,
   line: string,
   choices: [T, string][],
+  picture?: HTMLElement | null,
 ): Promise<T> {
   const sheet = titleSheet(room.desk, line);
+  if (picture) sheet.querySelector('p')?.before(picture);
   const row = document.createElement('div');
   row.className = 'row';
   sheet.append(row);

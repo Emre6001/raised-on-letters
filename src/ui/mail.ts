@@ -55,6 +55,13 @@ function drawFront(mail: Mail): string {
     ${stamp}${postmark}${address}${label}${wax}`;
 }
 
+/** A closed envelope that only lies there. */
+export function pictureOf(mail: Mail): HTMLElement {
+  const picture = document.createElement('div');
+  picture.innerHTML = `<svg viewBox="0 0 600 345" aria-hidden="true">${drawFront(mail)}</svg>`;
+  return picture;
+}
+
 function draw(mail: Mail): string {
   const front = drawFront(mail);
   const paper = mail.old ? 'var(--old-paper)' : 'var(--paper)';

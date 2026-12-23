@@ -1,6 +1,7 @@
 import creatureContent from '../../content/creature.json';
 import notebook from '../../content/notebook.json';
 import content from '../../content/opening.json';
+import stampText from '../../content/stamp.json';
 import { CHANNELS, sound } from '../audio/sound';
 import { type Creature, revive, setQuirk, toSaved } from '../creature/creature';
 import { openMaker } from '../creature/maker';
@@ -10,6 +11,7 @@ import { babble } from '../creature/speech';
 import { INKS } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
+import { LETTERS } from '../rules/night1';
 import { STEPS } from '../rules/night2';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
@@ -17,14 +19,25 @@ import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
+import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
 import { openNotebook } from '../ui/notebook';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
 import { choose, darken, showStart } from './opening';
 import { fresh, load, type Save, store } from './save';
+import { showStamp } from './stamp';
 
 /** The whole game: where the player is, what happens next, and what is kept. */
+/** The letter from the island, which nobody could read in Night 1. */
+function oldLetter(): HTMLElement | null {
+  const mail = LETTERS.find((l) => l.mail?.old)?.mail;
+  if (!mail) return null;
+  const picture = pictureOf(mail);
+  picture.className = 'old-letter';
+  return picture;
+}
+
 export async function play(root: HTMLElement, storage: Storage | null): Promise<never> {
   let save = load(storage);
   let kept = true;
@@ -102,19 +115,25 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     room.onPoke(() => room.speak(babble(save.pieces, save.eaten, rng), voice, puppet));
     const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
     addEventListener('pointermove', look);
-    let answer: 'go' | 'more' | 'book' | 'again';
+    let answer: 'go' | 'more' | 'book' | 'stamp' | 'again';
+    const done = save.night === 'done';
     for (;;) {
-      answer = await choose(room, named(line), [
-        ['go', go],
-        ...(more ? ([['more', more]] as ['more', string][]) : []),
-        // The page of a night is there once the night is over
-        ...(more ? ([['book', notebook.labels.name]] as ['book', string][]) : []),
-        ['again', 'Start again'],
-      ]);
-      if (answer === 'book') {
-        await openNotebook(root, save.night === 'done' ? 2 : 1);
-        continue;
-      }
+      answer = await choose(
+        room,
+        named(line),
+        [
+          ...(done ? ([['stamp', stampText.open]] as ['stamp', string][]) : []),
+          ['go', go],
+          ...(more ? ([['more', more]] as ['more', string][]) : []),
+          // The page of a night is there once the night is over
+          ...(more ? ([['book', notebook.labels.name]] as ['book', string][]) : []),
+          ['again', 'Start again'],
+        ],
+        done ? oldLetter() : null,
+      );
+      if (answer === 'book') await openNotebook(root, done ? 2 : 1);
+      if (answer === 'stamp') await showStamp(root, creature, save.bestLine);
+      if (answer === 'book' || answer === 'stamp') continue;
       if (answer !== 'again') break;
       const sure = await choose(room, eraseLine(), [
         ['no', 'Keep it'],
@@ -175,6 +194,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     });
     actor.puppet.destroy();
     keep({ night: 'done', letter: 0, bestLine });
+    await showStamp(root, c, bestLine);
   }
   const again1 = 'Play Night 1 again';
   const replay = (night: 1 | 2) =>
@@ -209,7 +229,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       // Between nights its quirk can be changed
       const done = save.night === 'done';
       betweenNights = true;
-      const line = done ? content.finished.replace('{line}', save.bestLine) : content.between;
+      const line = done ? content.finished : content.between;
       const go = done ? 'Play Night 2 again' : 'Go to the harbour';
       const answer = await meet(line, go, again1);
       betweenNights = false;
