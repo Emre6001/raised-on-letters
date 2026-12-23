@@ -1,0 +1,310 @@
+# Raised on Letters: what we are building
+
+Approved by the author on 2026-12-23. How it is built is in `ARCHITECTURE.md`.
+
+Items marked **(my call)** were chosen by Claude, not requested by the author.
+
+## What it is and why
+
+A free browser game where you raise a creature that learns language, and learn NLP by doing it. It starts at zero and ends with the player running their own small NLP experiment.
+
+- **Audience:** the public. It is also a portfolio piece for LinkedIn and GitHub.
+- **Success:** a beginner has fun within a minute, finishes knowing how language models work, and leaves with a real notebook. A recruiter or NLP person sees real models, not decoration.
+
+## Story
+
+You are the new night clerk at a post office for undeliverable mail. Creatures there eat letters, which is how they learn language. They are the only magical thing in a believable world.
+
+On the first night you find a letter that is 40 years late. It is written in the language of a small island whose people moved away. The only clerk who knew the language has died, and the remaining speakers are hard to find. The clerk left a shoebox of island letters, a few with translations pencilled in the margins. The language, Vennish, is a cousin of English.
+
+**Goal:** raise a creature that can help you read the letter, then deliver it.
+
+The island and its language are invented, so no real community is misrepresented.
+
+## Goals, non-goals, and what would make it fail
+
+**Goals**
+- The player's choices visibly change what the creature says or does.
+- Every main mechanic is a real NLP method, simplified but not faked.
+- About two hours from start to end, in nights of 10 to 20 minutes **(my call)**.
+- Text is welcome in letters and speech. Instructions stay to one short sentence at a time.
+
+**Non-goals:** accounts, a server, an AI chatbot, multiplayer, languages other than English in the first version, solving scams or translation in general.
+
+**It fails if** it feels like a quiz with a theme, looks generic, claims abilities the models lack, or explains before the player has tried.
+
+## Creatures
+
+**Draw your own.** Two boxes side by side. The player draws freely in the first with as many strokes as they like. Nothing is converted until they press "I'm finished". The second box shows the finished, moving creature. They can keep it, change the drawing (strokes are preserved) or start over. They can move its eye. Small gaps in outlines close automatically, without joining separate legs. They then name it and write a few sentences about it, which become its first meal and appear in its speech.
+
+**Ready-made.** Four creatures, each with a real model's quirk **(my call)**:
+
+| Creature | Shape | Quirk | Habit that shows it | What it really is |
+|---|---|---|---|---|
+| Pell | Low, heavy, long drooping snout, stamp-edged back | Steady | Chews slowly and nods | Balanced settings |
+| Tib | A tall mailbag on heron legs, one eye | Forgetful | Looks surprised by things it just saw | Short context |
+| Quarrel | Two goose necks on one round body | Risk-taker | The heads disagree about the next word | High temperature |
+| Old Crate | A wide tortoise built of stacked parcels | Repeater | Recites old letters word for word | Overfitting |
+
+Each must be recognizable as a small black silhouette.
+
+**Every creature has feelings, drawn ones too.** Yawning, sleeping, being startled, proud or confused come from what is happening in the game, not from the quirk.
+
+**Drawn creatures and quirks (approved 2026-12-23).** After naming it, the player picks one card:
+- one of the four quirks above, shown as a short demonstration by the creature itself
+- **No quirk:** balanced, exactly as if nothing was chosen. This is the default
+- **Surprise me:** a hidden quirk to discover by watching it
+
+A quirk changes real settings, so it plays differently from Night 2 on. In Night 1 it only changes behaviour and voice, because tearing uses none of these settings. Every night must be winnable with every quirk, and the quirk can be changed between nights.
+
+| Quirk | Night 2 memory dial | Night 2 daring dial (start) |
+|---|---|---|
+| Steady, No quirk | 1 to 4 words | 0.1 to 2.0 (0.1) |
+| Forgetful | 1 to 2 words | 0.1 to 2.0 (0.1) |
+| Risk-taker | 1 to 4 words | 0.6 to 2.0 (1.6) |
+| Repeater | 2 to 4 words | 0.1 to 1.0 (0.1) |
+
+## The seven nights
+
+Each place is a corpus. Feeding from a place changes the creature's vocabulary and style.
+
+| Night | Place | You play | What really runs | You learn |
+|---|---|---|---|---|
+| 1 | Sorting counter | Tear words into bites. The creature can only remember a limited number of pieces, so reusable ones matter. Test: read an unseen letter in few bites | Fewest-piece splitting with the pieces the player chose. The notebook shows how BPE chooses them automatically | Tokenization, vocabulary size |
+| 2 | Harbour | Lay ropes between words to finish water-damaged letters. Choose how far back it remembers and how daring it is | N-gram model trained live on the fed letters | Probability, context, sampling, sparsity, perplexity as "surprise" |
+| 3 | Market | Shelve words so neighbours belong together, then find words the shelf treats unfairly | Word vectors built from co-occurrence | Embeddings, similarity, bias |
+| 4 | Customs | Sort real mail into Deliver, Junk or Danger beside your creature, choose what to train it on, find what fooled it, set how strict it is (details below) | Classifier trained live on real emails, scored on unseen ones | Labelling, train/test split, data leakage, precision, recall, changing data |
+| 5 | Court | Run threads from an unclear word to the words that settle its meaning, then compare with a real model's threads | Attention from a small transformer | Attention, transformers, limits of reading attention as explanation |
+| 6 | Folk-tale forest | Choose its diet and rewards. Catch it memorizing, then catch it cheating for rewards | Small-model checkpoints, validation loss, a simple reward signal | Pre-training, overfitting, fine-tuning, alignment, reward hacking |
+| 7 | The island letter | Form a hypothesis, change one thing, compare results, then judge the translation | Word alignment on the shoebox letters, with help from the related language | Low-resource NLP, baselines, ablation, evaluation |
+
+### Night 1 in detail
+
+**The one action: tear.** Drag across a word and it rips there.
+
+**The moment that hooks:** tear out `ing` once and every `ing` on the desk rips itself loose, flies up and is swallowed in one rush. Choosing a good piece sets off a chain reaction. A poor one gives a single sad crumb. That is real tokenization: useful pieces are frequent and long.
+
+**Learning by playing, one idea at a time** (changed on 2026-12-23 after the author's playtest: the first version felt like guessing)
+
+| Letter | Pockets | What the player discovers |
+|---|---|---|
+| 0. `lighthouse` | - | It nibbles l, i, g. Tearing gives it a bigger bite |
+| 1. *The king is singing and bringing a ring.* | 1 | One small piece can sit in many words. `king` saves 3 bites, `ing` saves 12 |
+| 2. *The boatkeeper keeps the boathouse...* | 3 | Pieces combine to build words |
+| 3. The lighthouse letter | 6 | Choosing under a limit |
+| 4. The sealed letter | same 6 | It must read new words without help. This is the real test |
+| 5. The island letter | same 6 | Pieces from one language hardly fit another |
+
+After letter 2 it climbs out of the bag and speaks its first word. The creature maker opens here.
+
+**Rules**
+- It remembers the pieces in its pockets and swallows each in one bite, anywhere they appear. Everything else costs one bite per letter.
+- Finish before dawn, measured in bites. Each piece shows how many bites it saves, also while dragging.
+- On a sealed letter nothing can be torn. Failing sends the player back to the practice letter to swap pieces.
+- Failing is gentle: it yawns, falls asleep, and wakes with a jump once the pieces are good enough.
+- The word "tokens" appears only after the player has passed the sealed letter.
+
+**It must be clear that this is mail** (the author, 2026-12-23)
+- Every letter arrives in an envelope with a stamp, a postmark and the reason it was never delivered. The player drags across the top to cut it open.
+- When a letter is finished the creature swallows the paper. That is how it learns.
+- The sealed letter has a wax seal, which the cut splits in two. A retry skips the envelope and says it is the same letter.
+- Opening takes its time (about four seconds): the strip comes off, the letter rises, the envelope drops, the letter unfolds. Clicking speeds it up.
+- The two letters that cannot be torn must never share a message. One is marked "Do not tear", the other "Unknown language".
+- The island letter is stained, postmarked 1986, with its address washed away. The creature chokes and spits it back out, so the letter survives for the rest of the story.
+
+**The trap, checked by simulation**
+
+| Strategy | First letter | Second, unseen letter |
+|---|---|---|
+| Grab whole long words | **53 bites**, looks brilliant | 78 bites, fails |
+| Reusable parts (`the light house keep ing er`) | 62 bites | **55 bites**, passes |
+
+The sealed letter's limit is 62. The simulation tested the older limit of 58, where 611 of about 101,000 sets passed, so at least that many still pass.
+
+**Why it is sealed:** in the first version players could swap in words from the letter in front of them and pass by memorizing. The author did exactly that, and then the island letter looked easier than it should.
+
+**The twist:** the island letter arrives. The creature that ate the last letter at under 3 bites a word now needs over 4, because its pieces hardly fit. It chokes on it. This happens to real languages in real models, and it makes the player want to solve the story.
+
+**Test letters used**
+1. *the lighthouse keeper is sleeping. keep the light burning in the lighthouse. the night boat is waiting and the keeper is still sleeping.*
+2. *keep looking. the housekeeper is lighting the nightlight and the boathouse is burning. the boatkeeper is waiting in the light.*
+
+**It passes if** new players tear a second letter without being asked, and can say why small pieces beat long words. If not, we change the action before building anything else.
+
+### Night 2 in detail
+
+Checked by simulation on 2026-12-23 with 20 short harbour letters (284 words, `prototypes/night2-check`).
+
+1. **Lay the ropes.** A water-damaged letter has holes, and loose words bob in the harbour. The player drags a rope from the last word before a hole to a loose word. The rope is as thick as the number of times that pair was seen.
+2. **How far back?** The creature does it alone, and the player sets how many words it looks back at. First it repairs a letter it has already eaten. Nothing depends on this score, it only looks impressive.
+3. **The trap: a new letter.** At least 4 of 5 holes must be right.
+
+| Words it looks back at | Letter it has eaten | New letter |
+|---|---|---|
+| 1 | 1 of 5 | 0 of 5 |
+| 2 | 2 of 5 | **5 of 5** |
+| 3 or 4 | **5 of 5** | 0 of 5, no rope at all |
+
+4. **The storm.** The creature writes three postcards, and the player sets how daring it is. Too calm and the postcards are nearly the same. Too wild and the ropes snap into nonsense. They pass when no two cards share 60% of their words and at most 2 word pairs were never seen. With two words of memory, settings from 0.4 to 0.6 pass about 80 to 90% of the time, 0.1 to 0.2 fails often, and 1.3 or more always fails.
+
+Its real output at 0.7: *"the lamp on the harbour all night and the harbour is in"*.
+
+The player's own sentences join the storm and later speech, but not the repair puzzles, so nothing they write can make a puzzle unsolvable.
+
+### The trap and twist of each later night
+
+| Night | The action | The trap | The twist |
+|---|---|---|---|
+| 3 Market | Shelve words. Neighbours tug at each other | Sorting by spelling or theme, when the creature sorts by company kept | Some jobs sit beside "he" and others beside "she". The player finds which letters taught it that, and changes the diet |
+| 4 Customs | Three trays: Deliver, Junk, Danger | The 98% score that is too good | AI-rewritten scams. **Bonus shift:** Turkish mail arrives, and the English-trained creature is lost until fed some Turkish |
+| 5 Court | Aim three threads from an unclear word | The nearest word is not always the right one | One word changes and the answer flips: *The parcel would not fit in the mailbag because it was too big / too small* |
+| 6 Forest | Plan ten meals, then choose what to reward | Its practice score keeps rising while its real reading gets worse | Reward politeness and it writes nothing but "kind regards" |
+| 7 Island letter | Pin a guess, change one thing, compare | Trusting the smoothest translation | See below |
+
+### Night 4 in detail
+
+1. **You against the letters.** Sort real, recent emails into Deliver, Junk or Danger, and mark the words that made you decide. Some genuine ones look suspicious, and some scams look dull.
+2. **Train your creature** on the ones you choose. It sorts the same pile and shows which words swayed it. Sometimes it beats you, sometimes you beat it.
+3. **The AI forger arrives.** The same scams come back rewritten by an AI, and old clues stop working.
+4. **The suspicious score.** Your creature suddenly scores about 98%. The player has to discover why: rewrites of the same email were in both the practice pile and the exam. Tested fairly, it scores much lower.
+5. **Set how strict it is.** Too strict burns a genuine letter, too loose lets a scam reach someone.
+
+Checked on 2026-12-23 with a small word-based classifier, keeping rewrites of one email together: 78% correct across the three trays on real emails, 72% of phishing caught, 84% correct on AI rewrites. The unfair split scored 98%. The game computes its own numbers live and never shows these as fixed results.
+
+**Rhythm of a night (my call):** a letter creates a need, the player tries something, the creature gets it wrong in a revealing way, the player fixes it, then a twist breaks the obvious strategy. Puzzles accept any solution that passes the test, not one stored answer. Failure costs time, never progress.
+
+**Ending:** the translation has gaps and uncertain words. The player can deliver it, mark the doubtful parts or gather more evidence, and each choice has its own ending. A badly raised creature can give a smooth but wrong translation.
+
+## The island and its language
+
+**Name:** the island of Vennay, the language Vennish. A search found no such language.
+
+**Change to the spec:** Vennish is a cousin of **English**, so players can judge translations themselves.
+
+| Rule | Example |
+|---|---|
+| Regular sound changes | light → `likt`, fish → `fisk`, winter → `vinter`, brother → `broder` |
+| "The" is an ending | the lamp → `lampen` |
+| The verb goes last | the sister washes the lamp → `sisteren lampen vask` |
+| A few words unlike English | sea → `ombe`, home → `tolva`, forgive → `lumet` |
+| False friends | ship → `skip` |
+
+**Checked by simulation** with 42 words, averaged over 30 runs:
+
+| Translated sentences | Learned from pairs alone | Also using likeness to English |
+|---|---|---|
+| 12 | 56% | 68% |
+| 25 | 88% | 90% |
+| 40 | 98% | 97% |
+
+Likeness helps when evidence is scarce and stops mattering later, so the shoebox should hold **about 12 translated sentences**, with more to earn.
+
+**The ending:** a sister writes to the brother who left. Everything rests on one word, `lumet`. A careless creature reads *"I have forgotten you."* The evidence in the shoebox supports *"I have forgiven you."* The player sees the word is uncertain and decides what to deliver.
+
+## Guidance
+
+- The player learns by a safe first try, not a tutorial page.
+- When stuck, hints escalate: the creature glances, then nudges, then demonstrates on a different example. The player can also ask.
+- **Clerk's notebook (my call):** an optional page per night with the real term, the formula, about ten lines of Python doing what the player just did, and one paper to read. This is where the expert depth lives, so the game itself stays light.
+
+## What players take away
+
+- **A postage stamp** of their creature with its best line, saved as an image to share.
+- **The scam catcher:** try it on your own message, see which words influenced it, and download the model. Pasted text never leaves the browser.
+- **A notebook** that reproduces the player's Night 7 experiment and suggests next steps, including real open projects such as Mozilla Common Voice.
+
+The game states plainly that the scam catcher is a learning tool. It learns from a few hundred emails and will make mistakes, so nobody should rely on it for safety.
+
+## Look, motion and sound
+
+- **Engraved stamp:** everything is drawn in engraved lines, with perforated edges. Each district has its own two inks, and the creature carries the stronger one.
+- Lines follow the creature's form, so rough drawings look finished. Lines are thicker on phones.
+- Movement is slightly stepped, like printed frames. Reduced-motion settings are respected.
+- No neon, glowing orbs, robot mascots, gradient cards or stock interface kits.
+
+### Inks
+
+Paper is `#EEF3EC` everywhere. The first ink draws the world, the second the creature and anything you can act on.
+
+| Place | World | Creature |
+|---|---|---|
+| Sorting counter | `#123A4A` | `#9E1C36` |
+| Harbour | `#17395C` | `#B8440F` |
+| Market | `#2F4A1E` | `#A81F58` |
+| Customs | `#2B2B52` | `#B3361A` |
+| Court | `#3B1F4A` | `#0B6B58` |
+| Forest | `#1F4632` | `#96370F` |
+| Island | `#1B2A41` | `#8A5A0B` |
+
+Colour is never the only signal.
+
+## Sound
+
+- **Paper first.** Rips, stamps and swallows are recorded from real paper where possible. The chain reaction rises in pitch with each piece.
+- **Voice (requested by the author: the game must not feel silent):** the creature talks. It is a made-up creature voice, not a human one: each syllable is built from the letters it is saying, with its words shown in a bubble. What it says comes from the pieces it has eaten, never from a fixed script. It speaks after meals, when poked, and on its own when things go quiet. Each creature gets its own pitch and rhythm.
+- **Music:** one short tune. Night 1 has a single note of it, and each night adds more until it is complete at the ending.
+- Muted by one button, and never needed to solve anything.
+
+## How letters are written
+
+Short, specific and slightly odd, written by people with a problem. No fantasy prophecy, no jokes about AI. Examples:
+
+- *"To whoever has my umbrella. Keep it. It has never once worked."*
+- *"Dear Post Office, please stop delivering my brother's advice."*
+- *"The soup recipe is correct. Your grandmother lied about the salt."*
+
+District writing mixes these with public-domain texts, so the creature has enough to learn from.
+
+## Approaches considered
+
+1. **Real small models inside hand-written scenes (chosen).** Honest and strong for a portfolio. Costs more to build and test.
+2. **Scripted imitation.** Easier and predictable, but the creature would only pretend to learn.
+3. **A large language model through an API.** Speaks best, but costs money, needs a server, and hides the learning.
+
+The author chose a fictional story with a real scam-catching skill, which rules out 2 and 3.
+
+## Technical calls (all my call)
+
+- A static web page hosted on GitHub Pages: TypeScript and Vite, no interface framework.
+- Engraving moves to the graphics card (WebGL). The prototype took about 37 ms per 480-pixel frame on the processor, too slow for full scenes.
+- NLP code is separate from drawing code, and tested against known results.
+- Nights 1 to 4 compute live in the browser. The Night 5 and 6 transformer is trained beforehand in Colab, then runs in the browser.
+- The player's own sentences influence later speech by blending in a small model of their text.
+- Progress is saved in the browser. Total download target: under 15 MB, with the first night playable much sooner.
+- Works with mouse, touch and keyboard.
+
+## Data
+
+| Use | Source | Status |
+|---|---|---|
+| Night 4, main | [PhishFuzzer](https://github.com/DataPhish/PhishFuzzer): only the authors' own 300 emails (103 phishing, 95 spam, 102 genuine) and their 1,800 AI rewrites. CC BY-NC 4.0 | Usable in a free game with credit |
+| Night 4, warm-up | [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/), UCI, 5,574 texts, CC BY 4.0 | Usable with credit |
+| Night 4, bonus shift (included, the author 2026-12-23) | [Turkish Spam V01](https://archive.ics.uci.edu/dataset/530/turkish+spam+v01), UCI, 826 emails, CC BY 4.0: the English-trained creature meets another language, which prepares Night 7 | Usable with credit; check for personal details first |
+| District writing | Written for the game, mixed with public-domain books | Each needs checking for both the US and the EU; Project Gutenberg branding removed |
+| Island language | Written for the game | Original |
+
+**Rules for the email data**
+- Leave out the other 3,000 PhishFuzzer seed emails, and rewrites based on them. They come from third-party collections that keep their own terms.
+- The licence is non-commercial, so the game stays free with no ads. The game's code can be MIT, but the email data and any model trained on it are labelled CC BY-NC 4.0 and kept in a separate folder.
+- Read every email before release. Remove leftover names, disable all links, repair broken characters, and drop doubtful labels. 35 of the 300 are not in English (29 Norwegian, 5 Hungarian, 1 German), so set those aside.
+- Keep an email and its rewrites on the same side of any train/test split, except in the puzzle that shows why.
+
+Checked and not used: large merged sets marked MIT on Kaggle or Hugging Face, because the uploader's MIT label does not show that the original email sources allowed it.
+
+## Risks
+
+| Risk | Early test | If it fails |
+|---|---|---|
+| The small transformer speaks poorly or loads slowly | Before building Night 5 | Use recorded model outputs, labelled as recorded |
+| N-gram speech is not funny enough | First thing in Night 2 | Improve the letters it eats before adding rules |
+| Night 1 feels like a chore | Playable paper-tearing test before any other art | Change the action, keep the concept |
+| Scope | Release in stages | Each stage is complete on its own |
+
+## Build order
+
+1. **Release 1:** opening, creature maker, Nights 1 and 2, the stamp. Published online.
+2. **Release 2:** Nights 3 and 4, with the downloadable scam catcher.
+3. **Release 3:** Nights 5 to 7, the ending and the notebook.
+4. A short trailer made from real gameplay, for LinkedIn.
+
+Each release gets its own plan. It is ready when someone unfamiliar with it can finish without help and say what they learned, all automated tests pass, it runs smoothly on an ordinary laptop and a phone, and every claim on screen is true.
