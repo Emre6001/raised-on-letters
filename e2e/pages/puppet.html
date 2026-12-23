@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Puppet bench</title>
+    <style>
+      body { margin: 0; background: #123a4a; }
+      #host { position: relative; height: 100svh; overflow: hidden; }
+      #host > :first-child { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+      #corner { position: absolute; left: 3%; bottom: 14%; width: min(38%, 480px); min-width: 300px; height: 56vh; max-height: 430px; }
+      #corner canvas { position: absolute; z-index: 1; left: 50%; bottom: -6px; height: 52%; transform: translateX(-46%); }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script type="module" src="./puppet.ts"></script>
+  </body>
+</html>

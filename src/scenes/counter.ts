@@ -1,4 +1,4 @@
-import { cover } from '../engraving/engrave';
+import { cover, engravePixels, heightOf } from '../engraving/engrave';
 import { INKS, PAPER, rgb } from '../engraving/inks';
 
 const W = 1200;
@@ -65,5 +65,27 @@ export function paintCounter(): HTMLCanvasElement {
         px[at + c] = (paper[c] ?? 0) + ((ink[c] ?? 0) - (paper[c] ?? 0)) * k;
     }
   g.putImageData(image, 0, 0);
+  return canvas;
+}
+
+/** The mail bag it was found in. */
+export function paintBag(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const [w, h] = [400, 230];
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+  g.fill(new Path2D('M20 40C90 20 130 58 200 40C270 22 320 56 382 34L396 226L4 226Z'));
+  const { data } = g.getImageData(0, 0, w, h);
+  const mask = Uint8Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] ?? 0);
+  const ink = INKS.counter.world;
+  const pixels = engravePixels(mask, heightOf(mask, w, h), w, h, { ink, pitch: 6, darker: 0.18 });
+  g.putImageData(new ImageData(pixels, w, h), 0, 0);
+  g.fillStyle = PAPER;
+  g.fillRect(128, 104, 150, 48);
+  g.fillStyle = ink;
+  g.font = 'bold 25px Alegreya, Georgia, serif';
+  g.textAlign = 'center';
+  g.fillText('Unclaimed', 203, 136);
   return canvas;
 }
