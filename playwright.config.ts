@@ -12,10 +12,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 2 : 3,
   timeout: 60_000,
-  use: { baseURL: 'http://localhost:5174/' },
+  use: { baseURL: 'http://localhost:5173/' },
   webServer: {
-    command: 'npx vite --port 5174 --strictPort',
-    url: 'http://localhost:5174/',
+    command: 'npx vite --port 5173 --strictPort',
+    url: 'http://localhost:5173/',
     reuseExistingServer: !process.env.CI,
   },
   projects: [

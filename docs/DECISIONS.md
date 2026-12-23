@@ -4,6 +4,7 @@ Newest first. Each says what we chose, why, and what we turned down.
 
 | Date | Decision | Why | Turned down |
 |---|---|---|---|
+| 2026-12-23 | Each creature is softened into a height map once, and only the lines are drawn every frame | 4.6 ms a frame on this laptop's Intel graphics, target 8 ms. Phone still to be measured | Two passes per frame |
 | 2026-12-23 | Drawn creatures may take one of six cards: four quirks, no quirk, or a hidden one | Gives them the same character as the ready-made ones | Quirks only for ready-made creatures |
 | 2026-12-23 | Letters arrive in envelopes the player cuts open, and the creature eats the paper | Playtest: it was not clear that these were mail | Plain sheets sliding in |
 | 2026-12-23 | Night 1 teaches one idea per letter, and the test letter cannot be torn | Playtest: it felt like guessing, and could be passed by memorizing | One long letter with six pockets at once |

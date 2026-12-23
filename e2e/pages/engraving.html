@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Engraving bench</title>
+    <style>
+      body { margin: 0; background: #123a4a; }
+      #host { position: relative; height: 100svh; overflow: hidden; }
+      #host > canvas:first-child { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+      #out { position: absolute; left: 8px; top: 8px; margin: 0; padding: 8px 12px; background: #eef3ec; color: #123a4a; font: 18px serif; }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script type="module" src="./engraving.ts"></script>
+  </body>
+</html>
