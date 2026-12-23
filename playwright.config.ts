@@ -11,7 +11,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 2 : 5,
-  timeout: 20_000,
+  // GitHub's computers have no graphics card, so everything drawn takes longer there
+  timeout: process.env.CI ? 60_000 : 20_000,
   use: { baseURL: 'http://localhost:5174/' },
   webServer: [
     {
