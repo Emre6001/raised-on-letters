@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-12-23.
+Updated 2026-12-24.
 
 **Now:** [Release 1](superpowers/plans/2026-12-23-release-1.md) is online: https://emre6001.github.io/raised-on-letters/ The game runs from the story to a stamp the player can share. Run `npm run dev`.
 
@@ -15,7 +15,7 @@ An independent review of the whole branch is done and its important findings are
 
 **Next:** Release 2 of the [roadmap](ROADMAP.md): Night 3 (word neighbours) and Night 4 (scam sorting). It needs its own plan.
 
-**Film for LinkedIn:** made, 44 seconds, waiting for the author's opinion. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time, `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
+**Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
 **Good to know**
 - Night 2: rules in `src/rules/night2.ts`, scene in `src/scenes/night2.ts`, sea and pier in `src/scenes/harbour.ts`, ropes in `src/ui/rope.ts` and `src/ui/tying.ts`, texts in `content/night2.json`.
