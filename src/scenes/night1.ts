@@ -251,6 +251,7 @@ export async function runNight1(
       await wait(330);
     }
     for (const crumb of crumbs) crumb.classList.remove('done');
+    await room.read();
     if (state.phase === 'scrap') room.message(text.help);
   }
 
@@ -380,7 +381,7 @@ export async function runNight1(
     room.message(text.dawn);
     await yawn();
     snore();
-    await wait(1500);
+    await room.read();
     room.dawn(false);
     if (id === 'wax') {
       view?.remove();
@@ -405,7 +406,7 @@ export async function runNight1(
     sound.tune(Math.min(eaten.length, 4));
     if (climbedOut) {
       room.message(text.ate);
-      await wait(1500);
+      await room.read();
       view?.remove();
       foot.style.visibility = 'hidden';
       const born = await hooks.onFirstWords(() => babble(state.pieces, eaten, rng));
@@ -413,15 +414,15 @@ export async function runNight1(
       eaten.push(born.about);
       keep();
       room.message(text.climbed);
-      await wait(400);
       bag.classList.add('gone');
       await puppet.setPlace('floor');
       puppet.setMood('proud');
       say(fromNote(born.about, quirk, rng));
-      await wait(2600);
+      await room.read();
+      await wait(1500);
     } else if (id === 'king') {
       room.message(text.ate);
-      await wait(1500);
+      await room.read();
       room.message(text.king);
       talk();
     } else {
@@ -429,7 +430,8 @@ export async function runNight1(
       talk();
     }
     // The wax letter earns the word the whole night was about, so it stays longer
-    await wait(climbedOut ? 400 : id === 'wax' ? 5000 : 3000);
+    if (!climbedOut) await room.read();
+    if (id === 'wax') await wait(1500);
     puppet.setMood('awake');
     view?.remove();
     await nextLetter();
@@ -453,7 +455,7 @@ export async function runNight1(
     });
     puppet.chew(false);
     room.message(text.choked);
-    await wait(1800);
+    await room.read();
     ending(island);
   }
 

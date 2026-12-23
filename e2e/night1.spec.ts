@@ -162,6 +162,8 @@ test('a quick player can tear the very first scrap at once', async ({ page, hasT
   await page.goto('/');
   await page.locator('.ch').first().waitFor();
   await tearByDragging(page, 'house', hasTouch);
+  await page.getByRole('heading').waitFor();
+  await page.waitForTimeout(1100);
   await page.getByRole('heading').click();
   await expect(page.locator('.envelope')).toBeVisible({ timeout: 4000 });
 });

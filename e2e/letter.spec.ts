@@ -29,20 +29,20 @@ test.describe('cutting', () => {
     const from = await page.evaluate(() => performance.now());
     await expect(paper(page)).toBeVisible();
     const took = (await page.evaluate(() => bench.opened)) - from;
-    expect(took).toBeGreaterThan(2800);
-    expect(took).toBeLessThan(5000);
+    expect(took).toBeGreaterThan(4000);
+    expect(took).toBeLessThan(6500);
     expect(errors).toEqual([]);
   });
 
-  test('a press opens it, and another press hurries it', async ({ page }) => {
+  test('a press opens it, and another press does not hurry it', async ({ page }) => {
     await open(page, 'mail=1');
     await arrived(page);
     await envelope(page).click();
     await expect(page.locator('.envelope.open')).toBeVisible();
-    await envelope(page).click();
     const from = await page.evaluate(() => performance.now());
-    await expect(paper(page)).toBeVisible();
-    expect((await page.evaluate(() => bench.opened)) - from).toBeLessThan(1500);
+    await envelope(page).dispatchEvent('click');
+    await expect(paper(page)).toBeVisible({ timeout: 8000 });
+    expect((await page.evaluate(() => bench.opened)) - from).toBeGreaterThan(3500);
   });
 
   test('Enter opens it', async ({ page }) => {

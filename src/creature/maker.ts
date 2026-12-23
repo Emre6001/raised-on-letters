@@ -136,6 +136,9 @@ export async function openMaker(
   const shelf = make('div', 'shelf', maker);
   const window_ = make('div', 'showing', maker);
   const form = make('form', 'about', maker);
+  make('h2', '', drawing, text.draw);
+  make('h2', '', window_, text.result);
+  make('h2', '', shelf, text.pick);
   const result = make('div', 'result', window_);
   result.setAttribute('role', 'img');
   const stage = await createStage(result);

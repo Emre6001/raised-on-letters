@@ -108,7 +108,7 @@ After letter 2 it climbs out of the bag and speaks its first word. The creature 
 - Every letter arrives in an envelope with a stamp, a postmark and the reason it was never delivered. The player drags across the top to cut it open.
 - When a letter is finished the creature swallows the paper. That is how it learns.
 - The sealed letter has a wax seal, which the cut splits in two. A retry skips the envelope and says it is the same letter.
-- Opening takes its time (about four seconds): the strip comes off, the letter rises, the envelope drops, the letter unfolds. Clicking speeds it up.
+- Opening takes its time (about five seconds): the strip comes off, the letter rises, the envelope drops, the letter unfolds. Clicking does not speed it up, because that happened by accident.
 - The two letters that cannot be torn must never share a message. One is marked "Do not tear", the other "Unknown language".
 - The island letter is stained, postmarked 1986, with its address washed away. The creature chokes and spits it back out, so the letter survives for the rest of the story.
 

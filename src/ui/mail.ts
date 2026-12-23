@@ -109,29 +109,25 @@ export function openMail(
     calm ? 0 : 460,
   );
 
-  let hurry = false;
-  const speed = () => (hurry ? 4 : 1);
-  const hold = (ms: number) => wait(calm ? 0 : ms / speed());
+  const hold = (ms: number) => wait(calm ? 0 : ms);
   const move = (name: string, frames: Keyframe[], ms: number, easing = 'ease-in-out') => {
-    const animation = part(name).animate(frames, {
+    return part(name).animate(frames, {
       duration: calm ? 1 : ms,
       fill: 'forwards',
       easing,
-    });
-    animation.playbackRate = speed();
-    return animation.finished;
+    }).finished;
   };
 
   async function unfold() {
     envelope.classList.add('open');
-    envelope.setAttribute('aria-label', 'Opening envelope. Press to hurry.');
+    envelope.setAttribute('aria-label', 'The envelope is opening.');
     for (const name of ['cut-here', 'whole', 'slit']) part(name).remove();
     sound.cut();
     if (mail.wax) {
       sound.thud();
       sound.crack();
     }
-    await hold(180);
+    await hold(300);
     await move(
       'strip',
       [
@@ -139,13 +135,13 @@ export function openMail(
         { transform: 'translate(70px,-130px) rotate(20deg)', opacity: 1, offset: 0.7 },
         { transform: 'translate(110px,-80px) rotate(42deg)', opacity: 0 },
       ],
-      850,
+      1050,
     );
-    await hold(150);
+    await hold(250);
     sound.slide();
     react?.('letter');
-    await move('folded', [{ transform: 'none' }, { transform: 'translateY(-150px)' }], 900);
-    await hold(300);
+    await move('folded', [{ transform: 'none' }, { transform: 'translateY(-150px)' }], 1200);
+    await hold(600);
     void move(
       'body',
       [
@@ -153,15 +149,15 @@ export function openMail(
         { transform: 'translateY(330px) rotate(-6deg)', opacity: 1, offset: 0.8 },
         { transform: 'translateY(430px) rotate(-8deg)', opacity: 0 },
       ],
-      700,
+      850,
       'ease-in',
     );
     await move(
       'folded',
       [{ transform: 'translateY(-150px)' }, { transform: 'translateY(28px)' }],
-      750,
+      950,
     );
-    await hold(120);
+    await hold(200);
     sound.paper();
     envelope.remove();
   }
@@ -217,12 +213,7 @@ export function openMail(
         return;
       }
       sound.unlock();
-      if (!opening) {
-        void cutAll();
-        return;
-      }
-      hurry = true;
-      for (const a of envelope.getAnimations({ subtree: true })) a.playbackRate = speed();
+      if (!opening) void cutAll();
     });
   });
 }

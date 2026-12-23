@@ -44,10 +44,13 @@
     }
   },
   "maker": {
-    "look": "What does it look like? Draw it, or pick a ready-made one.",
-    "nudge": "Click on it to move its eye.",
-    "chosen": "Keep this one, or look at another.",
-    "about": "Who is it? What you write is its first meal.",
+    "look": "Create your creature: draw one, or pick one that is ready.",
+    "nudge": "Click on your creature to move its eye.",
+    "chosen": "Keep this creature, or look at another.",
+    "draw": "Draw your own",
+    "result": "Your creature",
+    "pick": "Or pick one",
+    "about": "Name it and describe it. It will eat what you write.",
     "name": "Its name",
     "story": "Two or three sentences about it",
     "storyHint": "It likes rain. It is afraid of stairs.",

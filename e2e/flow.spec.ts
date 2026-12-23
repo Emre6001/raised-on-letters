@@ -25,6 +25,7 @@ test('it opens in the dark, the title comes with the first piece, and a press sk
   await expect(page.getByRole('button')).toHaveCount(2); // the creature and Settings: no menu
   await tearByDragging(page, 'house', hasTouch);
   await expect(title(page)).toBeVisible();
+  await page.waitForTimeout(1100);
   await page.keyboard.press('Space');
   await expect(page.locator('.envelope')).toBeVisible({ timeout: 1500 });
   await expect(page.locator('.dark')).toHaveCount(0);

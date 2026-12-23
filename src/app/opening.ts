@@ -1,6 +1,7 @@
 import content from '../../content/opening.json';
 import { INKS } from '../engraving/inks';
 import { wait } from '../ui/motion';
+import { readingTime } from '../ui/reading';
 import type { Room } from '../ui/room';
 
 const GAP = 5;
@@ -55,7 +56,9 @@ export function darken(room: Room) {
       dark.classList.add('lit');
       room.message('');
       const title = showTitle(room, content.night1);
-      await Promise.race([wait(3200), pressed()]);
+      // The end of the tearing drag, or a stray second click, does not count
+      await wait(1000);
+      await Promise.race([wait(readingTime(content.night1)), pressed()]);
       title.remove();
       dark.remove();
     },

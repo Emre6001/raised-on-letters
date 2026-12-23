@@ -1,6 +1,8 @@
 import { sound, type Voice } from '../audio/sound';
 import type { Puppet } from '../creature/puppet';
 import { createStage, type Stage } from '../engraving/stage';
+import { wait } from './motion';
+import { readingTime } from './reading';
 
 const make = <T extends keyof HTMLElementTagNameMap>(
   tag: T,
@@ -22,6 +24,8 @@ export type Room = {
   corner: HTMLElement;
   stage: Stage;
   message(text: string): void;
+  /** Resolves once the message has been up long enough to read. */
+  read(): Promise<void>;
   /** The creature says something out loud, in its bubble. */
   speak(text: string, voice: Voice, puppet: Puppet): void;
   /** A sound in the bubble that is not speech, like a yawn. */
@@ -59,6 +63,8 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
     keyboard = false;
   });
 
+  let shown = '';
+  let shownAt = 0;
   let quiet = 0;
   const bubble = (text: string, ms: number) => {
     says.textContent = text;
@@ -73,7 +79,10 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
     top,
     corner,
     stage,
+    read: () => wait(Math.max(0, shownAt + readingTime(shown) - performance.now())),
     message(text) {
+      if (text !== shown) shownAt = performance.now();
+      shown = text;
       message.textContent = text;
     },
     speak(text, voice, puppet) {
