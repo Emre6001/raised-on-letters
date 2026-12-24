@@ -29,3 +29,5 @@ Newest first. Each says what we chose, why, and what we turned down.
 | 2026-12-22 | Fictional story, real scam-catching skill | Realistic, and useful outside the game | Claiming to translate a real endangered language |
 | 2026-12-22 | Real small models that run in the browser | Honest, and strongest for a portfolio | Scripted imitation, or a paid API |
 | 2026-12-23 | The film is played by the real game, one picture at a time, with the game's own sound code | Smooth on any computer, and it shows only what the game does | A screen recording |
+| 2026-12-24 | The sealed letter allows 74 bites instead of 62, and after a failure the numbers count for the sealed letter | A beginner needed three or four tries, and nothing showed which pieces were wrong | Letting the player tear the sealed letter: it could be passed by memorizing |
+| 2026-12-24 | In Night 1, messages stay up while the next envelope lands | A beginner found the night too long, and waiting was the easiest part to cut | Removing a letter: each one teaches its own idea |

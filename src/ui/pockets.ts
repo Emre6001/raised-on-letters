@@ -11,8 +11,10 @@ export function createPockets(host: HTMLElement, onSpit: (piece: string) => void
   row.setAttribute('aria-label', 'Pieces it remembers');
   host.append(row);
   return {
-    show(held: readonly Pocket[], room: number, usable: boolean) {
+    /** `elsewhere`: the savings count for another letter than the one on the desk. */
+    show(held: readonly Pocket[], room: number, usable: boolean, elsewhere = false) {
       const focused = [...row.children].indexOf(document.activeElement as Element);
+      const useless = elsewhere ? 'no use there' : 'no use here';
       row.textContent = '';
       for (let i = 0; i < Math.max(room, held.length); i++) {
         const pocket = held[i];
@@ -22,7 +24,7 @@ export function createPockets(host: HTMLElement, onSpit: (piece: string) => void
           row.append(empty);
           continue;
         }
-        const saves = pocket.saves > 0 ? `saves ${pocket.saves}` : 'no use here';
+        const saves = pocket.saves > 0 ? `saves ${pocket.saves}` : useless;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'pocket full';

@@ -82,11 +82,13 @@ function draw(mail: Mail): string {
 /**
  * An envelope lands on the desk, the player cuts it open, and the folded letter slides out.
  * Resolves when the letter is ready to unfold. `react` lets the creature notice.
+ * `pace` 0.5 opens it in half the time.
  */
 export function openMail(
   host: HTMLElement,
   mail: Mail,
   react?: (what: 'landed' | 'letter') => void,
+  pace = 1,
 ): Promise<void> {
   const calm = isCalm();
   const envelope = document.createElement('button');
@@ -119,10 +121,10 @@ export function openMail(
     calm ? 0 : 460,
   );
 
-  const hold = (ms: number) => wait(calm ? 0 : ms);
+  const hold = (ms: number) => wait(calm ? 0 : ms * pace);
   const move = (name: string, frames: Keyframe[], ms: number, easing = 'ease-in-out') => {
     return part(name).animate(frames, {
-      duration: calm ? 1 : ms,
+      duration: calm ? 1 : ms * pace,
       fill: 'forwards',
       easing,
     }).finished;

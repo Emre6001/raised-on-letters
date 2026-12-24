@@ -67,20 +67,28 @@ test('long words pass practice but fail the wax letter, then can be put right', 
   await next(page, hands, 'housekeeper');
   await hands.eat();
 
-  await expect(message(page)).toContainText('coughed up the last letter');
+  // Back at the practice letter, the numbers count for the sealed one
+  const retry = page.getByRole('button', { name: 'Try the sealed letter' });
+  await expect(message(page)).toContainText('count for the sealed letter');
   await expect(letter(page, 'The lighthouse keeper')).toBeAttached();
-  await hands.eat();
+  await expect(page.locator('.night .count')).toContainText('78 bites, dawn comes after 74');
+  await expect(page.getByRole('button', { name: 'Spit out sleeping, no use there' })).toBeEnabled();
+  await retry.click();
   await expect(message(page)).toContainText('asleep');
-  await hands.drop('lighthouse');
+  await hands.drop('sleeping');
+  await hands.tear('house');
+  await hands.drop('keeper');
+  await hands.tear('keep');
   await heard(page).toContain('awake again');
-  for (const piece of TRAP.slice(1)) await hands.drop(piece);
-  for (const piece of ['light', 'house', 'keep', 'the', 'ing', 'boat']) await hands.tear(piece);
-  await hands.eat();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+
+  // It read the practice letter before, so it goes straight to the sealed one, without an envelope
+  await retry.click();
   await expect(message(page)).toContainText('The same letter again');
   await expect(page.locator('.envelope')).toHaveCount(0);
   await expect(eat(page)).toBeEnabled();
   await hands.eat();
-  await heard(page).toContain('tokens');
+  await heard(page).toContain('This time it read the sealed letter');
 });
 
 test('hints alone lead to a pass', async ({ page, hasTouch }) => {
@@ -106,6 +114,24 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
   await next(page, hands, 'housekeeper');
   await hands.eat();
   await heard(page).toContain('tokens');
+});
+
+test('the next envelope comes while the last message can still be read', async ({
+  page,
+  hasTouch,
+}) => {
+  await open(page);
+  await scrap(page, hasTouch);
+  const hands = byHand(page, hasTouch);
+  await next(page, hands, 'The king is singing');
+  await hands.tear('ing');
+  await hands.eat();
+  await expect(page.locator('.envelope')).toBeVisible();
+  await expect(message(page)).toContainText('one small piece was in many words');
+  // Coming back later there is no last message, so the envelope explains itself
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(message(page)).toContainText('Another lost letter');
 });
 
 test('pressing twice, or tearing while it eats, changes nothing', async ({ page, hasTouch }) => {

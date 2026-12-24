@@ -26,7 +26,7 @@ export type N1State = {
   /** Letters whose envelope has been cut already. */
   opened: string[];
   asleep: boolean;
-  /** The wax letter failed, so any change of pieces is worth waking up for. */
+  /** The wax letter failed, so on the practice letter everything is measured against the wax letter. */
   sentBack: boolean;
   phase: 'scrap' | 'mail' | 'reading' | 'done';
 };
@@ -66,6 +66,9 @@ const WAX = LETTERS[at('wax')] as Letter;
 
 export const letterOf = (s: N1State): Letter => LETTERS[s.index] as Letter;
 
+/** The letter its pieces are measured against: the one on the desk, or the wax letter it failed. */
+export const goalOf = (s: N1State): Letter => (s.sentBack ? WAX : letterOf(s));
+
 export const start = (): N1State => ({
   index: 0,
   pieces: [],
@@ -88,16 +91,16 @@ const refuse = (state: N1State, reason: Refusal): N1Result => ({
 });
 
 const inTime = (s: N1State) => {
-  const { limit, text } = letterOf(s);
+  const { limit, text } = goalOf(s);
   return limit === null || cost(text, s.pieces) <= limit;
 };
 
 /** New pieces may be good enough to wake it. */
 function withPieces(s: N1State, pieces: string[], event: N1Event): N1Result {
   const state = { ...s, pieces };
-  if (!s.asleep || !(s.sentBack || inTime(state))) return { state, events: [event] };
+  if (!s.asleep || !inTime(state)) return { state, events: [event] };
   return {
-    state: { ...state, asleep: false, sentBack: false },
+    state: { ...state, asleep: false },
     events: [event, { type: 'wokeUp' }],
   };
 }
@@ -124,6 +127,9 @@ function tear(s: N1State, text: string): N1Result {
 
 function eat(s: N1State): N1Result {
   if (s.asleep) return refuse(s, 'asleep');
+  // It has eaten the practice letter already
+  if (s.sentBack)
+    return { state: { ...toNext(s), sentBack: false }, events: [{ type: 'nextLetter' }] };
   const { id, text, limit } = letterOf(s);
   if (id === 'island')
     return { state: { ...s, phase: 'done' }, events: [{ type: 'choked' }, { type: 'finished' }] };
@@ -165,9 +171,9 @@ export function act(s: N1State, a: N1Action): N1Result {
   );
 }
 
-/** Bites a piece saves on this letter: what it saves now, or would save if it were added. */
+/** Bites a piece saves on the letter that counts: what it saves now, or would save if it were added. */
 export function savings(s: N1State, piece: string): number {
-  const { text } = letterOf(s);
+  const { text } = goalOf(s);
   const without = s.pieces.filter((p) => p !== piece);
   return cost(text, without) - cost(text, [...without, piece]);
 }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { cost } from '../../src/nlp/pieces';
 import {
   act,
+  goalOf,
   hint,
   isOut,
   LETTERS,
@@ -15,6 +16,8 @@ import {
 
 const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
 const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
+
+const waxLimit = LETTERS.find((l) => l.id === 'wax')?.limit as number;
 
 const letter = (s: N1State) => LETTERS[s.index];
 const bites = (s: N1State) => cost(letter(s)?.text ?? '', s.pieces);
@@ -118,7 +121,49 @@ test('wax: the trap fails and sends it back to the lighthouse letter, asleep', (
   expect(types(events)).toEqual(['dawn', 'fellAsleep', 'nextLetter']);
   expect(letter(state)?.id).toBe('lighthouse');
   expect(state).toMatchObject({ asleep: true, phase: 'reading', pieces: TRAP });
-  expect(run(state, drop('night')).state.asleep).toBe(false);
+});
+
+describe('after the wax letter fails', () => {
+  const back = () => run(reach('wax', TRAP), EAT).state;
+
+  test('the numbers count for the wax letter, so the next try is not a guess', () => {
+    const s = back();
+    expect(goalOf(s).id).toBe('wax');
+    expect(savings(s, 'sleeping')).toBe(0);
+    expect(savings(s, 'keep')).toBeGreaterThan(0);
+    expect(goalOf(reach('lighthouse')).id).toBe('lighthouse');
+  });
+
+  test('it wakes only when its pieces are good enough for the wax letter', () => {
+    const spat = run(back(), drop('sleeping'));
+    expect(spat.state.asleep).toBe(true);
+    const woken = run(
+      spat.state,
+      tear('house'),
+      drop('lighthouse'),
+      tear('light'),
+      drop('keeper'),
+      tear('keep'),
+    );
+    expect(types(woken.events)).toContain('wokeUp');
+    expect(woken.state.asleep).toBe(false);
+  });
+
+  test('it goes straight back to the wax letter, without eating the practice letter again', () => {
+    const awake = teach(back(), GOOD);
+    const { state, events } = run(awake, EAT);
+    expect(types(events)).toEqual(['nextLetter']);
+    expect(letter(state)?.id).toBe('wax');
+    expect(letter(run(state, OPEN, EAT).state)?.id).toBe('island');
+  });
+});
+
+test('a few letters more or less do not decide the boat letter or the wax letter', () => {
+  const boat = teach(reach('boat'), ['the', 'boat', 'house']);
+  expect(types(run(boat, EAT).events)).toContain('ate');
+  // Half good, half whole words
+  const mixed = reach('wax', ['lighthouse', 'keeper', 'the', 'ing', 'night', 'boat']);
+  expect(types(run(mixed, EAT).events)).toContain('ate');
 });
 
 test('locked letters refuse tearing and swapping, each with its own reason', () => {
@@ -195,7 +240,7 @@ test('following hints from any starting pieces passes every letter', () => {
       expect(bites(s)).toBeLessThanOrEqual(l?.limit ?? 0);
       if (id !== 'lighthouse') continue;
       s = run(s, EAT, OPEN).state; // the hint also thinks of the wax letter
-      expect(bites(s), `seed ${seed}: ${s.pieces}`).toBeLessThanOrEqual(62);
+      expect(bites(s), `seed ${seed}: ${s.pieces}`).toBeLessThanOrEqual(waxLimit);
     }
 });
 
@@ -231,7 +276,7 @@ test('300 random sessions never break the rules', () => {
       const spent = bites(s);
       s = run(s, action).state;
       expect(s.pieces.length).toBeLessThanOrEqual(letter(s)?.pockets ?? 0);
-      if (wasWax && letter(s)?.id === 'island') expect(spent).toBeLessThanOrEqual(62);
+      if (wasWax && letter(s)?.id === 'island') expect(spent).toBeLessThanOrEqual(waxLimit);
     }
   }
 });

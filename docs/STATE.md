@@ -8,8 +8,10 @@ Updated 2026-12-24.
 
 An independent review of the whole branch is done and its important findings are fixed. Small things left: a 300-letter word runs off the postcards on a phone; after Start again there is one extra "is waiting for you" page; a creature named `$&` shows as `{name}`; no automated test plays Night 1 without WebGL.
 
+**First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: fairer limits on the boat letter and the sealed letter, a retry that shows which pieces help, and less waiting. The part of a perfect Night 1 that is only watching went from 97 to 75 seconds, and one failed try adds about 15 seconds instead of 30. Not yet played by a beginner again.
+
 **Waiting for**
-- Two people who know no NLP play both nights without help. Can they say what they learned?
+- One more person who knows no NLP plays both nights without help. Can they say what they learned?
 - Speed on a real phone. Target: under 33 ms a frame. The laptop takes 4.6 ms.
 - The author says how the story's narrator, pace and music are.
 

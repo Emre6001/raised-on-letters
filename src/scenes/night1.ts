@@ -8,6 +8,7 @@ import { cost, findAll } from '../nlp/pieces';
 import { makeRng } from '../nlp/rng';
 import {
   act,
+  goalOf,
   hint,
   isOut,
   letterOf,
@@ -35,6 +36,9 @@ const fill = (message: string, values: Record<string, string | number>) =>
 /** After this long without anything happening it says something by itself. */
 const QUIET_MS = 13_000;
 const SNORE_MS = 4_200;
+const LET_IT_EAT = 'Let it eat';
+/** Between two old pieces tearing themselves out of a new letter. */
+const LOOSE_MS = 160;
 
 export type Actor = {
   puppet: Puppet;
@@ -78,6 +82,7 @@ export async function runNight1(
   let lastSound = performance.now();
   let left = false;
   let quietMoments = 0;
+  let failedWax = false;
 
   const bag = paintBag();
   bag.className = 'bag';
@@ -101,7 +106,7 @@ export async function runNight1(
     return b;
   };
   const hintButton = button('Hint', '', showHint);
-  const eatButton = button('Let it eat', 'main', () => void eat());
+  const eatButton = button(LET_IT_EAT, 'main', () => void eat());
 
   const keep = () => save({ letter: state.index, pieces: state.pieces, eaten });
   const send = (action: N1Action): N1Event[] => {
@@ -121,8 +126,11 @@ export async function runNight1(
       state.pieces.map((piece) => ({ piece, saves: savings(state, piece) })),
       letter.pockets,
       usable,
+      state.sentBack,
     );
-    bar.show(cost(letter.text, state.pieces), letter.limit);
+    const goal = goalOf(state);
+    bar.show(cost(goal.text, state.pieces), goal.limit);
+    eatButton.textContent = state.sentBack ? text.retry : LET_IT_EAT;
     eatButton.disabled = busy;
     hintButton.disabled = !usable;
     hintButton.hidden = letter.locked;
@@ -165,7 +173,7 @@ export async function runNight1(
     puppet.setMood('startled');
     puppet.bounce('wake');
     room.speak('oh', voice, puppet);
-    room.message(text.awake);
+    room.message(state.sentBack ? text.awakeSealed : text.awake);
     await wait(900);
     puppet.setMood('awake');
   };
@@ -178,18 +186,22 @@ export async function runNight1(
 
   // A letter arrives
 
-  async function nextLetter() {
+  /** `leaveMessage`: what was said last stays up until the envelope is cut open. */
+  async function nextLetter(leaveMessage = false) {
     busy = true;
     const letter = letterOf(state);
     const again = state.opened.includes(letter.id);
     if (state.phase === 'mail') {
       if (letter.mail && !again) {
         foot.style.visibility = 'hidden';
-        room.message(letter.mail.say);
-        const opening = openMail(room.desk, letter.mail, () => {
+        if (!leaveMessage) room.message(letter.mail.say);
+        // The first envelope and the two special ones take their time, the others are quicker
+        const special = letter.id === 'king' || letter.mail.wax || letter.mail.old;
+        const react = () => {
           puppet.chew(true);
           setTimeout(() => puppet.chew(false), 450);
-        });
+        };
+        const opening = openMail(room.desk, letter.mail, react, special ? 1 : 0.55);
         const envelope = room.desk.querySelector<HTMLElement>('.envelope');
         if (envelope) room.offerFocus(envelope);
         await opening;
@@ -220,13 +232,19 @@ export async function runNight1(
       await nibble();
       return;
     }
-    if (state.pieces.length) {
+    if (again) view.show(state.pieces);
+    else if (state.pieces.length) {
       // What it learned before works here too: the old pieces tear themselves loose
-      await wait(1100);
-      for (let i = 0; i < state.pieces.length; i++) {
-        view.show(state.pieces.slice(0, i + 1));
-        await swallowPiece(state.pieces[i] as string);
-      }
+      await wait(700);
+      view.show(state.pieces);
+      puppet.chew(true);
+      await Promise.all(
+        state.pieces.map(async (piece, i) => {
+          await wait(i * LOOSE_MS);
+          await view?.flyTo(piece, puppet.mouthAt, gulp);
+        }),
+      );
+      puppet.chew(false);
     }
     setBusy(false);
     room.offerFocus(
@@ -287,6 +305,8 @@ export async function runNight1(
     const copies = `${piece} ×${findAll(letterOf(state).text, piece).length}`;
     const room = !state.pieces.includes(piece) && state.pieces.length < size;
     const saved = room && state.phase !== 'scrap' ? savings(state, piece) : 0;
+    if (state.sentBack && room)
+      return fill(saved > 0 ? text.savesThere : text.uselessThere, { piece, saved });
     return saved > 0 ? `${copies}, saves ${saved}` : copies;
   }
 
@@ -376,11 +396,17 @@ export async function runNight1(
   async function eat() {
     if (busy) return;
     const letter = letterOf(state);
+    const retrying = state.sentBack;
     const events = send({ type: 'eat' });
     for (const e of events) if (e.type === 'refused') refuse(e.reason);
     if (has(events, 'refused')) return;
     // The rules have decided already. From here on it is only shown.
     busy = true;
+    if (retrying) {
+      view?.remove();
+      await nextLetter();
+      return;
+    }
     eatButton.disabled = hintButton.disabled = true;
     const choked = has(events, 'choked');
     let open = false;
@@ -409,6 +435,7 @@ export async function runNight1(
     await room.read();
     room.dawn(false);
     if (id === 'wax') {
+      failedWax = true;
       view?.remove();
       await nextLetter();
       return;
@@ -429,8 +456,6 @@ export async function runNight1(
     puppet.setMood('proud');
     sound.tune(Math.min(state.index - 1, 4));
     if (climbedOut) {
-      room.message(text.ate);
-      await room.read();
       view?.remove();
       foot.style.visibility = 'hidden';
       room.message(text.climbed);
@@ -438,23 +463,17 @@ export async function runNight1(
       await puppet.setPlace('floor');
       puppet.setMood('proud');
       say(fromNote(about, quirk, rng));
-      await room.read();
-      await wait(1500);
-    } else if (id === 'king') {
-      room.message(text.ate);
-      await room.read();
-      room.message(text.king);
-      talk();
     } else {
-      room.message(id === 'wax' ? text.passed : text.lighthouse);
+      const passedWax = failedWax ? text.passedAgain : text.passed;
+      room.message(id === 'king' ? text.king : id === 'wax' ? passedWax : text.lighthouse);
       talk();
     }
-    // The wax letter earns the word the whole night was about, so it stays longer
-    if (!climbedOut) await room.read();
-    if (id === 'wax') await wait(1500);
+    // The wax letter earns the word the whole night was about, so nothing comes in between
+    if (id === 'wax') await room.read();
+    await wait(1500);
     puppet.setMood('awake');
     view?.remove();
-    await nextLetter();
+    await nextLetter(id !== 'wax');
   }
 
   async function choke(island: string) {

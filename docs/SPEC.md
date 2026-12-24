@@ -102,7 +102,7 @@ The creature waits in its bag until letter 2 is done. Then it climbs out and spe
 **Rules**
 - It remembers the pieces in its pockets and swallows each in one bite, anywhere they appear. Everything else costs one bite per letter.
 - Finish before dawn, measured in bites. Each piece shows how many bites it saves, also while dragging.
-- On a sealed letter nothing can be torn. Failing sends the player back to the practice letter to swap pieces.
+- On a sealed letter nothing can be torn. Failing sends the player back to the practice letter to swap pieces. There the bar and the savings now count for the sealed letter, and the creature wakes when its pieces are good enough for it. It does not eat the practice letter twice.
 - Failing is gentle: it yawns, falls asleep, and wakes with a jump once the pieces are good enough.
 - The word "tokens" appears only after the player has passed the sealed letter.
 
@@ -110,7 +110,8 @@ The creature waits in its bag until letter 2 is done. Then it climbs out and spe
 - Every letter arrives in an envelope with a stamp, a postmark and the reason it was never delivered. The player drags across the top to cut it open.
 - When a letter is finished the creature swallows the paper. That is how it learns.
 - The sealed letter has a wax seal, which the cut splits in two. A retry skips the envelope and says it is the same letter.
-- Opening takes its time (about five seconds): the strip comes off, the letter rises, the envelope drops, the letter unfolds. Clicking does not speed it up, because that happened by accident.
+- Opening takes its time (about five seconds): the strip comes off, the letter rises, the envelope drops, the letter unfolds. Clicking does not speed it up, because that happened by accident. The two ordinary envelopes after the first one open in about half the time.
+- What was said about the last letter stays up until the next envelope is cut open, so nobody waits for it and nobody misses it.
 - The two letters that cannot be torn must never share a message. One is marked "Do not tear", the other "Unknown language".
 - The island letter is stained, postmarked 1986, with its address washed away. The creature chokes and spits it back out, so the letter survives for the rest of the story.
 
@@ -121,7 +122,14 @@ The creature waits in its bag until letter 2 is done. Then it climbs out and spe
 | Grab whole long words | **53 bites**, looks brilliant | 78 bites, fails |
 | Reusable parts (`the light house keep ing er`) | 62 bites | **55 bites**, passes |
 
-The sealed letter's limit is 62. The simulation tested the older limit of 58, where 611 of about 101,000 sets passed, so at least that many still pass.
+The sealed letter's limit is 74 and the boat letter's is 32 (changed on 2026-12-24 after a beginner needed three or four tries). Simulated players, each choosing pieces that look good on the practice letter, passed the sealed letter like this on the first try:
+
+| The player | Old limit, 62 | New limit, 74 |
+|---|---|---|
+| Keeps the good pieces from the boat letter | 49 to 75% | 93 to 100% |
+| Starts again with new pieces | 0 to 1% | 74 to 91% |
+
+Whole long words need 78 bites, so they still fail.
 
 **Why it is sealed:** in the first version players could swap in words from the letter in front of them and pass by memorizing. The author did exactly that, and then the island letter looked easier than it should.
 
