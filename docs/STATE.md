@@ -8,7 +8,7 @@ Updated 2026-12-24.
 
 An independent review of the whole branch is done and its important findings are fixed. Small things left: a 300-letter word runs off the postcards on a phone; after Start again there is one extra "is waiting for you" page; a creature named `$&` shows as `{name}`; no automated test plays Night 1 without WebGL.
 
-**First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: the long lighthouse letter is gone, the sealed letter is new, a retry shows which pieces help, and there is less waiting. A perfect Night 1 played by a script takes 64 seconds instead of 102, and one failed try adds 12 instead of 30. Neither the author nor the friend had noticed that a remembered piece can be pressed to put it back, so each piece now has a ×, the game says so when it is needed, and pressing the gap in the letter works too. Not published yet, and not yet played by a beginner again.
+**First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: the long lighthouse letter is gone, the sealed letter is new, a retry shows which pieces help, and there is less waiting. A perfect Night 1 played by a script takes 64 seconds instead of 102, and one failed try adds 12 instead of 30. Neither the author nor the friend had noticed that a remembered piece can be pressed to put it back, so each piece now has a ×, the game says so when it is needed, and pressing the gap in the letter works too. Published the same day, and not yet played by a beginner again.
 
 **Waiting for**
 - One more person who knows no NLP plays both nights without help. Can they say what they learned?
