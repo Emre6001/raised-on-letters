@@ -1,6 +1,6 @@
 # Release 2: the market, the customs office and the old letter
 
-Status: approved by the author on 2026-12-24. Nothing here is built yet.
+Status: approved by the author on 2026-12-24. The old letter and Night 3 are built. The data check for Night 4 is done, see [its results](#results-of-the-data-check-2026-12-25). It changes two points of the Turkish mail, and these wait for the author.
 
 This adds to [SPEC.md](../../SPEC.md). Where the two differ, this document counts, and SPEC.md is updated when the release is built.
 
@@ -126,6 +126,25 @@ The check comes before Night 4 is built. A small script answers these questions,
 | Does training take under 50 ms on the laptop? | On the page | In a background worker |
 
 The check also picks the classifier: Naive Bayes, or logistic regression if it is clearly better. Both give every word a weight, which the inked words need.
+
+### Results of the data check, 2026-12-25
+
+Read: the 154 English emails with up to 130 words, and most of each of the 44 longer English adverts. Everything that ships is read again in full. 78 of them are good after cleaning. Left out: descriptions of an email instead of the email itself, other languages, doubtful labels, near-copies, and mails about private people.
+
+| Question | Answer | So |
+|---|---|---|
+| Sacks by topic? | Yes, five: scams about accounts (13), scams at work (17), adverts (18), receipts and parcels (15), sign-in alerts (15) | The player chooses three of five. With all three kinds of mail it sorts 5 or 6 of the six right. With one kind missing it sorts at most 4 right |
+| Is the unfair score at least 10 points better? | Yes. The 78 emails with two rewrites each, average of 60 shuffles: 95% with twins, 84% without. With every name taken out: 94% and 82% | Step 3 as designed |
+| Do torn-off Turkish endings improve the score? | No: from 81.8% to 81.0% with 40 emails, from 87.3% to 86.7% with 160. But 10 to 14% fewer different words | Show the number of different words, claim nothing about the score |
+| Training under 50 ms? | Yes: 2 to 4 ms for 234 emails | On the page |
+| Which classifier? | Naive Bayes. It counts a word once per email and adds 0.2 to every count: 78% right in ten rounds, logistic regression 70 to 79% | Naive Bayes, because it is easier to explain |
+| Is there a perfect strictness? | No. With 30 genuine emails and 30 scams, the best setting still makes 9 mistakes | "There is no perfect setting" is true |
+
+**Two rewrites per email (my call):** the short and the medium one with made-up company names. That makes 156 texts to read instead of 1,800.
+
+**The Turkish emails stay out of the game (waits for the author).** The licence allows them, but the set is one person's mailbox, with full names, phone numbers, private talk and login details. Instead, 27 short Turkish letters are written for the game, and somebody who reads Turkish checks them.
+
+**"It is still weak" is shown with one letter, not with a score (waits for the author).** After the Turkish letters it can sort two new ones, but not *"Hastaneden çıktık, pazarda buluşalım."* (We left the hospital, let's meet at the market). It knows `hastanede` and `pazardan`, and takes `hastaneden` and `pazarda` for other words. Once the endings are torn off, it can sort this letter too. Tried with drafts of the letters.
 
 ## Approaches considered
 

@@ -302,9 +302,9 @@ The author chose a fictional story with a real scam-catching skill, which rules 
 
 | Use | Source | Status |
 |---|---|---|
-| Night 4, main | [PhishFuzzer](https://github.com/DataPhish/PhishFuzzer): only the authors' own 300 emails (103 phishing, 95 spam, 102 genuine) and their 1,800 AI rewrites. CC BY-NC 4.0 | Usable in a free game with credit |
-| Night 4, warm-up | [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/), UCI, 5,574 texts, CC BY 4.0 | Usable with credit |
-| Night 4, bonus shift (included, the author 2026-12-23) | [Turkish Spam V01](https://archive.ics.uci.edu/dataset/530/turkish+spam+v01), UCI, 826 emails, CC BY 4.0: the English-trained creature meets another language, which prepares Night 7 | Usable with credit; check for personal details first |
+| Night 4, main | [PhishFuzzer](https://github.com/DataPhish/PhishFuzzer): only the authors' own 300 emails (103 phishing, 95 spam, 102 genuine) and their 1,800 AI rewrites. CC BY-NC 4.0 | Usable in a free game with credit. The game takes 78 emails and two rewrites of each |
+| Not used | [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/), UCI, 5,574 texts, CC BY 4.0 | Was for a warm-up. The shorter Night 4 has none |
+| Not used, waits for the author (2026-12-25) | [Turkish Spam V01](https://archive.ics.uci.edu/dataset/530/turkish+spam+v01), UCI, 826 emails, CC BY 4.0 | One person's mailbox, with names, phone numbers and login details. Turkish letters are written for the game instead |
 | District writing | Written for the game, mixed with public-domain books | Each needs checking for both the US and the EU; Project Gutenberg branding removed |
 | Island language | Written for the game | Original |
 
