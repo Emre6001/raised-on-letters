@@ -1,6 +1,6 @@
 # Release 2: the market, the customs office and the old letter
 
-Status: approved by the author on 2026-12-24. The old letter and Night 3 are built. The data check for Night 4 is done, see [its results](#results-of-the-data-check-2026-12-25). It changes two points of the Turkish mail, and these wait for the author.
+Status: approved by the author on 2026-12-24. The old letter and Night 3 are built. The data check for Night 4 is done, see [its results](#results-of-the-data-check-2026-12-25). It changes two points of the Turkish mail, which the author approved on 2026-12-25.
 
 This adds to [SPEC.md](../../SPEC.md). Where the two differ, this document counts, and SPEC.md is updated when the release is built.
 
@@ -142,9 +142,9 @@ Read: the 154 English emails with up to 130 words, and most of each of the 44 lo
 
 **Two rewrites per email (my call):** the short and the medium one with made-up company names. That makes 156 texts to read instead of 1,800.
 
-**The Turkish emails stay out of the game (waits for the author).** The licence allows them, but the set is one person's mailbox, with full names, phone numbers, private talk and login details. Instead, 27 short Turkish letters are written for the game, and somebody who reads Turkish checks them.
+**The Turkish emails stay out of the game (approved by the author).** The licence allows them, but the set is one person's mailbox, with full names, phone numbers, private talk and login details. Instead, 27 short Turkish letters are written for the game, and somebody who reads Turkish checks them.
 
-**"It is still weak" is shown with one letter, not with a score (waits for the author).** After the Turkish letters it can sort two new ones, but not *"Hastaneden çıktık, pazarda buluşalım."* (We left the hospital, let's meet at the market). It knows `hastanede` and `pazardan`, and takes `hastaneden` and `pazarda` for other words. Once the endings are torn off, it can sort this letter too. Tried with drafts of the letters.
+**"It is still weak" is shown with one letter, not with a score (approved by the author).** After the Turkish letters it can sort two new ones, but not *"Hastaneden çıktık, pazarda buluşalım."* (We left the hospital, let's meet at the market). It knows `hastanede` and `pazardan`, and takes `hastaneden` and `pazarda` for other words. Once the endings are torn off, it can sort this letter too. Tried with drafts of the letters.
 
 ## Approaches considered
 

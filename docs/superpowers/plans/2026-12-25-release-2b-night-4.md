@@ -12,7 +12,7 @@
 
 **Not in this plan:** Nights 5 to 7. Publishing: it needs the author's yes at the end.
 
-## Two changes for the author to approve
+## Two changes, approved by the author on 2026-12-25
 
 1. **The Turkish emails stay out.** The set is one person's private mailbox. The 27 short Turkish letters in Task 10 are written for the game instead, and the author checks the Turkish.
 2. **The Turkish item shows one letter instead of a weak score.** In the data check, torn-off endings did not make the score better, so the game does not say so. It shows a letter the creature can only sort once the endings are off.
