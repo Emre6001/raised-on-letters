@@ -1,0 +1,21 @@
+mails.json: 78 emails, each with two rewrites
+
+Licence: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+https://creativecommons.org/licenses/by-nc/4.0/
+
+The emails and rewrites come from PhishFuzzer: https://github.com/DataPhish/PhishFuzzer
+Rebeka Toth, Tamas Bisztray, Nils Gruschka: "The Phish, The Spam, and The Valid: Generating
+Feature-Rich Emails for Benchmarking LLMs", 2025. https://arxiv.org/abs/2511.21448
+
+Changed for this game:
+- 78 of the 300 emails that the authors collected themselves were chosen. All are in English.
+- "text" holds a real email. "again" holds two rewrites of it that an AI made for PhishFuzzer.
+- Names of companies and products, real and made up, became general words.
+- People have only a common first name.
+- Links became [link], email addresses and streets [address], long numbers, phone numbers,
+  codes and device addresses [number]. Sender addresses end in .example.
+- Formatting signs, broken letters and notes left in square brackets were taken out.
+- The rest of the wording is unchanged, spelling mistakes included.
+
+Some of the emails are real attempts to cheat people. They are here so that players learn to
+recognise them. Do not use them for anything else.
