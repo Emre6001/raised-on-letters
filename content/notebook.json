@@ -50,6 +50,27 @@
       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
     }
   },
+  "night3": {
+    "term": "Word embeddings from company",
+    "plain": [
+      "It counts which words stand within two places of each other. A pair weighs more when it is more surprising (**PMI**).",
+      "Two words are alike when they keep the same company (**cosine similarity**). That is why **hot** and **cold** come out as twins.",
+      "**Bias** comes in the same way: if a job always stands near **he**, the numbers say so."
+    ],
+    "formula": "weight(a, b) = max(0, log(together · all / (often(a) · often(b))))",
+    "output": [
+      "ombe sea 0.84, sank 0.53",
+      "herring bread 1.00, with 0.55",
+      "hot cold 1.00, this 0.55"
+    ],
+    "tryNext": "Add a letter where the tea is hot and the lake is cold, and see if they drift apart.",
+    "paper": {
+      "title": "Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings",
+      "authors": "Bolukbasi and others",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1607.06520"
+    }
+  },
   "labels": {
     "name": "Clerk’s notebook",
     "night": "Night {n}",

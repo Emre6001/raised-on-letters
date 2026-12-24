@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import night1 from '../content/night1.json';
 import night2 from '../content/night2.json';
+import night3 from '../content/night3.json';
 import notebook from '../content/notebook.json';
+import { alike, train } from '../src/nlp/neighbours';
 import { UNSEEN } from '../src/nlp/ngram';
 import { pageOf } from '../src/ui/notebook';
 
-const file = (night: 1 | 2) => `training/notebook_snippets/night${night}.py`;
+const file = (night: 1 | 2 | 3) => `training/notebook_snippets/night${night}.py`;
 const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 
 /** Runs it without any installed package, so it works on every computer that has Python. */
@@ -25,7 +27,7 @@ function run(path: string) {
   throw new Error(`Python could not run ${path}`);
 }
 
-for (const night of [1, 2] as const) {
+for (const night of [1, 2, 3] as const) {
   test(`night ${night}: the code really prints what the page shows`, () => {
     expect(run(file(night)).trimEnd()).toBe(notebook[`night${night}`].output.join('\n'));
   });
@@ -44,8 +46,19 @@ test('the programs read the letters of the game', () => {
   expect(joined(1)).toContain(practice);
   const used = night2.diet.filter((letter) => joined(2).includes(letter.replace(/,/g, '')));
   expect(used.length).toBeGreaterThan(4);
+  const market = [...night3.diet, ...night3.clues].join(' ').split(/(?<=\.) /);
+  expect(market.filter((line) => read(file(3)).includes(line)).length).toBeGreaterThan(4);
 });
 
 test('the page names the tiny extra count that lets a rope snap', () => {
   expect(notebook.night2.plain.join(' ')).toContain(`(${UNSEEN})`);
+});
+
+test('the program of night 3 counts like the game does', () => {
+  const letters = read(file(3)).split('"""')[1]?.trim().split('\n') ?? [];
+  const m = train(letters);
+  for (const line of notebook.night3.output) {
+    const [word = '', other = '', score = ''] = line.replace(',', '').split(' ');
+    expect(alike(m, word, other).toFixed(2), line).toBe(score);
+  }
 });

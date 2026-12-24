@@ -1,13 +1,13 @@
 import notebook from '../../content/notebook.json';
 import { bold } from './bold';
 import { button, make } from './element';
-import { openNotebook } from './notebook';
+import { type BookNight, openNotebook } from './notebook';
 import type { Room } from './room';
 
 /** The last page of a night, with the old letter so far and the notebook. Resolves when the player goes on. */
 export function showEnding(
   room: Room,
-  night: 1 | 2 | 3,
+  night: BookNight,
   lines: string[],
   go: string,
   oldLetter: HTMLElement,
@@ -26,7 +26,7 @@ export function showEnding(
       },
       'main',
     );
-    button(row, notebook.labels.name, () => void openNotebook(room.root, night === 1 ? 1 : 2));
+    button(row, notebook.labels.name, () => void openNotebook(room.root, night));
     room.offerFocus(on);
   });
 }

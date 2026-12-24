@@ -24,7 +24,7 @@ import { runNight3 } from '../scenes/night3';
 import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
-import { openNotebook } from '../ui/notebook';
+import { type BookNight, openNotebook } from '../ui/notebook';
 import { createOldLetter } from '../ui/old-letter';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
@@ -156,7 +156,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
         save.reached > 2 ? oldLetter() : null,
       );
       if (pressed === 'go' || pressed === 'leave') answer = pressed;
-      else if (pressed === 'book') await openNotebook(root, save.night === 2 ? 1 : 2);
+      else if (pressed === 'book') await openNotebook(root, (save.night - 1) as BookNight);
       else if (pressed === 'stamp') await showStamp(root, creature, save.bestLine);
       else if (pressed === 'replay') {
         const night = await choose<Night | 'back'>(room, content.which, [

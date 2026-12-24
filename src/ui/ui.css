@@ -1023,8 +1023,11 @@ button:disabled {
   color: var(--ink);
 }
 
-.settings::backdrop {
-  background: rgb(14 48 63 / 70%);
+/* Dark enough beside the ink of every place */
+.settings::backdrop,
+.old-page::backdrop,
+.notebook::backdrop {
+  background: rgb(8 14 14 / 66%);
 }
 
 .settings p {
@@ -2033,11 +2036,6 @@ div.good {
   font-size: 21px;
 }
 
-/* Dark in the ink of every place */
-.old-page::backdrop {
-  background: rgb(8 14 14 / 66%);
-}
-
 .old-page .line {
   margin: 0;
   font-weight: 700;
@@ -2149,10 +2147,6 @@ div.good {
   align-content: start;
 }
 
-.notebook::backdrop {
-  background: rgb(12 32 56 / 70%);
-}
-
 .notebook .head {
   grid-column: 1 / -1;
   display: flex;
@@ -2241,6 +2235,16 @@ div.good {
 
   .notebook[open] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notebook .head {
+    gap: 4px;
+  }
+
+  .notebook .head button {
+    padding: 6px 7px;
+    font-size: 17px;
+    white-space: nowrap;
   }
 
   .notebook .term {

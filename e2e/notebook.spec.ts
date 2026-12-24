@@ -36,6 +36,21 @@ test('after Night 2 both pages are there', async ({ page }) => {
   await expect(book(page)).toBeHidden();
 });
 
+test('after Night 3 all three pages are there', async ({ page }) => {
+  await atHarbour(page);
+  await change(page, { ...AFTER_NIGHT_2, night: 4, reached: 4 });
+  await page.reload();
+  await press(page, 'Clerk’s notebook');
+  await expect(book(page)).toContainText('Word embeddings from company');
+  await expect(book(page)).toContainText('ombe sea 0.84');
+  await expect(book(page).getByRole('link')).toHaveAttribute('href', /1607\.06520/);
+  // Three nights and the way out fit side by side
+  await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+  expect(await book(page).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  await press(page, 'Night 2');
+  await expect(book(page)).toContainText('N-gram language model');
+});
+
 test('the code can be copied', async ({ page, context, browserName }) => {
   // Safari has no such permission: it allows a page to write after a press, and never to read
   const canRead = browserName === 'chromium';

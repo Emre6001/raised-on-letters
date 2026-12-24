@@ -1,6 +1,7 @@
 import text from '../../content/notebook.json';
 import code1 from '../../training/notebook_snippets/night1.py?raw';
 import code2 from '../../training/notebook_snippets/night2.py?raw';
+import code3 from '../../training/notebook_snippets/night3.py?raw';
 import { sound } from '../audio/sound';
 import { bold } from './bold';
 import { button, make } from './element';
@@ -15,16 +16,18 @@ export type Page = {
   tryNext: string;
   paper: { title: string; authors: string; year: number; url: string };
 };
-type Night = 1 | 2;
+/** The nights that have a page. */
+export type BookNight = 1 | 2 | 3;
 
 const labels = text.labels;
-const pages: Record<Night, Page> = {
+const pages: Record<BookNight, Page> = {
   1: { ...text.night1, code: code1 },
   2: { ...text.night2, code: code2 },
+  3: { ...text.night3, code: code3 },
 };
 
 /** The code is the file itself, so the page can never show another version of it. */
-export const pageOf = (night: Night): Page => ({
+export const pageOf = (night: BookNight): Page => ({
   ...pages[night],
   code: pages[night].code.replaceAll('\r\n', '\n').trimEnd(),
 });
@@ -33,17 +36,17 @@ export const pageOf = (night: Night): Page => ({
  * The clerk's notebook: what a night was really about, for whoever wants to know. Shows the page
  * of `night`, with the nights before it one press away. Resolves when it is closed.
  */
-export function openNotebook(root: HTMLElement, night: Night): Promise<void> {
+export function openNotebook(root: HTMLElement, night: BookNight): Promise<void> {
   const dialog = document.createElement('dialog');
   dialog.className = 'notebook';
   dialog.setAttribute('aria-label', labels.name);
 
-  function show(shown: Night) {
+  function show(shown: BookNight) {
     const page = pageOf(shown);
     dialog.replaceChildren();
     const head = make('div', 'head', dialog);
     if (night > 1)
-      for (const n of [1, 2] as const) {
+      for (const n of ([1, 2, 3] as const).filter((n) => n <= night)) {
         const tab = button(head, fill(labels.night, { n }), () => {
           sound.paper();
           show(n);
