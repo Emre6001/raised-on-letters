@@ -8,6 +8,23 @@ import type { Room } from './room';
 
 const { labels } = content;
 
+/** A page to read. Resolves when it is closed. */
+export function showPage(root: HTMLElement, name: string, line: string, ...papers: HTMLElement[]) {
+  const dialog = make('dialog', 'old-page', root);
+  dialog.setAttribute('aria-label', name);
+  make('p', 'line', dialog, line);
+  dialog.append(...papers);
+  button(dialog, labels.close, () => dialog.close(), 'main');
+  sound.paper();
+  dialog.showModal();
+  return new Promise<void>((done) => {
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      done();
+    });
+  });
+}
+
 type Shown = { arrived: boolean; found: readonly string[] };
 
 /**
@@ -50,28 +67,11 @@ export function createOldLetter(room: Room, read: () => Shown) {
     return letter;
   }
 
-  function show(line: string, letter: HTMLElement) {
-    const dialog = make('dialog', 'old-page', room.root);
-    dialog.setAttribute('aria-label', labels.name);
-    make('p', 'line', dialog, line);
-    dialog.append(letter);
-    button(dialog, labels.close, () => dialog.close(), 'main');
-    sound.paper();
-    dialog.showModal();
-    const closed = new Promise<void>((done) => {
-      dialog.addEventListener('close', () => {
-        dialog.remove();
-        done();
-      });
-    });
-    return { dialog, closed };
-  }
-
   /** Opens the letter. A wanted word, or the beginning of one, is marked. Resolves when it is closed. */
   function open(o: { line?: string; wanted?: string } = {}): Promise<void> {
     const { found } = read();
     const line = o.line ?? (countOf(found).found ? labels.some : labels.closed);
-    return show(line, page(found, o.wanted)).closed;
+    return showPage(room.root, labels.name, line, page(found, o.wanted));
   }
 
   /** A word was just found: the letter opens and the word turns over. Resolves when it is closed. */
@@ -81,7 +81,7 @@ export function createOldLetter(room: Room, read: () => Shown) {
       found.filter((w) => w !== word),
       word,
     );
-    const { closed } = show(line, before);
+    const closed = showPage(room.root, labels.name, line, before);
     if (!isCalm()) await Promise.race([wait(900), closed]);
     const after = page(found);
     after.classList.add('turned');

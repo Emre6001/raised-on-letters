@@ -32,3 +32,8 @@ test('a word counts once, and a word that is not in the letter not at all', () =
   expect(countOf(['ombeen', 'ombeen'])).toEqual({ found: 1, all: 12 });
   expect(countOf(['ombe', ''])).toEqual({ found: 0, all: 12 });
 });
+
+test('five words of the letter end in -en, as the last page of Night 3 says', () => {
+  const words = partsOf([]).flatMap((p) => (typeof p === 'string' ? [] : [p.island]));
+  expect(words.filter((w) => w.endsWith('en'))).toHaveLength(5);
+});

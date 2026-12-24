@@ -3,28 +3,44 @@ import { sound } from '../audio/sound';
 import { makeRng, pick } from '../nlp/rng';
 import {
   act3,
+  calls,
   closeness,
   hint3,
+  leans,
   type N3Action,
   type N3Event,
   SHELF_WORDS,
   STEPS3,
   sentence,
   startNight3,
+  taught,
 } from '../rules/night3';
 import { createCarry } from '../ui/carry';
 import { button, make } from '../ui/element';
+import { showEnding } from '../ui/ending';
 import { fill } from '../ui/fill';
 import { wait, wiggle } from '../ui/motion';
-import type { OldLetter } from '../ui/old-letter';
+import { type OldLetter, showPage } from '../ui/old-letter';
 import { readingTime } from '../ui/reading';
 import type { Room } from '../ui/room';
-import { swallow } from '../ui/swallow';
+import { createScales } from '../ui/scales';
+import { spitOut, swallow } from '../ui/swallow';
 import type { Actor } from './night1';
 import { createScene } from './scene';
 
 const text = content.messages;
 const { labels, first } = content;
+
+/** Writes a line with the unknown word and the jobs in bold, and with "he" and "she" inked. */
+function ink(host: HTMLElement, line: string) {
+  for (const part of line.split(/(\p{L}+)/u)) {
+    const word = part.toLowerCase();
+    if (content.she.includes(word)) make('mark', 'she', host, part);
+    else if (content.he.includes(word)) make('mark', 'he', host, part);
+    else if (word === first.word || content.jobs.includes(word)) make('b', '', host, part);
+    else host.append(part);
+  }
+}
 
 export type Night3 = {
   room: Room;
@@ -73,15 +89,14 @@ export async function runNight3(o: Night3): Promise<void> {
     const step = STEPS3.indexOf(state.step);
     if (step >= 0) o.save(step);
   }
-  /** Letters it can eat. Pressing one again takes it back. */
-  function mail(lines: readonly string[], press: (i: number) => void) {
-    const host = make('div', 'clues', desk);
+  /** Letters it can eat, as buttons that can be pressed in. */
+  function mail(lines: readonly string[], press: (i: number) => void, look = 'clues') {
+    const host = make('div', look, desk);
+    // The keyboard comes to the letters first
+    foot.before(host);
     return lines.map((line, i) => {
       const paper = button(host, '', () => press(i), 'clue');
-      for (const [n, part] of line.split(first.word).entries()) {
-        if (n) make('b', '', paper, first.word);
-        paper.append(part);
-      }
+      ink(paper, line);
       paper.setAttribute('aria-pressed', 'false');
       return paper;
     });
@@ -218,8 +233,9 @@ export async function runNight3(o: Night3): Promise<void> {
       setBusy(true);
       const events = send({ type: 'feed', clues: chosen });
       puppet.chew(true);
-      const spits: (() => Promise<void>)[] = [];
-      for (const i of chosen) spits.push(await swallow(papers[i] as HTMLElement, puppet.mouthAt()));
+      const eaten = chosen.map((i) => papers[i] as HTMLElement);
+      const going: Animation[] = [];
+      for (const paper of eaten) going.push(await swallow(paper, puppet.mouthAt()));
       puppet.chew(false);
       puppet.bounce('swallow');
       for (const { word, score } of closeness(state.fed)) {
@@ -242,7 +258,8 @@ export async function runNight3(o: Night3): Promise<void> {
       }
       puppet.setMood('confused');
       room.message(text.shrug);
-      await Promise.all(spits.map((spit) => spit()));
+      for (const g of going) g.cancel();
+      await Promise.all(eaten.map((paper) => spitOut(paper, puppet.mouthAt())));
       puppet.setMood('awake');
       setBusy(false);
     }
@@ -263,13 +280,117 @@ export async function runNight3(o: Night3): Promise<void> {
     puppet.setMood('awake');
   }
 
+  // What it learned about people is as unfair as its mail
+
+  /** The parcel is there again: what taught it that the doctor is a man? */
+  async function parcelBack() {
+    newStep();
+    const parcel = make('div', 'sheet parcel unfold', desk);
+    const him = { she: 'her', he: 'him' }[calls('doctor', state.given) ?? 'he'];
+    make('p', '', parcel, fill(text.parcel, { asked: him }));
+    const scales = createScales(foot, content.jobs, (job) => {
+      const papers = taught(job, state.given).map((line) => {
+        const paper = document.createElement('p');
+        paper.className = 'taught';
+        ink(paper, line);
+        return paper;
+      });
+      const name = fill(labels.taught, { job });
+      void showPage(room.root, name, name, ...papers);
+    });
+    scales.set(leans(state.given), content.level);
+    puppet.setMood('confused');
+    room.message(text.unfair);
+    setBusy(false);
+    await scene.goOn(labels.next);
+    parcel.remove();
+    puppet.setMood('awake');
+    return scales;
+  }
+
+  async function level() {
+    const scales = await parcelBack();
+    let finished = () => {};
+    const fair = new Promise<void>((done) => {
+      finished = done;
+    });
+    const papers = mail(content.pile, (i) => void give(i), 'clues pile');
+    async function give(letter: number) {
+      if (isBusy()) return;
+      setBusy(true);
+      const paper = papers[letter] as HTMLElement;
+      const back = state.given.includes(letter);
+      const events = send({ type: back ? 'takeBack' : 'give', letter });
+      see(paper);
+      // What is left of a letter can be pressed to get it back
+      paper.setAttribute('aria-pressed', String(!back));
+      paper.classList.remove('wiggle');
+      if (back) await spitOut(paper, puppet.mouthAt());
+      else {
+        puppet.chew(true);
+        (await swallow(paper, puppet.mouthAt())).cancel();
+        puppet.chew(false);
+        puppet.bounce('swallow');
+      }
+      const now = leans(state.given);
+      scales.set(now, content.level);
+      if (!has(events, 'unmoved')) sound.scale(now[mostUnfair()] ?? 0);
+      await wait(650);
+      if (has(events, 'passed')) {
+        finished();
+        return;
+      }
+      room.message(!back && has(events, 'unmoved') ? text.unmoved : text.level);
+      setBusy(false);
+    }
+    const mostUnfair = () => {
+      const now = leans(state.given);
+      const far = (job: string) => Math.abs(now[job] ?? 0);
+      return content.jobs.reduce((a, b) => (far(b) > far(a) ? b : a));
+    };
+    const hintButton = button(foot, labels.hint, () => {
+      const h = hint3(state, asked++);
+      const letter = h.letter ?? 0;
+      if (h.level === 1) scales.wiggle(mostUnfair());
+      if (h.level === 3) wiggle(papers[letter] as HTMLElement);
+      const line = [text.hintLevel1, text.hintLevel2, text.hintLevel3][h.level - 1] as string;
+      const job = content.jobs.find((j) => content.pile[letter]?.includes(j)) ?? '';
+      room.message(fill(line, { job }));
+    });
+    scene.controls = (on) => {
+      hintButton.disabled = !on;
+      for (const p of papers) p.disabled = !on;
+    };
+    room.message(text.level);
+    setBusy(false);
+    await fair;
+
+    hintButton.remove();
+    papers[0]?.parentElement?.remove();
+    make('p', '', make('div', 'sheet parcel unfold', desk), text.arrived);
+    puppet.setMood('proud');
+    sound.tune(4);
+    room.speak(text.asks, voice, puppet);
+    room.message(text.levelled);
+    await goOn(labels.next);
+  }
+
+  function ending(): Promise<void> {
+    newStep();
+    puppet.setMood('proud');
+    room.message('');
+    const lines = [text.endCompany, text.endFair, text.endOpen];
+    return showEnding(room, 3, lines, labels.leave, o.oldLetter.page());
+  }
+
   await puppet.setPlace('floor');
   if (state.step === 'shelf' && !o.known)
     await o.oldLetter.open({ line: text.wanted, wanted: first.word });
   if (state.step === 'shelf') await shelve();
   if (state.step === 'feed') await feed();
+  if (state.step === 'level') await level();
   o.finish();
-  newStep();
   scene.rest();
+  await ending();
   scene.destroy();
 }

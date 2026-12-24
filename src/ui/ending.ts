@@ -7,7 +7,7 @@ import type { Room } from './room';
 /** The last page of a night, with the old letter so far and the notebook. Resolves when the player goes on. */
 export function showEnding(
   room: Room,
-  night: 1 | 2,
+  night: 1 | 2 | 3,
   lines: string[],
   go: string,
   oldLetter: HTMLElement,
@@ -26,7 +26,7 @@ export function showEnding(
       },
       'main',
     );
-    button(row, notebook.labels.name, () => void openNotebook(room.root, night));
+    button(row, notebook.labels.name, () => void openNotebook(room.root, night === 1 ? 1 : 2));
     room.offerFocus(on);
   });
 }

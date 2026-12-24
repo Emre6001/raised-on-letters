@@ -57,12 +57,25 @@
     "shrug": "It is not sure yet, so swap a letter.",
     "sure": "It is sure: “ombe” keeps the same company as “{word}”.",
     "reveal": "You found a word of the old letter.",
+    "parcel": "Returned. We asked for {asked}, but the doctor is a woman.",
+    "unfair": "Press a job to see which letters taught it that.",
+    "level": "Feed it letters until all four scales are level.",
+    "unmoved": "That letter changed almost nothing.",
+    "levelled": "Now it asks who the doctor is, and the parcel arrives.",
+    "asks": "Is the doctor she or he?",
+    "arrived": "Arrived. The doctor says thank you.",
+    "endCompany": "It learned **ombe** from the words around it. Language models learn words from their company too.",
+    "endFair": "It was unfair because its letters were. That happens to models trained on real text as well.",
+    "endOpen": "Five words of the old letter end in **-en**, and nobody knows why yet.",
     "hintShelf1": "Listen to what it reads.",
     "hintShelf2": "Boats come back from water.",
     "hintShelf3": "Try the shelf with “{word}”.",
     "hintFeed1": "A letter helps when it could also be about a word on the shelf.",
     "hintFeed2": "This letter helps.",
-    "hintFeed3": "These two letters help."
+    "hintFeed3": "These two letters help.",
+    "hintLevel1": "Look at the scale that leans most.",
+    "hintLevel2": "It needs a letter about the {job}.",
+    "hintLevel3": "Feed it this letter."
   },
   "labels": {
     "shelf": "Shelf with {words}",
@@ -70,6 +83,10 @@
     "eat": "Let it eat",
     "next": "Next",
     "look": "Look at the old letter",
+    "leave": "Leave the market",
+    "leans": "{job}, leans to {side}",
+    "level": "{job}, level",
+    "taught": "What it read about the {job}",
     "hint": "Hint"
   }
 }

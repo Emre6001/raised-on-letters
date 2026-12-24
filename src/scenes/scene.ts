@@ -64,7 +64,12 @@ export function createScene(o: {
     /** A button that ends the step. Resolves when it is pressed. */
     goOn: (label: string) =>
       new Promise<void>((done) => {
-        room.offerFocus(button(foot, label, () => done(), 'main'));
+        const press = () => {
+          next.remove();
+          done();
+        };
+        const next = button(foot, label, press, 'main');
+        room.offerFocus(next);
       }),
     /** Takes away what the last step used. */
     clear(used: string) {

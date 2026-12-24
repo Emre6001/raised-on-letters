@@ -2,7 +2,7 @@ import { sound } from '../audio/sound';
 import { findAll, split } from '../nlp/pieces';
 import { make } from './element';
 import { isCalm, wait, wiggle } from './motion';
-import { swallow } from './swallow';
+import { spitOut, swallow } from './swallow';
 
 export type LetterOptions = {
   text: string;
@@ -319,10 +319,11 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
       }
     },
     async swallowInto(target, spitBack) {
-      const spit = await swallow(sheet, target());
+      const going = await swallow(sheet, target());
       if (spitBack) {
         await spitBack();
-        await spit();
+        going.cancel();
+        await spitOut(sheet, target());
       } else sheet.style.visibility = 'hidden';
     },
     settle(piece) {

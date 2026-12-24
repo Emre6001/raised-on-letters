@@ -153,12 +153,126 @@ test('the hints of the search give the answer in the end', async ({ page }) => {
   await expect(message(page)).toContainText('It is sure');
 });
 
-for (const step of [0, 1])
+for (const step of [0, 1, 2])
   test(`closing the page at step ${step + 1} comes back to it`, async ({ page }) => {
     await atMarket(page, step);
     await page.reload();
     await press(page, step ? 'Continue' : 'Go to the market');
     if (!step) await press(page, 'Close');
     await ready(page);
-    await expect(page.locator(step ? '.clue' : '.market-letter').first()).toBeVisible();
+    await expect(
+      page.locator(['.market-letter', '.clue', '.parcel'][step] as string).first(),
+    ).toBeVisible();
   });
+
+const scaleNames = (page: Page) =>
+  page.locator('.scale').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')));
+const UNFAIR = [
+  'nurse, leans to she',
+  'weaver, leans to she',
+  'captain, leans to he',
+  'doctor, leans to he',
+];
+const FAIR = ['nurse, level', 'weaver, level', 'captain, level', 'doctor, level'];
+/** To the pile of letters under the parcel that came back. */
+async function toPile(page: Page) {
+  await press(page, 'Next');
+  await expect(page.locator('.clue')).toHaveCount(6);
+  await ready(page);
+}
+async function give(page: Page, n: number) {
+  await clue(page, n).click();
+  await ready(page);
+}
+
+test('the parcel comes back because the doctor leans to he', async ({ page }) => {
+  await atMarket(page, 2);
+  await expect(page.locator('.parcel')).toHaveText(
+    'Returned. We asked for him, but the doctor is a woman.',
+  );
+  expect(await scaleNames(page)).toEqual(UNFAIR);
+  for (const scale of await page.locator('.scale').all())
+    await expect(scale).toBeInViewport({ ratio: 1 });
+  const doctor = page.getByRole('button', { name: 'doctor, leans to he' });
+  await doctor.focus();
+  await doctor.press('Enter');
+  const taught = page.getByRole('dialog', { name: 'What it read about the doctor' });
+  await expect(taught.locator('.taught')).toHaveCount(1);
+  await expect(taught.locator('mark')).toHaveText(['he', 'his', 'he']);
+  await expect(taught.locator('mark').first()).toHaveCSS('text-decoration-line', 'underline');
+  await page.keyboard.press('Escape');
+  await expect(doctor).toBeFocused();
+});
+
+test('more of the same mail does not help, other letters do', async ({ page }) => {
+  const errors = await atMarket(page, 2);
+  await toPile(page);
+  await expect(message(page)).toHaveText('Feed it letters until all four scales are level.');
+  await give(page, 3);
+  await expect(message(page)).toHaveText('That letter changed almost nothing.');
+  expect((await scaleNames(page)).join()).not.toContain('level');
+  // Taking it back
+  await expect(clue(page, 3)).toHaveAttribute('aria-pressed', 'true');
+  await give(page, 3);
+  await expect(clue(page, 3)).toHaveAttribute('aria-pressed', 'false');
+  expect(await scaleNames(page)).toEqual(UNFAIR);
+  // Two presses at once give it once
+  await clue(page, 1).evaluate((b: HTMLButtonElement) => {
+    b.click();
+    b.click();
+  });
+  await ready(page);
+  await expect(clue(page, 1)).toHaveAttribute('aria-pressed', 'true');
+  await give(page, 2);
+  await clue(page, 4).click();
+  await expect(message(page)).toHaveText('Now it asks who the doctor is, and the parcel arrives.');
+  expect(await scaleNames(page)).toEqual(FAIR);
+  await expect(page.locator('.parcel')).toContainText('Arrived.');
+  expect(errors).toEqual([]);
+});
+
+test('the letters that taught it include the new ones', async ({ page }) => {
+  await atMarket(page, 2);
+  await toPile(page);
+  await give(page, 2);
+  await page.getByRole('button', { name: /^captain,/ }).click();
+  await expect(page.locator('dialog .taught')).toHaveCount(2);
+});
+
+test('the last page shows what is found and what is still open', async ({ page }) => {
+  await atMarket(page, 2);
+  await toPile(page);
+  for (const n of [1, 2]) await give(page, n);
+  await clue(page, 4).click();
+  await press(page, 'Next');
+  const ending = page.locator('.ending');
+  await expect(ending).toContainText('It learned ombe from the words around it.');
+  await expect(ending).toContainText('It was unfair because its letters were.');
+  await expect(ending).toContainText('Five words of the old letter end in -en');
+  await expect(ending.locator('.found')).toHaveText('sea');
+  await expect(ending.getByRole('button', { name: 'Clerk’s notebook' })).toBeVisible();
+  const { night, reached, letter, found } = await saved(page);
+  expect({ night, reached, letter, found }).toEqual({
+    night: 4,
+    reached: 4,
+    letter: 0,
+    found: ['ombeen'],
+  });
+  await press(page, 'Leave the market');
+  await expect(page.getByText('Night 3 is over.')).toBeVisible();
+});
+
+test('the hints alone level the scales', async ({ page }) => {
+  await atMarket(page, 2);
+  await toPile(page);
+  await press(page, 'Hint');
+  await expect(message(page)).toHaveText('Look at the scale that leans most.');
+  await press(page, 'Hint');
+  await expect(message(page)).toHaveText('It needs a letter about the nurse.');
+  for (let i = 0; i < 3; i++) {
+    for (let n = 0; n < 3; n++) await press(page, 'Hint');
+    await page.locator('.clue.wiggle').click();
+    if (i < 2) await ready(page);
+  }
+  await expect(message(page)).toContainText('the parcel arrives');
+});
