@@ -187,14 +187,16 @@ export async function atHarbour(page: Page, step = 0) {
       if (sessionStorage.begun === `harbour ${step}`) return;
       sessionStorage.begun = `harbour ${step}`;
       localStorage['raised-on-letters'] = JSON.stringify({
-        version: 2,
+        version: 3,
         seed: 5,
         creature: { ...creature, card: 'none', quirk: 'steady' },
         night: 2,
+        reached: 2,
         letter: step,
         pieces: ['boat', 'ing'],
         eaten: [creature.about],
         bestLine: '',
+        found: [],
         sound: { voices: true, effects: true, music: true },
         calm: null,
       });
@@ -206,6 +208,20 @@ export async function atHarbour(page: Page, step = 0) {
   await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
   return errors;
 }
+
+/** Changes what the browser kept. It counts from the next time the page is opened. */
+export const change = (page: Page, change: Partial<Save>) =>
+  page.evaluate((change) => {
+    const key = 'raised-on-letters';
+    localStorage[key] = JSON.stringify({ ...JSON.parse(localStorage[key]), ...change });
+  }, change);
+/** The page after Night 2. */
+export const AFTER_NIGHT_2 = {
+  night: 3,
+  reached: 3,
+  letter: 0,
+  bestLine: 'the boat is late',
+} as const;
 
 export const press = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).click();

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { atHarbour, press } from './hands';
+import { AFTER_NIGHT_2, atHarbour, change, press } from './hands';
 import { sidewaysScroll } from './helpers';
 
 const book = (page: Page) => page.getByRole('dialog', { name: 'Clerk’s notebook' });
@@ -23,11 +23,7 @@ test('between nights the notebook can be read, and closing it changes nothing', 
 
 test('after Night 2 both pages are there', async ({ page }) => {
   await atHarbour(page, 3);
-  await page.evaluate(() => {
-    const key = 'raised-on-letters';
-    const save = JSON.parse(localStorage[key]);
-    localStorage[key] = JSON.stringify({ ...save, night: 'done', bestLine: 'the boat is late' });
-  });
+  await change(page, AFTER_NIGHT_2);
   await page.reload();
   await press(page, 'Clerk’s notebook');
   await expect(book(page)).toContainText('N-gram language model');

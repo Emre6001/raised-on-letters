@@ -95,7 +95,7 @@ function titleSheet(host: HTMLElement, line: string): HTMLElement {
 }
 
 /** The title with a choice under it, for a player who comes back or has finished a night. */
-export function choose<T extends string>(
+export function choose<T extends string | number>(
   room: Room,
   line: string,
   choices: [T, string][],

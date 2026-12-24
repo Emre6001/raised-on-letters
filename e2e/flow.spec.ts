@@ -2,15 +2,20 @@ import { expect, type Page, test } from '@playwright/test';
 import intro from '../content/intro.json' with { type: 'json' };
 import type { Save } from '../src/app/save';
 import {
+  AFTER_NIGHT_2,
+  atHarbour,
   byHand,
+  change,
   chooseQuarrel,
   climbsOut,
+  dial,
   GOOD,
   letter,
   next,
   open,
   scrap,
   toTheEnd,
+  weather,
 } from './hands';
 import { tearByDragging, watchErrors } from './helpers';
 
@@ -147,7 +152,8 @@ test('Night 1 can be played again with the same creature', async ({ page, hasTou
   await scrap(page, hasTouch);
   await toTheEnd(page, hands);
   await press(page, 'Close the counter');
-  await press(page, 'Play Night 1 again');
+  await press(page, 'Play a night again');
+  await press(page, 'Night 1');
   await scrap(page, hasTouch);
   await next(page, hands, 'The king is singing');
   await hands.tear('ing');
@@ -157,6 +163,36 @@ test('Night 1 can be played again with the same creature', async ({ page, hasTou
   await hands.eat();
   await next(page, hands, 'The beekeeper');
   expect((await saved(page)).creature?.name).toBe('Quarrel');
+});
+
+test('playing an old night again leads back to the furthest night', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atHarbour(page);
+  await change(page, AFTER_NIGHT_2);
+  await page.reload();
+  await expect(page.getByText('Night 2 is over.')).toBeVisible();
+  await press(page, 'Play a night again');
+  await expect(page.getByRole('button', { name: 'Night 3' })).toHaveCount(0);
+  await press(page, 'Back');
+  await press(page, 'Play a night again');
+  await press(page, 'Night 2');
+  await expect(page.locator('.night2[data-busy="no"]')).toBeAttached();
+  expect(await saved(page)).toMatchObject({ night: 2, reached: 3 });
+  // It can also be left
+  await page.reload();
+  await press(page, 'Leave this night');
+  await expect(page.getByText('Night 2 is over.')).toBeVisible();
+  // Its last step
+  await change(page, { night: 2, letter: 3 });
+  await page.reload();
+  await press(page, 'Continue');
+  await dial(page, 0.6);
+  await weather(page);
+  await page.getByRole('button', { name: /^Keep/ }).first().click();
+  await press(page, 'Leave the harbour');
+  await press(page, 'Close');
+  await expect(page.getByText('Night 2 is over.')).toBeVisible();
+  expect(await saved(page)).toMatchObject({ night: 3, reached: 3 });
 });
 
 test('no hidden button leads a screen reader nowhere', async ({ page }) => {

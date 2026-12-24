@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { atHarbour, press } from './hands';
+import { AFTER_NIGHT_2, atHarbour, change, press } from './hands';
 
 type Look = {
   type: string;
@@ -67,11 +67,7 @@ test('the stamp is a picture of the right size, and nothing leaves its frame', a
 /** The page after Night 2. */
 async function atTheEnd(page: Page) {
   await atHarbour(page, 3);
-  await page.evaluate(() => {
-    const key = 'raised-on-letters';
-    const save = JSON.parse(localStorage[key]);
-    localStorage[key] = JSON.stringify({ ...save, night: 'done', bestLine: 'the boat is late' });
-  });
+  await change(page, AFTER_NIGHT_2);
 }
 
 test('after Night 2 the old letter waits, and the stamp can be saved', async ({ page }) => {

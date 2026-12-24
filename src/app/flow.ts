@@ -25,7 +25,7 @@ import { openNotebook } from '../ui/notebook';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
 import { choose, darken, showStart } from './opening';
-import { fresh, load, type Save, store } from './save';
+import { fresh, load, type Night, type Save, store } from './save';
 import { showStamp } from './stamp';
 
 /** The letter from the island, which nobody could read in Night 1. */
@@ -105,8 +105,14 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     },
   );
 
-  /** Its creature stands there, with a choice next to it. */
-  async function meet(line: string, go: string, more?: string): Promise<'go' | 'more' | 'erased'> {
+  /**
+   * Its creature stands there, with a choice next to it. Without `go` there is no way on yet.
+   * Between nights it can answer with a night to play again.
+   */
+  async function meet(
+    line: string,
+    go: string | undefined,
+  ): Promise<'go' | 'leave' | 'erased' | Night> {
     if (!creature) return 'erased';
     const { puppet, voice } = actorOf(creature);
     await puppet.setPlace('floor');
@@ -115,38 +121,59 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     room.onPoke(() => room.speak(babble(save.pieces, save.eaten, rng), voice, puppet));
     const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
     addEventListener('pointermove', look);
-    let answer: 'go' | 'more' | 'book' | 'stamp' | 'again';
-    const done = save.night === 'done';
-    for (;;) {
-      answer = await choose(
+    const over = ([1, 2, 3] as const).filter((n) => n < save.reached);
+    let answer: 'go' | 'leave' | 'erased' | Night | undefined;
+    while (answer === undefined) {
+      const pressed = await choose(
         room,
         named(line),
         [
+          ...(go ? ([['go', go]] as ['go', string][]) : []),
           ...(save.bestLine ? ([['stamp', stampText.open]] as ['stamp', string][]) : []),
-          ['go', go],
-          ...(more ? ([['more', more]] as ['more', string][]) : []),
           // The page of a night is there once the night is over
-          ...(more ? ([['book', notebook.labels.name]] as ['book', string][]) : []),
+          ...(betweenNights
+            ? ([
+                ['replay', content.replay],
+                ['book', notebook.labels.name],
+              ] as ['replay' | 'book', string][])
+            : []),
+          // Only an old night can be left, because the way goes on from the furthest one
+          ...(!betweenNights && save.night < save.reached
+            ? ([['leave', content.leave]] as ['leave', string][])
+            : []),
           ['again', 'Start again'],
         ],
-        done ? oldLetter() : null,
+        save.reached > 2 ? oldLetter() : null,
       );
-      if (answer === 'book') await openNotebook(root, done ? 2 : 1);
-      if (answer === 'stamp') await showStamp(root, creature, save.bestLine);
-      if (answer === 'book' || answer === 'stamp') continue;
-      if (answer !== 'again') break;
-      const sure = await choose(room, eraseLine(), [
-        ['no', 'Keep it'],
-        ['yes', 'Erase it'],
-      ]);
-      if (sure === 'no') continue;
-      erase();
-      break;
+      if (pressed === 'go' || pressed === 'leave') answer = pressed;
+      else if (pressed === 'book') await openNotebook(root, save.night === 2 ? 1 : 2);
+      else if (pressed === 'stamp') await showStamp(root, creature, save.bestLine);
+      else if (pressed === 'replay') {
+        const night = await choose<Night | 'back'>(room, content.which, [
+          ...over.map((n) => [n, fill(content.night, { n })] as [Night, string]),
+          ['back', content.back],
+        ]);
+        if (night !== 'back') answer = night;
+      } else {
+        const sure = await choose(room, eraseLine(), [
+          ['no', 'Keep it'],
+          ['yes', 'Erase it'],
+        ]);
+        if (sure === 'no') continue;
+        erase();
+        answer = 'erased';
+      }
     }
     removeEventListener('pointermove', look);
     room.onPoke(() => {});
     puppet.destroy();
-    return answer === 'again' ? 'erased' : answer;
+    return answer;
+  }
+
+  /** The night counts, and the way goes on from the furthest one. */
+  function finish(night: 1 | 2 | 3, change: Partial<Save> = {}) {
+    const reached = Math.max(save.reached, night + 1) as Night;
+    keep({ ...change, night: reached, reached, letter: 0 });
   }
 
   /** The title, the story, and then the creature the player finds in the bag. */
@@ -173,7 +200,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       },
       {
         onFirstBite: async () => dark?.light(),
-        onEnd: () => keep({ night: 2, letter: 0 }),
+        onEnd: () => finish(1),
       },
     );
     actor.puppet.destroy();
@@ -188,21 +215,16 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       seed: save.seed,
       step: save.letter,
       save: (letter) => keep({ letter }),
-      finish: (bestLine) => keep({ night: 'done', letter: 0, bestLine }),
+      finish: (bestLine) => finish(2, { bestLine }),
       stamp: () => portrait(c.shape, inkHere()),
     });
     actor.puppet.destroy();
     await showStamp(root, c, save.bestLine);
   }
-  const again1 = 'Play Night 1 again';
-  const replay = (night: 1 | 2) =>
-    keep(
-      night === 1
-        ? { night, letter: 0, pieces: [], eaten: creature ? [creature.about] : [] }
-        : { night, letter: 0 },
-    );
 
   let returning = !!creature;
+  /** The player chose a night on the page between nights, so it begins at once. */
+  let begun = false;
   let place = 'counter';
   let sea: Sea | null = null;
   for (;;) {
@@ -213,27 +235,24 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       if (!sea) room.goTo('counter', paintCounter());
       place = here;
     }
-    sound.night(save.night === 1 ? 1 : 2);
+    sound.night(save.night);
     if (!creature) await begin();
-    else if (save.night === 1 || (save.night === 2 && save.letter)) {
-      if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;
-      returning = false;
+    else if (begun || save.letter || save.night === 1 || save.night < save.reached) {
+      const answer = returning ? await meet(content.waiting, 'Continue') : 'go';
+      returning = begun = false;
+      if (answer === 'leave') keep({ night: save.reached, letter: 0 });
+      if (answer !== 'go') continue;
       if (sea) await night2(creature, sea);
       else await night1(creature);
     } else {
       // Between nights its quirk can be changed
-      const done = save.night === 'done';
       betweenNights = true;
-      const line = done ? content.finished : content.between;
-      const go = done ? 'Play Night 2 again' : 'Go to the harbour';
-      const answer = await meet(line, go, again1);
-      betweenNights = false;
-      returning = false;
-      if (answer === 'more') replay(1);
-      else if (answer === 'go') {
-        replay(2);
-        if (creature && sea) await night2(creature, sea);
-      }
+      const next = String(save.night) as keyof typeof content.between;
+      const answer = await meet(content.between[next], content.go[next as keyof typeof content.go]);
+      betweenNights = returning = false;
+      begun = answer !== 'erased';
+      if (answer === 1) keep({ night: 1, letter: 0, pieces: [], eaten: [creature.about] });
+      else if (typeof answer === 'number') keep({ night: answer, letter: 0 });
     }
   }
 }

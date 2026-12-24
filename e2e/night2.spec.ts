@@ -53,12 +53,12 @@ test('the whole night, by hand', async ({ page, hasTouch }) => {
   await card.click();
   await expect(page.locator('.ending')).toContainText('one piece at a time');
   // The night counts from here, also when the page is closed now
-  expect(await saved(page)).toMatchObject({ night: 'done', bestLine: line });
+  expect(await saved(page)).toMatchObject({ night: 3, reached: 3, bestLine: line });
   await press(page, 'Leave the harbour');
   await expect(page.getByRole('img', { name: line ?? 'x' })).toBeVisible();
   await press(page, 'Close');
-  await expect(page.getByText('Night 3 is still being built.')).toBeVisible();
-  expect(await saved(page)).toMatchObject({ night: 'done', bestLine: line });
+  await expect(page.getByText('Night 2 is over.')).toBeVisible();
+  expect(await saved(page)).toMatchObject({ night: 3, reached: 3, bestLine: line });
   await page.reload();
   await press(page, 'See your stamp');
   await expect(page.getByRole('img', { name: line ?? 'x' })).toBeVisible();

@@ -3,8 +3,17 @@
   "about": "A game about how computers learn to read.",
   "start": "Start",
   "waiting": "{name} is waiting for you.",
-  "between": "Night 1 is over. The harbour has letters too.",
-  "finished": "The old letter is still unread. Night 3 is still being built.",
+  "between": {
+    "2": "Night 1 is over. The harbour has letters too.",
+    "3": "Night 2 is over. The market has letters too.",
+    "4": "Night 3 is over. The customs office is still being built."
+  },
+  "go": { "2": "Go to the harbour" },
+  "replay": "Play a night again",
+  "which": "Which night?",
+  "night": "Night {n}",
+  "back": "Back",
+  "leave": "Leave this night",
   "erase": "This erases {name} for good.",
   "eraseBag": "This erases everything and starts again.",
   "settings": {
