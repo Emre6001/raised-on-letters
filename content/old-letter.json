@@ -1,0 +1,11 @@
+{
+  "finds": { "ombeen": { "meaning": "sea", "open": "en" } },
+  "labels": {
+    "name": "The old letter",
+    "count": "Old letter: {found} of {all} words",
+    "short": "{found} of {all}",
+    "closed": "Nobody has found out what these words mean.",
+    "some": "The marked words are the ones you found.",
+    "close": "Close"
+  }
+}

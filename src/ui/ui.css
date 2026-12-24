@@ -1551,6 +1551,129 @@ button.gap {
   }
 }
 
+/* The old letter: a small envelope in the top row, and the letter itself */
+
+.goal {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+  background: var(--old-paper);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.goal[hidden],
+.goal .short {
+  display: none;
+}
+
+.goal svg {
+  width: 30px;
+}
+
+.old-page {
+  width: min(620px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 22px 28px 24px;
+  border: 0;
+  overflow: hidden auto;
+  background: var(--paper);
+  box-shadow: 0 9px 0 -2px var(--shadow);
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.old-page::backdrop {
+  background: rgb(12 32 56 / 70%);
+}
+
+.old-page .line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.island {
+  max-width: none;
+  margin: 14px 0 18px;
+  padding: 18px 22px;
+  background: var(--old-paper);
+  font-size: 1.15em;
+  font-style: italic;
+  line-height: 1.75;
+}
+
+.island .meaning {
+  white-space: nowrap;
+}
+
+.island .found {
+  padding: 1px 7px;
+  background: var(--accent);
+  color: var(--paper);
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.island .open {
+  margin: 0 5px 0 3px;
+}
+
+.island .open,
+.island .wanted {
+  padding: 0 3px;
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+  color: var(--accent);
+}
+
+.island.turned .found {
+  display: inline-block;
+  animation: turn 0.7s ease-out;
+}
+
+@keyframes turn {
+  from {
+    transform: rotateX(90deg);
+  }
+
+  60% {
+    transform: rotateX(-18deg);
+  }
+}
+
+.calm .island.turned .found {
+  animation: none;
+}
+
+@media (max-width: 800px) {
+  /* The letter stands above Settings, so the message keeps its width */
+  .top:has(.goal:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+
+  .top:has(.goal:not([hidden])) .message {
+    grid-row: 1 / 3;
+    align-self: stretch;
+  }
+
+  .goal .long {
+    display: none;
+  }
+
+  .goal .short {
+    display: inline;
+  }
+
+  .goal {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+}
+
 /* The clerk's notebook */
 
 .notebook {

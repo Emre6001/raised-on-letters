@@ -48,6 +48,8 @@ export type Night2 = {
   save(step: number): void;
   /** Its best line is chosen, so the night counts from here. */
   finish(bestLine: string): void;
+  /** The old letter with what is found so far, for the last page. */
+  oldLetter(): HTMLElement;
   /** A small picture of the creature for its postcards. */
   stamp(): HTMLCanvasElement;
 };
@@ -519,7 +521,7 @@ export async function runNight2(o: Night2): Promise<void> {
     puppet.setMood('proud');
     room.message('');
     const memory = fill(text.endMemory, { memory: wordCount(state.memory) });
-    return showEnding(room, 2, [memory, text.endModels], labels.leave);
+    return showEnding(room, 2, [memory, text.endModels], labels.leave, o.oldLetter());
   }
 
   room.onPoke(() => {

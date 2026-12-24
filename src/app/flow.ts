@@ -22,6 +22,7 @@ import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
 import { openNotebook } from '../ui/notebook';
+import { createOldLetter } from '../ui/old-letter';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
 import { choose, darken, showStart } from './opening';
@@ -71,8 +72,10 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     const { sound, calm } = save;
     creature = null;
     keep({ ...fresh(), sound, calm });
+    goal.refresh();
   };
 
+  const goal = createOldLetter(room, () => ({ arrived: save.reached > 1, found: save.found }));
   createSettings(
     room,
     () => ({
@@ -174,6 +177,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   function finish(night: 1 | 2 | 3, change: Partial<Save> = {}) {
     const reached = Math.max(save.reached, night + 1) as Night;
     keep({ ...change, night: reached, reached, letter: 0 });
+    goal.refresh();
   }
 
   /** The title, the story, and then the creature the player finds in the bag. */
@@ -197,6 +201,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
         seed,
         from: { letter, pieces, eaten },
         save: (progress) => keep(progress),
+        oldLetter: () => goal.page(),
       },
       {
         onFirstBite: async () => dark?.light(),
@@ -216,6 +221,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       step: save.letter,
       save: (letter) => keep({ letter }),
       finish: (bestLine) => finish(2, { bestLine }),
+      oldLetter: () => goal.page(),
       stamp: () => portrait(c.shape, inkHere()),
     });
     actor.puppet.destroy();

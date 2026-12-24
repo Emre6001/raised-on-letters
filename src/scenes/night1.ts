@@ -58,11 +58,13 @@ export type SceneContext = {
   from: Progress;
   /** Called whenever a new letter is about to arrive. */
   save(progress: Progress): void;
+  /** The old letter with what is found so far, for the last page. */
+  oldLetter(): HTMLElement;
 };
 
 /** Plays the first night. Resolves when the player leaves its last page. */
 export async function runNight1(
-  { room, actor, seed, from, save }: SceneContext,
+  { room, actor, seed, from, save, oldLetter }: SceneContext,
   hooks: {
     /** The first piece came loose, before the next letter arrives. */
     onFirstBite(): Promise<void>;
@@ -516,7 +518,7 @@ export async function runNight1(
     foot.style.visibility = 'hidden';
     const why = Number(now) > Number(last) ? text.endWhy : '';
     const lines = [fill(text.endCompare, { last, now, why }), text.endTokens];
-    void showEnding(room, 1, lines, 'Close the counter').then(leave);
+    void showEnding(room, 1, lines, 'Close the counter', oldLetter()).then(leave);
     hooks.onEnd();
   }
 
