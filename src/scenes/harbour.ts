@@ -1,5 +1,5 @@
 import { engraveTones, tone } from '../engraving/engrave';
-import { INKS, PAPER } from '../engraving/inks';
+import { INKS, PAPER, type Place } from '../engraving/inks';
 import { makeRng } from '../nlp/rng';
 import { isCalm } from '../ui/motion';
 import type { Room } from '../ui/room';
@@ -16,7 +16,7 @@ const NARROW = 1.6;
  * How the scene fits the page. On a narrow screen it is as tall as the page and moves up or down
  * until the pier is under the creature.
  */
-type View = {
+export type View = {
   w: number;
   h: number;
   down: number;
@@ -25,22 +25,26 @@ type View = {
   /** The size of the lighthouse, which always stands on the right. */
   far: number;
 };
-function viewOf(corner: HTMLElement): View {
+export function viewOf(corner: HTMLElement): View {
   if (innerWidth > 800) return { w: 1200, h: 675, down: 0, pier: 0, far: 1 };
   const [w, h] = [Math.round(innerWidth * NARROW), Math.round(innerHeight * NARROW)];
   const feet = (corner.getBoundingClientRect().bottom + scrollY) * NARROW;
   return { w, h, down: Math.round(feet - 548), pier: Math.round(w / 2 - 330), far: 0.5 };
 }
 
-function painting(v: View, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
+export function painting(
+  v: View,
+  paint: (g: CanvasRenderingContext2D) => void,
+  place: Place = 'harbour',
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = v.w;
   canvas.height = v.h;
   paint(canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D);
-  engraveTones(canvas, 'harbour');
+  engraveTones(canvas, place);
   return canvas;
 }
-const shape = (g: CanvasRenderingContext2D, light: number, lines: number, path: string) => {
+export const shape = (g: CanvasRenderingContext2D, light: number, lines: number, path: string) => {
   g.fillStyle = tone(light, lines);
   g.fill(new Path2D(path));
 };

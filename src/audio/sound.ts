@@ -1,3 +1,4 @@
+import { bell, board, leaf, scale } from './market';
 import { BEAT, BEATS, bar } from './music';
 import { creak, grip, haul, knock } from './rope';
 import { syllables, type Vowel } from './syllables';
@@ -273,6 +274,14 @@ export const sound = {
   },
   /** A word lands in its place, wood on wood. */
   knock: () => play(knock, 0.4),
+  /** A word is set down on a shelf of the market. */
+  board: () => play(board, 0.4),
+  /** A slip of paper is picked up. */
+  leaf: () => play(leaf, 0.2),
+  /** A scale settles. The more it leans, the lower it rings. */
+  scale: (lean: number) => play((rate) => scale(rate, lean), 0.16),
+  /** A word of the old letter is found. */
+  bell: () => play(bell, 0.24),
   snap() {
     noise(soon(), 0.05, 3200, 1200, 0.4);
     tone(soon(), 0.14, 420, 90, 0.2, 'triangle');

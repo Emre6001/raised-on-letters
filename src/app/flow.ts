@@ -8,7 +8,7 @@ import { openMaker } from '../creature/maker';
 import { portrait } from '../creature/portrait';
 import { createPuppet } from '../creature/puppet';
 import { babble } from '../creature/speech';
-import { INKS } from '../engraving/inks';
+import { INKS, type Place } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
 import { LETTERS } from '../rules/night1';
@@ -16,6 +16,7 @@ import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
 import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
+import { type Market, openMarket } from '../scenes/market';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
 import { fill } from '../ui/fill';
@@ -28,6 +29,10 @@ import { createSettings } from '../ui/settings';
 import { choose, darken, showStart } from './opening';
 import { fresh, load, type Night, type Save, store } from './save';
 import { showStamp } from './stamp';
+
+/** Where a night is played. Night 4 has no place of its own yet. */
+const placeOf = (night: Night): Place =>
+  night === 1 ? 'counter' : night === 2 ? 'harbour' : 'market';
 
 /** The letter from the island, which nobody could read in Night 1. */
 function oldLetter(): HTMLElement | null {
@@ -53,7 +58,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   const room = await createRoom(root, paintCounter());
   let creature = revive(save.creature);
   let betweenNights = false;
-  const inkHere = () => INKS[save.night === 1 ? 'counter' : 'harbour'].creature;
+  const inkHere = () => INKS[placeOf(save.night)].creature;
   const puppetOf = (shape: FigureShape) =>
     createPuppet(room.stage, shape, {
       ink: inkHere(),
@@ -231,14 +236,17 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   let returning = !!creature;
   /** The player chose a night on the page between nights, so it begins at once. */
   let begun = false;
-  let place = 'counter';
+  let place: Place = 'counter';
   let sea: Sea | null = null;
+  let market: Market | null = null;
   for (;;) {
-    const here = save.night === 1 ? 'counter' : 'harbour';
+    const here = placeOf(save.night);
     if (here !== place) {
       sea?.destroy();
+      market?.destroy();
       sea = here === 'harbour' ? openHarbour(room) : null;
-      if (!sea) room.goTo('counter', paintCounter());
+      market = here === 'market' ? openMarket(room) : null;
+      if (here === 'counter') room.goTo('counter', paintCounter());
       place = here;
     }
     sound.night(save.night);

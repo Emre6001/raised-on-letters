@@ -1551,6 +1551,15 @@ button.gap {
   }
 }
 
+/* The market */
+
+:root[data-place="market"] {
+  --ink: #2f4a1e;
+  --accent: #a81f58;
+  --shadow: #18280e;
+  --faint: #8b9c7e;
+}
+
 /* The old letter: a small envelope in the top row, and the letter itself */
 
 .goal {
