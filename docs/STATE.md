@@ -17,7 +17,7 @@ An independent review of the whole branch is done and its important findings are
 - Speed on a real phone. Target: under 33 ms a frame. The laptop takes 4.6 ms.
 - The author says how the story's narrator, pace and music are.
 
-**Next:** Release 2 of the [roadmap](ROADMAP.md): Night 3 (word neighbours) and Night 4 (scam sorting). It needs its own plan.
+**Next:** Release 2 of the [roadmap](ROADMAP.md). Its [design](superpowers/specs/2026-12-24-release-2-design.md) is written and waits for the author's approval. Then a plan for Night 3 and the old letter; Night 4 follows once its emails are checked. Nothing of it is built.
 
 **Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. It still shows the long lighthouse letter, which is no longer in the game, so that scene has to be recorded again. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
