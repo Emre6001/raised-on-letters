@@ -1,0 +1,17 @@
+{
+  "six": [28, 93, 284, 43, 3060, 3272],
+  "pass": 5,
+  "sacks": [
+    { "id": "accounts", "tray": "danger", "name": "Scams about accounts" },
+    { "id": "work", "tray": "danger", "name": "Scams at work" },
+    { "id": "adverts", "tray": "junk", "name": "Adverts" },
+    { "id": "orders", "tray": "deliver", "name": "Orders and receipts" },
+    { "id": "logins", "tray": "deliver", "name": "Sign-in alerts" }
+  ],
+  "exam": 60,
+  "seed": 56,
+  "pairs": [
+    { "exam": "3272.0", "choices": ["273.2", "3060.0", "3272.1", "12.0"] },
+    { "exam": "18.0", "choices": ["5.0", "247.0", "264.0", "18.1"] }
+  ]
+}
