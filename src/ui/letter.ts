@@ -20,25 +20,24 @@ export type LetterView = {
   /** Cuts the text into these pieces, and undoes any eating. */
   show(pieces: readonly string[]): void;
   setLocked(on: boolean): void;
-  /** Every copy of the piece flies to the target. Resolves to how many there were. */
+  /** Every copy of the piece flies to the target. */
   flyTo(
     piece: string,
     target: () => [number, number],
     onArrive: (i: number) => void,
-  ): Promise<number>;
+  ): Promise<void>;
   /** Eats what is left, letter by letter. `onBite` counts bites, pieces included. */
   eatLetters(
     onBite: (n: number) => void,
     limit: number | null,
     o?: { upTo?: number; pace?: number },
-  ): Promise<number>;
+  ): Promise<void>;
   /** The paper vanishes into the target. With `spitBack` it comes out again. */
   swallowInto(target: () => [number, number], spitBack?: () => Promise<void>): Promise<void>;
   /** The letters of a piece that was put back drop into place. */
   settle(piece: string): void;
   /** Shakes copies of a piece as a hint. */
   wiggle(piece: string, all: boolean): void;
-  focus(): void;
   remove(): void;
 };
 
@@ -307,7 +306,6 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
           onArrive(i);
         }),
       );
-      return torn.length;
     },
     async eatLetters(onBite, limit, { upTo = 1, pace = 42 } = {}) {
       const crumbs = segments().flatMap((s) =>
@@ -324,7 +322,6 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
         onBite(bites);
         if (limit !== null && bites > limit) break;
       }
-      return bites;
     },
     async swallowInto(target, spitBack) {
       const box = sheet.getBoundingClientRect();
@@ -387,7 +384,6 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
         c.classList.add('wiggle');
       }
     },
-    focus: () => board.focus(),
     remove() {
       sheet.remove();
       tag.remove();

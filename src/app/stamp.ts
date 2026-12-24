@@ -182,16 +182,15 @@ function saveStamp(blob: Blob) {
 }
 
 /** Opens the share menu of the device. Without one, the picture is saved. */
-export async function shareStamp(blob: Blob): Promise<'shared' | 'saved' | 'cancelled'> {
+async function shareStamp(blob: Blob): Promise<void> {
   if (canShare(blob))
     try {
       await navigator.share({ files: [fileOf(blob)] });
-      return 'shared';
+      return;
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+      if (error instanceof DOMException && error.name === 'AbortError') return;
     }
   saveStamp(blob);
-  return 'saved';
 }
 
 /** Shows the stamp, with ways to keep it. Resolves when it is closed. */

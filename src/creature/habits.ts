@@ -10,7 +10,7 @@ export async function showHabit(
   quirk: Quirk,
   puppet: Puppet,
   say: (word?: string) => string,
-  stale: () => boolean = () => false,
+  stale: () => boolean,
 ): Promise<void> {
   const [mx, my] = puppet.mouthAt();
   const look = (dx: number, dy: number) => puppet.lookAt(mx + dx, my + dy);

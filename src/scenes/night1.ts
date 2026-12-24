@@ -70,7 +70,7 @@ export async function runNight1(
     /** The last page is up. */
     onEnd(): void;
   },
-): Promise<{ pieces: string[]; eaten: string[] }> {
+): Promise<void> {
   const { puppet, voice, quirk, about } = actor;
   const rng = makeRng(seed);
   const hints = createHints();
@@ -192,9 +192,8 @@ export async function runNight1(
   };
   async function swallowPiece(piece: string) {
     puppet.chew(true);
-    const count = (await view?.flyTo(piece, puppet.mouthAt, gulp)) ?? 0;
+    await view?.flyTo(piece, puppet.mouthAt, gulp);
     puppet.chew(false);
-    return count;
   }
 
   // A letter arrives
@@ -593,5 +592,4 @@ export async function runNight1(
   removeEventListener('pointermove', look);
   foot.remove();
   bag.remove();
-  return { pieces: state.pieces, eaten };
 }

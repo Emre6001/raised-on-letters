@@ -1,6 +1,5 @@
 export type Dial = {
   element: HTMLElement;
-  value(): number;
   enable(on: boolean): void;
   wiggle(): void;
 };
@@ -40,7 +39,6 @@ export function createDial(o: {
   element.append(name, shown, input);
   return {
     element,
-    value: () => input.valueAsNumber,
     enable(on) {
       input.disabled = !on;
     },

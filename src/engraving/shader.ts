@@ -62,7 +62,7 @@ const unit = (hex: string) => Float32Array.from(rgb(hex), (c) => c / 255);
 export type EngravedMesh = {
   view: Mesh<MeshGeometry, Shader>;
   /** `zoom`: screen pixels per shape pixel. Keeps lines sharp and evenly thick at any size. */
-  update(o: { ink?: string; pitch?: number; zoom?: number }): void;
+  update(o: { pitch: number; zoom: number }): void;
   destroy(): void;
 };
 
@@ -109,9 +109,8 @@ export function createEngravedMesh(
     view,
     update(o) {
       const { uniforms } = shader.resources.engraving;
-      if (o.ink) uniforms.uInk = unit(o.ink);
-      if (o.pitch) uniforms.uPitch = o.pitch;
-      if (o.zoom) uniforms.uZoom = o.zoom;
+      uniforms.uPitch = o.pitch;
+      uniforms.uZoom = o.zoom;
     },
     destroy() {
       view.destroy();

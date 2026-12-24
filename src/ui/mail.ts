@@ -87,7 +87,7 @@ function draw(mail: Mail): string {
 export function openMail(
   host: HTMLElement,
   mail: Mail,
-  react?: (what: 'landed' | 'letter') => void,
+  react?: () => void,
   pace = 1,
 ): Promise<void> {
   const calm = isCalm();
@@ -116,7 +116,7 @@ export function openMail(
   setTimeout(
     () => {
       sound.thud();
-      react?.('landed');
+      react?.();
     },
     calm ? 0 : 460,
   );
@@ -151,7 +151,7 @@ export function openMail(
     );
     await hold(250);
     sound.slide();
-    react?.('letter');
+    react?.();
     await move('folded', [{ transform: 'none' }, { transform: 'translateY(-150px)' }], 1200);
     await hold(600);
     void move(

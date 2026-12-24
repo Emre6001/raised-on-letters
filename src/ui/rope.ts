@@ -47,7 +47,7 @@ export function createRopes(host: HTMLElement) {
   addEventListener('resize', resize);
 
   /** `sag` is how far down it hangs. Without it, that depends on its length. */
-  function lay(o: { thick: number; className?: string; sag?: number; length?: number }): Rope {
+  function lay(o: { thick: number; className?: string; sag?: number }): Rope {
     const group = document.createElementNS(SVG, 'g');
     group.setAttribute('class', `rope ${o.className ?? ''}`.trim());
     const paths = ['edge', 'body', 'twist'].map((name, i) => {
@@ -73,7 +73,7 @@ export function createRopes(host: HTMLElement) {
 
     const target = (): Point => {
       const apart = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const length = Math.max(apart * (tight ? 1.002 : 1.07), tight ? 0 : (o.length ?? 110));
+      const length = Math.max(apart * (tight ? 1.002 : 1.07), tight ? 0 : 110);
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (o.sag ?? hang(apart, length)) * 2];
     };
     const draw = () => {

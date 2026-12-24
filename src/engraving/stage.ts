@@ -40,7 +40,6 @@ export type FigureShape = {
 
 export type Figure = {
   draw(pose: Pose): void;
-  setInk(ink: string): void;
   destroy(): void;
 };
 
@@ -122,8 +121,7 @@ async function webglStage(host: HTMLElement): Promise<Stage> {
       const gl = (app.renderer as unknown as { gl: WebGL2RenderingContext }).gl;
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     },
-    addFigure(shape, firstInk) {
-      let ink = firstInk;
+    addFigure(shape, ink) {
       const { size, feet } = shape;
       const body = new Container();
       body.pivot.set(size / 2, feet);
@@ -135,11 +133,6 @@ async function webglStage(host: HTMLElement): Promise<Stage> {
       body.addChild(...meshes.map((m) => m.view), mouth, face);
       app.stage.addChild(body);
       return {
-        setInk(next) {
-          ink = next;
-          for (const m of meshes) m.update({ ink });
-          frame.ask();
-        },
         draw(pose) {
           body.position.set(pose.x, pose.y);
           body.scale.set(pose.scale * pose.stretch[0], pose.scale * pose.stretch[1]);
@@ -210,22 +203,18 @@ function plainStage(host: HTMLElement): Stage {
     onResize: (fn) => listeners.push(fn),
     render,
     renderNow: render,
-    addFigure(shape, firstInk) {
+    addFigure(shape, ink) {
       const { size, feet } = shape;
-      let pictures: HTMLCanvasElement[] = [];
-      const engrave = (ink: string) => {
-        pictures = shape.masks.map((mask) => {
-          const picture = document.createElement('canvas');
-          picture.width = picture.height = size;
-          const pixels = engravePixels(mask, heightOf(mask, size, size), size, size, {
-            ink,
-            pitch: 7,
-          });
-          picture.getContext('2d')?.putImageData(new ImageData(pixels, size, size), 0, 0);
-          return picture;
+      const pictures = shape.masks.map((mask) => {
+        const picture = document.createElement('canvas');
+        picture.width = picture.height = size;
+        const pixels = engravePixels(mask, heightOf(mask, size, size), size, size, {
+          ink,
+          pitch: 7,
         });
-      };
-      engrave(firstInk);
+        picture.getContext('2d')?.putImageData(new ImageData(pixels, size, size), 0, 0);
+        return picture;
+      });
       let pose: Pose | null = null;
       const draw = () => {
         const picture = pose && pictures[pose.mask];
@@ -251,10 +240,6 @@ function plainStage(host: HTMLElement): Stage {
       };
       drawings.add(draw);
       return {
-        setInk(ink) {
-          engrave(ink);
-          frame.ask();
-        },
         draw(next) {
           pose = next;
           frame.ask();
