@@ -1,0 +1,275 @@
+import content from '../../content/night3.json';
+import { sound } from '../audio/sound';
+import { makeRng, pick } from '../nlp/rng';
+import {
+  act3,
+  closeness,
+  hint3,
+  type N3Action,
+  type N3Event,
+  SHELF_WORDS,
+  STEPS3,
+  sentence,
+  startNight3,
+} from '../rules/night3';
+import { createCarry } from '../ui/carry';
+import { button, make } from '../ui/element';
+import { fill } from '../ui/fill';
+import { wait, wiggle } from '../ui/motion';
+import type { OldLetter } from '../ui/old-letter';
+import { readingTime } from '../ui/reading';
+import type { Room } from '../ui/room';
+import { swallow } from '../ui/swallow';
+import type { Actor } from './night1';
+import { createScene } from './scene';
+
+const text = content.messages;
+const { labels, first } = content;
+
+export type Night3 = {
+  room: Room;
+  actor: Actor;
+  seed: number;
+  /** The step to begin with, and what to call when a new one begins. */
+  step: number;
+  save(step: number): void;
+  /** This word of the old letter is found. */
+  found(island: string): void;
+  /** It was found in an earlier game, so nobody has to be told what to look for. */
+  known: boolean;
+  oldLetter: OldLetter;
+  finish(): void;
+};
+
+/** Plays the night at the market. Resolves when the player leaves its last page. */
+export async function runNight3(o: Night3): Promise<void> {
+  const { room, actor } = o;
+  const { puppet, voice } = actor;
+  const { desk } = room;
+  const rng = makeRng(o.seed);
+  let state = startNight3({ seed: o.seed, step: STEPS3[o.step] ?? 'shelf' });
+  let asked = 0;
+
+  const send = (action: N3Action): N3Event[] => {
+    const result = act3(state, action);
+    state = result.state;
+    return result.events;
+  };
+  const has = (events: N3Event[], type: N3Event['type']) => events.find((e) => e.type === type);
+  const say = (word = pick([...SHELF_WORDS, first.word], rng) ?? '') => {
+    room.speak(word, voice, puppet);
+    return word;
+  };
+  const scene = createScene({ room, actor, name: 'night3', say, talk: () => void say() });
+  const { foot, isBusy, setBusy, see } = scene;
+
+  async function goOn(label: string) {
+    await scene.goOn(label);
+    send({ type: 'continue' });
+  }
+  function newStep() {
+    asked = 0;
+    scene.clear('.sheet, .clues');
+    const step = STEPS3.indexOf(state.step);
+    if (step >= 0) o.save(step);
+  }
+  /** Letters it can eat. Pressing one again takes it back. */
+  function mail(lines: readonly string[], press: (i: number) => void) {
+    const host = make('div', 'clues', desk);
+    return lines.map((line, i) => {
+      const paper = button(host, '', () => press(i), 'clue');
+      for (const [n, part] of line.split(first.word).entries()) {
+        if (n) make('b', '', paper, first.word);
+        paper.append(part);
+      }
+      paper.setAttribute('aria-pressed', 'false');
+      return paper;
+    });
+  }
+
+  // A word nobody knows: the player looks for its shelf
+
+  async function shelve() {
+    newStep();
+    const sheet = make('div', 'sheet market-letter unfold', desk);
+    const [before = '', after = ''] = first.text.split('{word}');
+    sheet.append(before);
+    const slot = make('span', 'slot', sheet);
+    sheet.append(after);
+    const item = button(slot, first.word, () => {}, 'carried');
+    const rack = make('div', 'shelves', foot);
+    const spots: HTMLElement[] = [];
+    const shelves = content.shelves.map((words) => {
+      const shelf = button(rack, '', () => {}, 'plank');
+      shelf.setAttribute('aria-label', fill(labels.shelf, { words: words.join(', ') }));
+      for (const word of words) make('span', 'good', shelf, word);
+      spots.push(make('span', 'spot', shelf));
+      return shelf;
+    });
+    let finished = () => {};
+    const right = new Promise<void>((done) => {
+      finished = done;
+    });
+
+    const carry = createCarry({
+      item,
+      targets: shelves,
+      spots,
+      async drop(target) {
+        setBusy(true);
+        see(shelves[target] as HTMLElement);
+        const events = send({ type: 'shelve', shelf: target });
+        const word = has(events, 'tried')?.word ?? '';
+        await wait(260);
+        sound.board();
+        await wait(300);
+        // It reads the letter with a word from that shelf
+        const tried = make('span', 'tried', slot, word);
+        see(slot);
+        room.speak(sentence(word), voice, puppet);
+        await wait(readingTime(sentence(word)));
+        if (has(events, 'passed')) {
+          puppet.setMood('proud');
+          sound.tune(2);
+          room.message(text.right);
+          finished();
+          return;
+        }
+        puppet.setMood('confused');
+        room.message(text.wrong);
+        await wait(700);
+        tried.remove();
+        await carry.home();
+        puppet.setMood('awake');
+        setBusy(false);
+      },
+    });
+    const hintButton = button(foot, labels.hint, () => {
+      const h = hint3(state, asked++);
+      const shelf = h.shelf ?? 0;
+      if (h.level > 2) wiggle(shelves[shelf] as HTMLElement);
+      room.message(
+        fill([text.hintShelf1, text.hintShelf2, text.hintShelf3][h.level - 1] as string, {
+          word: content.shelves[shelf]?.[0] ?? '',
+        }),
+      );
+    });
+    scene.controls = (on) => {
+      carry.enable(on);
+      hintButton.disabled = !on;
+    };
+    room.message(text.shelf);
+    setBusy(false);
+    carry.demonstrate();
+    await right;
+    hintButton.remove();
+    await goOn(labels.next);
+    puppet.setMood('awake');
+  }
+
+  // It learns the word alone, from two letters
+
+  async function feed() {
+    newStep();
+    let chosen: number[] = [];
+    const papers = mail(content.clues, (i) => {
+      if (isBusy()) return;
+      sound.unlock();
+      sound.leaf();
+      // A third choice takes the place of the oldest
+      chosen = chosen.includes(i) ? chosen.filter((c) => c !== i) : [...chosen, i].slice(-2);
+      see(papers[i] as HTMLElement);
+      showChosen();
+    });
+    const showChosen = () => {
+      for (const [i, p] of papers.entries())
+        p.setAttribute('aria-pressed', String(chosen.includes(i)));
+      eatButton.disabled = chosen.length !== 2;
+    };
+
+    const rack = make('div', 'shelves', foot);
+    rack.style.setProperty('--sure', String(content.sure));
+    const gauges = new Map<string, { good: HTMLElement; score: HTMLElement }>();
+    for (const words of content.shelves) {
+      const shelf = make('div', 'plank', rack);
+      for (const word of words) {
+        const good = make('div', 'good', shelf);
+        const score = make('span', 'score', good);
+        make('span', 'gauge', good);
+        good.append(word);
+        gauges.set(word, { good, score });
+      }
+    }
+    const row = make('div', 'row', foot);
+    make('p', 'limit', row, labels.limit);
+    const hintButton = button(row, labels.hint, () => {
+      const h = hint3(state, asked++);
+      const help = h.level === 1 ? [] : (h.clues ?? []).slice(0, h.level - 1);
+      for (const i of help) wiggle(papers[i] as HTMLElement);
+      room.message([text.hintFeed1, text.hintFeed2, text.hintFeed3][h.level - 1] as string);
+    });
+    let finished = () => {};
+    const sure = new Promise<void>((done) => {
+      finished = done;
+    });
+
+    async function bite() {
+      if (isBusy() || chosen.length !== 2) return;
+      setBusy(true);
+      const events = send({ type: 'feed', clues: chosen });
+      puppet.chew(true);
+      const spits: (() => Promise<void>)[] = [];
+      for (const i of chosen) spits.push(await swallow(papers[i] as HTMLElement, puppet.mouthAt()));
+      puppet.chew(false);
+      puppet.bounce('swallow');
+      for (const { word, score } of closeness(state.fed)) {
+        const gauge = gauges.get(word);
+        if (!gauge) continue;
+        gauge.good.style.setProperty('--score', String(Math.max(0, score)));
+        gauge.good.classList.toggle('nearest', word === state.guess.word);
+        gauge.score.textContent = score.toFixed(2);
+      }
+      const nearest = gauges.get(state.guess.word)?.good;
+      if (nearest) see(nearest);
+      await wait(900);
+      if (has(events, 'sure')) {
+        puppet.setMood('proud');
+        sound.tune(3);
+        say(state.guess.word);
+        room.message(fill(text.sure, { word: state.guess.word }));
+        finished();
+        return;
+      }
+      puppet.setMood('confused');
+      room.message(text.shrug);
+      await Promise.all(spits.map((spit) => spit()));
+      puppet.setMood('awake');
+      setBusy(false);
+    }
+    const eatButton = button(row, labels.eat, () => void bite(), 'main');
+    scene.controls = (on) => {
+      hintButton.disabled = !on;
+      for (const p of papers) p.disabled = !on;
+      eatButton.disabled = !on || chosen.length !== 2;
+    };
+    room.message(text.feed);
+    setBusy(false);
+    await sure;
+    row.remove();
+    await goOn(labels.look);
+    o.found(first.island);
+    sound.bell();
+    await o.oldLetter.reveal(first.island, text.reveal);
+    puppet.setMood('awake');
+  }
+
+  await puppet.setPlace('floor');
+  if (state.step === 'shelf' && !o.known)
+    await o.oldLetter.open({ line: text.wanted, wanted: first.word });
+  if (state.step === 'shelf') await shelve();
+  if (state.step === 'feed') await feed();
+  o.finish();
+  newStep();
+  scene.rest();
+  scene.destroy();
+}

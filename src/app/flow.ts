@@ -1,4 +1,5 @@
 import creatureContent from '../../content/creature.json';
+import tonight from '../../content/night3.json';
 import notebook from '../../content/notebook.json';
 import content from '../../content/opening.json';
 import stampText from '../../content/stamp.json';
@@ -19,6 +20,7 @@ import { playIntro } from '../scenes/intro/play';
 import { type Market, openMarket } from '../scenes/market';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
+import { runNight3 } from '../scenes/night3';
 import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
@@ -233,6 +235,22 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     await showStamp(root, c, save.bestLine);
   }
 
+  async function night3(c: Creature) {
+    const actor = actorOf(c);
+    await runNight3({
+      room,
+      actor,
+      seed: save.seed,
+      step: save.letter,
+      save: (letter) => keep({ letter }),
+      found: (island) => keep({ found: [...new Set([...save.found, island])] }),
+      known: save.found.includes(tonight.first.island),
+      oldLetter: goal,
+      finish: () => finish(3),
+    });
+    actor.puppet.destroy();
+  }
+
   let returning = !!creature;
   /** The player chose a night on the page between nights, so it begins at once. */
   let begun = false;
@@ -256,7 +274,8 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       returning = begun = false;
       if (answer === 'leave') keep({ night: save.reached, letter: 0 });
       if (answer !== 'go') continue;
-      if (sea) await night2(creature, sea);
+      if (market) await night3(creature);
+      else if (sea) await night2(creature, sea);
       else await night1(creature);
     } else {
       // Between nights its quirk can be changed

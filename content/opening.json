@@ -8,7 +8,7 @@
     "3": "Night 2 is over. The market has letters too.",
     "4": "Night 3 is over. The customs office is still being built."
   },
-  "go": { "2": "Go to the harbour" },
+  "go": { "2": "Go to the harbour", "3": "Go to the market" },
   "replay": "Play a night again",
   "which": "Which night?",
   "night": "Night {n}",

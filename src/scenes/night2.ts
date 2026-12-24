@@ -1,6 +1,5 @@
 import content from '../../content/night2.json';
 import { sound } from '../audio/sound';
-import { showHabit } from '../creature/habits';
 import { makeRng } from '../nlp/rng';
 import {
   act2,
@@ -29,6 +28,7 @@ import { createRopes, type Point } from '../ui/rope';
 import { createTying, middle, under } from '../ui/tying';
 import type { Sea } from './harbour';
 import type { Actor } from './night1';
+import { createScene } from './scene';
 
 const text = content.messages;
 const labels = content.labels;
@@ -36,7 +36,6 @@ const wordCount = (n: number) => fill(n === 1 ? labels.word : labels.words, { n 
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 /** How thick a rope is, for how often its two words were read together. */
 const thickness = (count: number) => 3 + Math.min(count, 8) * 1.3;
-const QUIET_MS = 14_000;
 
 export type Night2 = {
   room: Room;
@@ -67,16 +66,8 @@ export async function runNight2(o: Night2): Promise<void> {
     seed: o.seed,
     step: STEPS[o.step] ?? 'ropes',
   });
-  let busy = true;
   let asked = 0;
-  let lastSound = performance.now();
-  let quietMoments = 0;
   let showHint = () => {};
-
-  desk.classList.add('night2');
-  const ropes = createRopes(desk);
-  const foot = make('div', '', desk);
-  foot.addEventListener('click', () => sound.unlock(), true);
 
   const send = (action: N2Action): N2Event[] => {
     const result = act2(state, action);
@@ -84,40 +75,23 @@ export async function runNight2(o: Night2): Promise<void> {
     return result.events;
   };
   const has = (events: N2Event[], type: N2Event['type']) => events.find((e) => e.type === type);
-  let controls: (on: boolean) => void = () => {};
-  const setBusy = (on: boolean) => {
-    busy = on;
-    desk.dataset.busy = on ? 'yes' : 'no';
-    controls(!on);
-    lastSound = performance.now();
-  };
-  const see = (e: Element) => puppet.lookAt(...middle(e));
-  const talk = () => {
-    lastSound = performance.now();
-    room.speak(murmur(state, rng), voice, puppet);
-  };
   const say = (word = murmur(state, rng).split(' ')[0] ?? '') => {
     room.speak(word, voice, puppet);
     return word;
   };
+  const talk = () => room.speak(murmur(state, rng), voice, puppet);
+  const scene = createScene({ room, actor, name: 'night2', say, talk });
+  const { foot, isBusy, setBusy, see } = scene;
+  const ropes = createRopes(desk);
 
-  /** A button that ends the step. Resolves when it is pressed. */
-  function goOn(label: string): Promise<void> {
-    return new Promise((done) => {
-      const press = () => {
-        send({ type: 'continue' });
-        done();
-      };
-      const b = button(foot, label, press, 'main');
-      room.offerFocus(b);
-    });
+  async function goOn(label: string) {
+    await scene.goOn(label);
+    send({ type: 'continue' });
   }
   function newStep() {
     asked = 0;
     ropes.clear();
-    foot.replaceChildren();
-    foot.className = 'foot';
-    desk.querySelector('.sheet, .postcards')?.remove();
+    scene.clear('.sheet, .postcards');
     const step = STEPS.indexOf(state.step as (typeof STEPS)[number]);
     if (step >= 0) o.save(step);
   }
@@ -193,7 +167,7 @@ export async function runNight2(o: Night2): Promise<void> {
         else setBusy(false);
       },
     });
-    controls = (on) => {
+    scene.controls = (on) => {
       tying.enable(on);
       hintButton.disabled = !on;
     };
@@ -318,7 +292,7 @@ export async function runNight2(o: Night2): Promise<void> {
     foot.append(dial.element);
     const hintButton = button(foot, labels.hint, () => showHint());
     const writeButton = button(foot, labels.write, () => void write(), 'main');
-    controls = (on) => {
+    scene.controls = (on) => {
       dial.enable(on);
       hintButton.disabled = writeButton.disabled = !on;
       if (next) next.disabled = !on;
@@ -333,7 +307,7 @@ export async function runNight2(o: Night2): Promise<void> {
     };
 
     async function write() {
-      if (busy) return;
+      if (isBusy()) return;
       setBusy(true);
       forget();
       const events = send({ type: 'read' });
@@ -429,7 +403,7 @@ export async function runNight2(o: Night2): Promise<void> {
     foot.append(dial.element);
     const hintButton = button(foot, labels.hint, () => showHint());
     const writeButton = button(foot, labels.storm, () => void write(), 'main');
-    controls = (on) => {
+    scene.controls = (on) => {
       dial.enable(on);
       hintButton.disabled = writeButton.disabled = !on;
     };
@@ -445,7 +419,7 @@ export async function runNight2(o: Night2): Promise<void> {
     };
 
     async function write() {
-      if (busy) return;
+      if (isBusy()) return;
       setBusy(true);
       cards.replaceChildren();
       written = [0, 1, 2].map(card);
@@ -490,7 +464,7 @@ export async function runNight2(o: Night2): Promise<void> {
           c.disabled = false;
           c.setAttribute('aria-label', fill(labels.keep, { line }));
           c.addEventListener('click', () => {
-            if (busy) return;
+            if (isBusy()) return;
             setBusy(true);
             sound.thud();
             kept(line);
@@ -517,39 +491,19 @@ export async function runNight2(o: Night2): Promise<void> {
   function ending(): Promise<void> {
     newStep();
     sea.storm(0);
-    foot.remove();
     puppet.setMood('proud');
     room.message('');
     const memory = fill(text.endMemory, { memory: wordCount(state.memory) });
     return showEnding(room, 2, [memory, text.endModels], labels.leave, o.oldLetter());
   }
 
-  room.onPoke(() => {
-    if (!busy) talk();
-  });
-  const look = (e: PointerEvent) => {
-    if (!busy) puppet.lookAt(e.clientX, e.clientY);
-  };
-  addEventListener('pointermove', look);
-  const quiet = setInterval(() => {
-    if (busy || document.hidden || performance.now() - lastSound < QUIET_MS) return;
-    lastSound = performance.now();
-    // Every other time it shows its quirk instead of talking
-    if (quietMoments++ % 2) void showHabit(quirk, puppet, say, () => busy);
-    else talk();
-  }, 1000);
-
   await puppet.setPlace('floor');
   if (state.step === 'ropes') await tieRopes();
   if (state.step === 'eaten') await repair(false);
   if (state.step === 'fresh') await repair(true);
   o.finish(await storm());
-  busy = true;
-  clearInterval(quiet);
+  scene.rest();
   await ending();
-  removeEventListener('pointermove', look);
-  room.onPoke(() => {});
   ropes.destroy();
-  desk.classList.remove('night2');
-  delete desk.dataset.busy;
+  scene.destroy();
 }

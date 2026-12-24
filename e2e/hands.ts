@@ -179,33 +179,47 @@ export async function toTheEnd(page: Page, hands: Hands, isQuarrel = true) {
   await hands.eat();
 }
 
-/** Starts Night 2 with Quarrel, at a step: 0 ropes, 1 old letter, 2 new letter, 3 storm. */
-export async function atHarbour(page: Page, step = 0) {
-  const errors = watchErrors(page);
+/** Begins with this save, once. Loading the page again keeps what happened since. */
+async function startFrom(page: Page, given: Partial<Save>) {
   await page.addInitScript(
-    ({ creature, step }) => {
-      if (sessionStorage.begun === `harbour ${step}`) return;
-      sessionStorage.begun = `harbour ${step}`;
+    ({ creature, given }) => {
+      const start = JSON.stringify(given);
+      if (sessionStorage.begun === start) return;
+      sessionStorage.begun = start;
       localStorage['raised-on-letters'] = JSON.stringify({
         version: 3,
         seed: 5,
         creature: { ...creature, card: 'none', quirk: 'steady' },
-        night: 2,
-        reached: 2,
-        letter: step,
         pieces: ['boat', 'ing'],
         eaten: [creature.about],
         bestLine: '',
         found: [],
         sound: { voices: true, effects: true, music: true },
         calm: null,
+        ...given,
       });
     },
-    { creature: QUARREL, step },
+    { creature: QUARREL, given },
   );
   await page.goto('/');
+}
+
+/** Starts Night 2 with Quarrel, at a step: 0 ropes, 1 old letter, 2 new letter, 3 storm. */
+export async function atHarbour(page: Page, step = 0) {
+  const errors = watchErrors(page);
+  await startFrom(page, { night: 2, reached: 2, letter: step });
   await press(page, step ? 'Continue' : 'Go to the harbour');
   await expect(page.locator('.night2[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
+  return errors;
+}
+
+/** Starts Night 3 with Quarrel, at a step: 0 shelf, 1 two letters, 2 unfair shelf. */
+export async function atMarket(page: Page, step = 0, found: string[] = step > 1 ? ['ombeen'] : []) {
+  const errors = watchErrors(page);
+  await startFrom(page, { ...AFTER_NIGHT_2, letter: step, found });
+  await press(page, step ? 'Continue' : 'Go to the market');
+  if (!step && !found.length) await press(page, 'Close');
+  await expect(page.locator('.night3[data-busy="no"]')).toBeAttached({ timeout: 10_000 });
   return errors;
 }
 

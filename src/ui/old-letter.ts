@@ -42,8 +42,10 @@ export function createOldLetter(room: Room, read: () => Shown) {
         const word = make('span', 'meaning', letter);
         make('mark', 'found', word, part.meaning);
         if (part.open) make('span', 'open', word, `-${part.open}`);
-      } else if (part.island === wanted) make('strong', 'wanted', letter, wanted);
-      else letter.append(part.island);
+      } else if (wanted && part.island.startsWith(wanted)) {
+        make('strong', 'wanted', letter, wanted);
+        letter.append(part.island.slice(wanted.length));
+      } else letter.append(part.island);
     }
     return letter;
   }
@@ -65,7 +67,7 @@ export function createOldLetter(room: Room, read: () => Shown) {
     return { dialog, closed };
   }
 
-  /** Opens the letter. A wanted word is marked. Resolves when it is closed. */
+  /** Opens the letter. A wanted word, or the beginning of one, is marked. Resolves when it is closed. */
   function open(o: { line?: string; wanted?: string } = {}): Promise<void> {
     const { found } = read();
     const line = o.line ?? (countOf(found).found ? labels.some : labels.closed);

@@ -2,6 +2,7 @@ import { sound } from '../audio/sound';
 import { findAll, split } from '../nlp/pieces';
 import { make } from './element';
 import { isCalm, wait, wiggle } from './motion';
+import { swallow } from './swallow';
 
 export type LetterOptions = {
   text: string;
@@ -318,43 +319,11 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
       }
     },
     async swallowInto(target, spitBack) {
-      const box = sheet.getBoundingClientRect();
-      const [tx, ty] = target();
-      const dx = tx - box.left - box.width / 2;
-      const dy = ty - box.top - box.height / 2;
-      const inside = { transform: `translate(${dx}px,${dy}px) rotate(-38deg) scale(.04)` };
-      sound.swallow();
-      const going = sheet.animate(
-        [
-          { transform: 'none' },
-          {
-            transform: `translate(${dx * 0.35}px,${dy * 0.35 - 30}px) rotate(-14deg) scale(.55,.4)`,
-            offset: 0.5,
-          },
-          inside,
-        ],
-        { duration: calm ? 1 : 680, easing: 'ease-in', fill: 'forwards' },
-      );
-      await going.finished;
-      sound.thud();
-      if (!spitBack) {
-        sheet.style.visibility = 'hidden';
-        return;
-      }
-      await spitBack();
-      going.cancel();
-      await sheet.animate(
-        [
-          inside,
-          {
-            transform: `translate(${dx * 0.4}px,${dy * 0.4 - 70}px) rotate(16deg) scale(.6)`,
-            offset: 0.5,
-          },
-          { transform: 'rotate(-1.2deg)' },
-        ],
-        { duration: calm ? 1 : 620, easing: 'ease-out' },
-      ).finished;
-      sound.thud();
+      const spit = await swallow(sheet, target());
+      if (spitBack) {
+        await spitBack();
+        await spit();
+      } else sheet.style.visibility = 'hidden';
     },
     settle(piece) {
       if (calm) return;
