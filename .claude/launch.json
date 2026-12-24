@@ -2,20 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "night1-test",
-      "runtimeExecutable": "python",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "8123",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "prototypes/night1-tearing"
-      ],
-      "port": 8123
-    },
-    {
       "name": "game",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],

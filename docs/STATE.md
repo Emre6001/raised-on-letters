@@ -10,7 +10,7 @@ An independent review of the whole branch is done and its important findings are
 
 **First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: the long lighthouse letter is gone, the sealed letter is new, a retry shows which pieces help, and there is less waiting. A perfect Night 1 played by a script takes 64 seconds instead of 102, and one failed try adds 12 instead of 30. Neither the author nor the friend had noticed that a remembered piece can be pressed to put it back, so each piece now has a ×, the game says so when it is needed, and pressing the gap in the letter works too. Published the same day, and not yet played by a beginner again.
 
-**Code review for simplicity (2026-12-24):** about 215 lines of `src/` are gone: unused code, and code that was written several times. Buttons and page elements now come from `src/ui/element.ts`, values in messages from `src/ui/fill.ts`, and the last page of both nights from `src/ui/ending.ts`. The game looks the same. Published the same day. Left for the author to decide: whether to delete the old experiments in `prototypes/`.
+**Code review for simplicity (2026-12-24):** about 215 lines of `src/` are gone: unused code, and code that was written several times. Buttons and page elements now come from `src/ui/element.ts`, values in messages from `src/ui/fill.ts`, and the last page of both nights from `src/ui/ending.ts`. The game looks the same. Published the same day. The two old experiments in `prototypes/` that the first plan mentions are deleted; `night2-check` stays, because the spec cites its numbers.
 
 **Waiting for**
 - One more person who knows no NLP plays both nights without help. Can they say what they learned?
