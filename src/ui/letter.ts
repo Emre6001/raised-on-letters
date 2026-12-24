@@ -1,6 +1,7 @@
 import { sound } from '../audio/sound';
 import { findAll, split } from '../nlp/pieces';
-import { isCalm, wait } from './motion';
+import { make } from './element';
+import { isCalm, wait, wiggle } from './motion';
 
 export type LetterOptions = {
   text: string;
@@ -42,13 +43,6 @@ export type LetterView = {
 };
 
 type Selection = { word: number; from: number; to: number };
-
-const make = (tag: string, className: string, parent?: HTMLElement) => {
-  const element = document.createElement(tag);
-  element.className = className;
-  parent?.append(element);
-  return element;
-};
 
 /** Punctuation at the ends of a selection does not count. */
 const bare = (s: string) =>
@@ -378,11 +372,7 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
     },
     wiggle(piece, all) {
       const copies = copiesOf(piece);
-      for (const c of (all ? copies : copies.slice(0, 1)).flat()) {
-        c.classList.remove('wiggle');
-        void c.offsetWidth;
-        c.classList.add('wiggle');
-      }
+      for (const c of (all ? copies : copies.slice(0, 1)).flat()) wiggle(c);
     },
     remove() {
       sheet.remove();

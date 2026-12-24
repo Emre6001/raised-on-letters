@@ -1,3 +1,5 @@
+import { wiggle } from './motion';
+
 export type Dial = {
   element: HTMLElement;
   enable(on: boolean): void;
@@ -42,10 +44,6 @@ export function createDial(o: {
     enable(on) {
       input.disabled = !on;
     },
-    wiggle() {
-      element.classList.remove('wiggle');
-      void element.offsetWidth;
-      element.classList.add('wiggle');
-    },
+    wiggle: () => wiggle(element),
   };
 }

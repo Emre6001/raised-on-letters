@@ -18,6 +18,7 @@ import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
+import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
 import { openNotebook } from '../ui/notebook';
@@ -64,7 +65,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     quirk: c.quirk,
     about: c.about,
   });
-  const named = (line: string) => line.replace('{name}', creature?.name ?? '');
+  const named = (line: string) => fill(line, { name: creature?.name ?? '' });
   const eraseLine = () => named(creature ? content.erase : content.eraseBag);
   const erase = () => {
     const { sound, calm } = save;
@@ -214,14 +215,11 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     }
     sound.night(save.night === 1 ? 1 : 2);
     if (!creature) await begin();
-    else if (save.night === 1) {
+    else if (save.night === 1 || (save.night === 2 && save.letter)) {
       if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;
       returning = false;
-      if (creature) await night1(creature);
-    } else if (save.night === 2 && save.letter) {
-      if (returning && (await meet(content.waiting, 'Continue')) === 'erased') continue;
-      returning = false;
-      if (creature && sea) await night2(creature, sea);
+      if (sea) await night2(creature, sea);
+      else await night1(creature);
     } else {
       // Between nights its quirk can be changed
       const done = save.night === 'done';

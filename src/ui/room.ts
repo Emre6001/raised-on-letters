@@ -2,19 +2,9 @@ import { sound, type Voice } from '../audio/sound';
 import type { Puppet } from '../creature/puppet';
 import type { Place } from '../engraving/inks';
 import { createStage, type Stage } from '../engraving/stage';
+import { make } from './element';
 import { wait } from './motion';
 import { readingTime } from './reading';
-
-const make = <T extends keyof HTMLElementTagNameMap>(
-  tag: T,
-  className: string,
-  parent: HTMLElement,
-): HTMLElementTagNameMap[T] => {
-  const element = document.createElement(tag);
-  element.className = className;
-  parent.append(element);
-  return element;
-};
 
 export type Room = {
   root: HTMLElement;

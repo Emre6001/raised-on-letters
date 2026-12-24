@@ -90,7 +90,8 @@ const refuse = (state: N1State, reason: Refusal): N1Result => ({
   events: [{ type: 'refused', reason }],
 });
 
-const inTime = (s: N1State) => {
+/** Whether it would finish before dawn. */
+export const inTime = (s: N1State) => {
   const { limit, text } = goalOf(s);
   return limit === null || cost(text, s.pieces) <= limit;
 };

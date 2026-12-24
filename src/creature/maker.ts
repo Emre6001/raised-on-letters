@@ -3,6 +3,7 @@ import { sound } from '../audio/sound';
 import { INKS } from '../engraving/inks';
 import { createStage, type FigureShape } from '../engraving/stage';
 import { CARDS, type Quirk, type QuirkCard, resolveCard } from '../rules/quirks';
+import { button, make } from '../ui/element';
 import { isCalm } from '../ui/motion';
 import type { Room } from '../ui/room';
 import { buildShape, type Stroke } from './body';
@@ -16,19 +17,6 @@ import { checkPlayerText } from './speech';
 const SIZE = 480;
 const INK = INKS.counter.creature;
 const text = content.maker;
-
-const make = <T extends keyof HTMLElementTagNameMap>(
-  tag: T,
-  className: string,
-  parent: HTMLElement,
-  words = '',
-): HTMLElementTagNameMap[T] => {
-  const element = document.createElement(tag);
-  element.className = className;
-  if (words) element.textContent = words;
-  parent.append(element);
-  return element;
-};
 
 /** The square the player draws on. It only ever adds the newest bit of line, so it stays fast. */
 function createPad(host: HTMLElement, onChange: () => void) {
@@ -151,15 +139,7 @@ export async function openMaker(
   let showing = 0;
   let quiet = 0;
 
-  const button = (host: HTMLElement, label: string, onPress: () => void, className = '') => {
-    const b = make('button', className, host, label);
-    b.type = 'button';
-    b.addEventListener('click', () => {
-      sound.unlock();
-      onPress();
-    });
-    return b;
-  };
+  maker.addEventListener('click', () => sound.unlock(), true);
   const step = (name: 'draw' | 'look' | 'about') => {
     maker.dataset.step = name;
     scrollTo(0, 0);

@@ -3,6 +3,8 @@ import code1 from '../../training/notebook_snippets/night1.py?raw';
 import code2 from '../../training/notebook_snippets/night2.py?raw';
 import { sound } from '../audio/sound';
 import { bold } from './bold';
+import { button, make } from './element';
+import { fill } from './fill';
 
 export type Page = {
   term: string;
@@ -36,60 +38,41 @@ export function openNotebook(root: HTMLElement, night: Night): Promise<void> {
   dialog.className = 'notebook';
   dialog.setAttribute('aria-label', labels.name);
 
-  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, host: HTMLElement, words = '') => {
-    const element = document.createElement(tag);
-    element.textContent = words;
-    host.append(element);
-    return element;
-  };
-  const button = (host: HTMLElement, label: string, press: () => void) => {
-    const b = make('button', host, label);
-    b.type = 'button';
-    b.addEventListener('click', press);
-    return b;
-  };
-
   function show(shown: Night) {
     const page = pageOf(shown);
     dialog.replaceChildren();
-    const head = make('div', dialog);
-    head.className = 'head';
+    const head = make('div', 'head', dialog);
     if (night > 1)
       for (const n of [1, 2] as const) {
-        const tab = button(head, labels.night.replace('{n}', String(n)), () => {
+        const tab = button(head, fill(labels.night, { n }), () => {
           sound.paper();
           show(n);
           dialog.querySelector<HTMLElement>('[aria-current]')?.focus();
         });
         if (n === shown) tab.setAttribute('aria-current', 'page');
       }
-    const close = button(head, labels.close, () => dialog.close());
-    close.className = 'main';
+    button(head, labels.close, () => dialog.close(), 'main');
 
-    const idea = make('div', dialog);
-    idea.className = 'idea';
-    make('h2', idea, page.term).className = 'term';
+    const idea = make('div', 'idea', dialog);
+    make('h2', 'term', idea, page.term);
     for (const line of page.plain) idea.append(bold(line));
-    const formula = make('p', idea);
-    formula.className = 'formula';
+    const formula = make('p', 'formula', idea);
     // ^{…} is written small and high
     for (const [i, part] of page.formula.split(/\^\{([^}]*)\}/).entries())
-      make(i % 2 ? 'sup' : 'span', formula, part);
-    make('h3', idea, labels.tryNext);
-    make('p', idea, page.tryNext);
-    make('h3', idea, labels.read);
-    const paper = make('p', idea);
-    const link = make('a', paper, page.paper.title);
+      make(i % 2 ? 'sup' : 'span', '', formula, part);
+    make('h3', '', idea, labels.tryNext);
+    make('p', '', idea, page.tryNext);
+    make('h3', '', idea, labels.read);
+    const paper = make('p', '', idea);
+    const link = make('a', '', paper, page.paper.title);
     link.href = page.paper.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     paper.append(`, ${page.paper.authors}, ${page.paper.year}`);
 
-    const work = make('div', dialog);
-    work.className = 'work';
-    const top = make('div', work);
-    top.className = 'code-row';
-    make('h3', top, labels.code);
+    const work = make('div', 'work', dialog);
+    const top = make('div', 'code-row', work);
+    make('h3', '', top, labels.code);
     const copy = button(top, labels.copy, async () => {
       try {
         await navigator.clipboard.writeText(`${page.code}\n`);
@@ -99,12 +82,11 @@ export function openNotebook(root: HTMLElement, night: Night): Promise<void> {
         getSelection()?.selectAllChildren(code);
       }
     });
-    const code = make('pre', work, page.code);
+    const code = make('pre', '', work, page.code);
     // Long lines scroll, also with the keyboard
     code.tabIndex = 0;
-    make('h3', work, labels.output);
-    const output = make('pre', work, page.output.join('\n'));
-    output.className = 'output';
+    make('h3', '', work, labels.output);
+    const output = make('pre', 'output', work, page.output.join('\n'));
     output.tabIndex = 0;
     dialog.scrollTop = 0;
   }

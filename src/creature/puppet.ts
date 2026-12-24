@@ -85,7 +85,7 @@ function between(frames: [number, number, number][], t: number): [number, number
 }
 
 /** Where the body is inside its square. */
-function boundsOf(mask: Uint8Array, size: number) {
+export function boundsOf(mask: Uint8Array, size: number) {
   let [left, right, top, bottom] = [size, 0, size, 0];
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++)

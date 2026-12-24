@@ -1,5 +1,6 @@
 import content from '../../../content/intro.json';
 import { sound } from '../../audio/sound';
+import { button, make } from '../../ui/element';
 import { isCalm, wait } from '../../ui/motion';
 import type { Room } from '../../ui/room';
 import { H, paintIntro, W } from './pictures';
@@ -40,14 +41,11 @@ const EFFECTS: Record<string, [number, Effect][]> = {
  */
 export async function playIntro(room: Room, title: (host: HTMLElement) => Promise<void>) {
   const plan = schedule(content.lines, content.gap);
-  const intro = document.createElement('div');
-  intro.className = 'intro';
-  const canvas = document.createElement('canvas');
+  const intro = make('div', 'intro', room.root);
+  const canvas = make('canvas', '', intro);
   canvas.width = W;
   canvas.height = H;
   canvas.setAttribute('aria-hidden', 'true');
-  intro.append(canvas);
-  room.root.append(intro);
   // The letters and the sign in the pictures need the font
   const fonts = ['30px Alegreya', 'bold 30px Alegreya'].map((f) => document.fonts.load(f));
   await Promise.all(fonts).catch(() => {});
@@ -122,16 +120,12 @@ export async function playIntro(room: Room, title: (host: HTMLElement) => Promis
   // The first line needs its recording, but nobody waits long for it
   await Promise.race([recordings[0], wait(1500)]);
 
-  const skip = document.createElement('button');
-  skip.type = 'button';
-  skip.className = 'skip';
-  skip.textContent = content.skip;
-  skip.addEventListener('click', () => finish());
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) finish();
   };
   addEventListener('keydown', onKey);
-  intro.append(caption, skip);
+  intro.append(caption);
+  const skip = button(intro, content.skip, finish, 'skip');
   room.offerFocus(skip);
   time = 0;
   frame = -1;

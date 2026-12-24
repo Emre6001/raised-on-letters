@@ -3,8 +3,11 @@ import text from '../../content/stamp.json';
 import { sound } from '../audio/sound';
 import type { Creature } from '../creature/creature';
 import { portrait } from '../creature/portrait';
+import { boundsOf } from '../creature/puppet';
 import { INKS, PAPER } from '../engraving/inks';
 import { harbourPicture } from '../scenes/harbour';
+import { button, make } from '../ui/element';
+import { fill } from '../ui/fill';
 import { fitText } from '../ui/fit-text';
 
 const [W, H] = [1200, 1500];
@@ -51,15 +54,7 @@ function perforated(): HTMLCanvasElement {
 /** The creature on the pier, cut out of its own square and as large as the picture allows. */
 function paintCreature(g: CanvasRenderingContext2D, { shape }: Creature) {
   const mask = shape.masks[0] as Uint8Array;
-  let [left, right, top, bottom] = [shape.size, 0, shape.size, 0];
-  mask.forEach((m, i) => {
-    if (m < 100) return;
-    const [x, y] = [i % shape.size, Math.floor(i / shape.size)];
-    left = Math.min(left, x);
-    right = Math.max(right, x);
-    top = Math.min(top, y);
-    bottom = Math.max(bottom, y);
-  });
+  const { left, right, top, bottom } = boundsOf(mask, shape.size);
   const [w, h] = [right - left + 1, bottom - top + 1];
   const scale = Math.min(600 / w, 500 / h);
   g.drawImage(
@@ -203,22 +198,13 @@ export async function showStamp(root: HTMLElement, c: Creature, line: string): P
   image.src = URL.createObjectURL(blob);
   image.width = W;
   image.height = H;
-  image.alt = text.alt.replace('{name}', () => c.name).replace('{line}', () => line);
-  const row = document.createElement('div');
-  row.className = 'row';
-  const button = (label: string, press: () => void) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    b.addEventListener('click', press);
-    row.append(b);
-    return b;
-  };
-  const first = canShare(blob) ? button(text.share, () => void shareStamp(blob)) : null;
-  const save = button(text.save, () => saveStamp(blob));
+  image.alt = fill(text.alt, { name: c.name, line });
+  dialog.append(image);
+  const row = make('div', 'row', dialog);
+  const first = canShare(blob) ? button(row, text.share, () => void shareStamp(blob)) : null;
+  const save = button(row, text.save, () => saveStamp(blob));
   (first ?? save).className = 'main';
-  button(text.close, () => dialog.close());
-  dialog.append(image, row);
+  button(row, text.close, () => dialog.close());
   root.append(dialog);
   dialog.showModal();
   sound.thud();

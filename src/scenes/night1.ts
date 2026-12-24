@@ -1,5 +1,4 @@
 import content from '../../content/night1.json';
-import notebook from '../../content/notebook.json';
 import { sound, type Voice } from '../audio/sound';
 import { showHabit } from '../creature/habits';
 import type { Puppet } from '../creature/puppet';
@@ -10,6 +9,7 @@ import {
   act,
   goalOf,
   hint,
+  inTime,
   isOut,
   letterOf,
   type N1Action,
@@ -19,19 +19,18 @@ import {
   savings,
 } from '../rules/night1';
 import type { Quirk } from '../rules/quirks';
-import { bold } from '../ui/bold';
+import { button, make } from '../ui/element';
+import { showEnding } from '../ui/ending';
+import { fill } from '../ui/fill';
 import { createHints } from '../ui/hints';
 import { createLetter, type LetterView } from '../ui/letter';
 import { openMail } from '../ui/mail';
 import { isCalm, wait } from '../ui/motion';
-import { openNotebook } from '../ui/notebook';
 import { createDawnBar, createPockets } from '../ui/pockets';
 import type { Room } from '../ui/room';
 import { paintBag } from './counter';
 
 const text = content.messages;
-const fill = (message: string, values: Record<string, string | number>) =>
-  message.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 
 /** After this long without anything happening it says something by itself. */
 const QUIET_MS = 13_000;
@@ -89,26 +88,13 @@ export async function runNight1(
   const bag = paintBag();
   bag.className = 'bag';
   room.corner.append(bag);
-  const foot = document.createElement('div');
-  foot.className = 'foot';
+  const foot = make('div', 'foot', room.desk);
   foot.style.visibility = 'hidden';
-  room.desk.append(foot);
   const pockets = createPockets(foot, (piece) => void drop(piece));
   const bar = createDawnBar(foot);
-  const button = (label: string, className: string, onPress: () => void) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = className;
-    b.textContent = label;
-    b.addEventListener('click', () => {
-      sound.unlock();
-      onPress();
-    });
-    foot.append(b);
-    return b;
-  };
-  const hintButton = button('Hint', '', showHint);
-  const eatButton = button(LET_IT_EAT, 'main', () => void eat());
+  foot.addEventListener('click', () => sound.unlock(), true);
+  const hintButton = button(foot, 'Hint', showHint);
+  const eatButton = button(foot, LET_IT_EAT, () => void eat(), 'main');
 
   const keep = () => save({ letter: state.index, pieces: state.pieces, eaten });
   const send = (action: N1Action): N1Event[] => {
@@ -123,10 +109,8 @@ export async function runNight1(
 
   /** No pocket left and still too slow: only putting a piece back helps now. */
   function stuck() {
-    const { limit, text: words } = goalOf(state);
     const { pockets: size, locked } = letterOf(state);
-    const full = !locked && state.pieces.length >= size;
-    return full && limit !== null && cost(words, state.pieces) > limit;
+    return !locked && state.pieces.length >= size && !inTime(state);
   }
   function show() {
     const letter = letterOf(state);
@@ -530,32 +514,9 @@ export async function runNight1(
     const now = perWord(island).toFixed(1);
     view?.remove();
     foot.style.visibility = 'hidden';
-    const page = document.createElement('div');
-    page.className = 'sheet ending unfold';
-    for (const line of [
-      fill(text.endCompare, { last, now, why: Number(now) > Number(last) ? text.endWhy : '' }),
-      text.endTokens,
-    ]) {
-      page.append(bold(line));
-    }
-    const again = document.createElement('button');
-    again.type = 'button';
-    again.className = 'main';
-    again.textContent = 'Close the counter';
-    again.addEventListener('click', () => {
-      page.remove();
-      leave();
-    });
-    const book = document.createElement('button');
-    book.type = 'button';
-    book.textContent = notebook.labels.name;
-    book.addEventListener('click', () => void openNotebook(room.root, 1));
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.append(again, book);
-    page.append(row);
-    room.desk.append(page);
-    room.offerFocus(again);
+    const why = Number(now) > Number(last) ? text.endWhy : '';
+    const lines = [fill(text.endCompare, { last, now, why }), text.endTokens];
+    void showEnding(room, 1, lines, 'Close the counter').then(leave);
     hooks.onEnd();
   }
 
@@ -572,8 +533,7 @@ export async function runNight1(
     if (state.asleep) {
       if (silence > SNORE_MS) snore();
     } else if (silence > QUIET_MS && state.pieces.length) {
-      const { limit, text: letter } = letterOf(state);
-      if (limit !== null && cost(letter, state.pieces) > limit) void yawn();
+      if (!inTime(state)) void yawn();
       // Every other time it shows its quirk instead of talking
       else if (quietMoments++ % 2) {
         noted();

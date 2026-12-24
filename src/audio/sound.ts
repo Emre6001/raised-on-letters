@@ -72,8 +72,8 @@ function build(): Out {
 
 const soon = () => (out ? out.ctx.currentTime + 0.01 : 0);
 
-function fade(o: Out, at: number, length: number, volume: number, attack: number) {
-  const gain = o.ctx.createGain();
+function fade(ctx: AudioContext, at: number, length: number, volume: number, attack: number) {
+  const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, at);
   gain.gain.linearRampToValueAtTime(volume, at + attack);
   gain.gain.exponentialRampToValueAtTime(QUIET, at + length);
@@ -104,10 +104,7 @@ function playMusic() {
 /** One soft note with a little of the note an octave above it. */
 function pluck(ctx: AudioContext, to: GainNode, at: number, f: number, volume: number) {
   const length = 2.6;
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(volume, at + 0.03);
-  gain.gain.exponentialRampToValueAtTime(QUIET, at + length);
+  const gain = fade(ctx, at, length, volume, 0.03);
   gain.connect(to);
   for (const [times, share] of [
     [1, 1],
@@ -154,7 +151,7 @@ function noise(
   band.frequency.exponentialRampToValueAtTime(to, at + length);
   source
     .connect(band)
-    .connect(fade(out, at, length, volume, 0.004))
+    .connect(fade(out.ctx, at, length, volume, 0.004))
     .connect(out.channels[channel]);
   source.start(at, Math.random());
   source.stop(at + length + 0.02);
@@ -173,7 +170,7 @@ function tone(
   wave.type = type;
   wave.frequency.setValueAtTime(from, at);
   wave.frequency.exponentialRampToValueAtTime(to, at + length);
-  wave.connect(fade(out, at, length, volume, 0.008)).connect(out.channels.effects);
+  wave.connect(fade(out.ctx, at, length, volume, 0.008)).connect(out.channels.effects);
   wave.start(at);
   wave.stop(at + length + 0.02);
 }

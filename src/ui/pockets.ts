@@ -1,3 +1,6 @@
+import { button, make } from './element';
+import { wiggle } from './motion';
+
 /** The pieces it remembers. Pressing one puts it back. */
 export type Pocket = { piece: string; saves: number };
 
@@ -19,11 +22,9 @@ const CROSS =
   '<svg class="cross" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/></svg>';
 
 export function createPockets(host: HTMLElement, onPutBack: (piece: string) => void) {
-  const row = document.createElement('div');
-  row.className = 'pockets';
+  const row = make('div', 'pockets', host);
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', 'Pieces it remembers');
-  host.append(row);
   return {
     show(held: readonly Pocket[], room: number, o: PocketOptions) {
       const focused = [...row.children].indexOf(document.activeElement as Element);
@@ -32,26 +33,17 @@ export function createPockets(host: HTMLElement, onPutBack: (piece: string) => v
       for (let i = 0; i < Math.max(room, held.length); i++) {
         const pocket = held[i];
         if (!pocket) {
-          const empty = document.createElement('span');
-          empty.className = 'pocket';
-          row.append(empty);
+          make('span', 'pocket', row);
           continue;
         }
         const saves = pocket.saves > 0 ? `saves ${pocket.saves}` : useless;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'pocket full';
-        button.classList.toggle('weak', pocket.saves < WORTH_KEEPING);
-        button.classList.toggle('asking', o.asking);
-        button.disabled = !o.usable;
-        button.textContent = pocket.piece;
-        button.setAttribute('aria-label', `Put back ${pocket.piece}, ${saves}`);
-        const note = document.createElement('small');
-        note.textContent = saves;
-        button.append(note);
-        if (!o.locked) button.insertAdjacentHTML('beforeend', CROSS);
-        button.addEventListener('click', () => onPutBack(pocket.piece));
-        row.append(button);
+        const put = button(row, pocket.piece, () => onPutBack(pocket.piece), 'pocket full');
+        put.classList.toggle('weak', pocket.saves < WORTH_KEEPING);
+        put.classList.toggle('asking', o.asking);
+        put.disabled = !o.usable;
+        put.setAttribute('aria-label', `Put back ${pocket.piece}, ${saves}`);
+        make('small', '', put, saves);
+        if (!o.locked) put.insertAdjacentHTML('beforeend', CROSS);
       }
       if (focused >= 0) {
         const buttons = row.querySelectorAll<HTMLElement>('button:enabled');
@@ -59,21 +51,15 @@ export function createPockets(host: HTMLElement, onPutBack: (piece: string) => v
       }
     },
     /** Shakes when there is no room left. */
-    refuse() {
-      row.classList.remove('wiggle');
-      void row.offsetWidth;
-      row.classList.add('wiggle');
-    },
+    refuse: () => wiggle(row),
   };
 }
 
 /** How many bites the letter takes, against how many fit in one night. */
 export function createDawnBar(host: HTMLElement) {
-  const box = document.createElement('div');
-  box.className = 'night';
+  const box = make('div', 'night', host);
   box.innerHTML =
     '<div class="count"></div><div class="bar" aria-hidden="true"><div class="bites"></div><div class="dawn-line"></div></div>';
-  host.append(box);
   const part = (name: string) => box.querySelector(`.${name}`) as HTMLElement;
   return {
     /** `eating` counts up while it eats; otherwise this is what it would need. */

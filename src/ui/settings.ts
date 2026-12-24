@@ -2,6 +2,7 @@ import creatureContent from '../../content/creature.json';
 import content from '../../content/opening.json';
 import { CHANNELS, type Channel, type Switches, sound } from '../audio/sound';
 import { CARDS, type QuirkCard } from '../rules/quirks';
+import { button, make } from './element';
 import type { Room } from './room';
 
 const text = content.settings;
@@ -28,45 +29,18 @@ export function createSettings(
     erase(): void;
   },
 ) {
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'settings-button';
-  open.textContent = 'Settings';
-  room.top.append(open);
-  const dialog = document.createElement('dialog');
-  dialog.className = 'settings';
+  const dialog = make('dialog', 'settings', room.root);
   dialog.setAttribute('aria-label', 'Settings');
-  room.root.append(dialog);
 
-  const button = (host: HTMLElement, label: string, press: () => void, main = false) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    if (main) b.className = 'main';
-    b.addEventListener('click', press);
-    host.append(b);
-    return b;
-  };
-  const note = (words: string) => {
-    const p = document.createElement('p');
-    p.textContent = words;
-    dialog.append(p);
-  };
-  const row = () => {
-    const r = document.createElement('div');
-    r.className = 'row';
-    dialog.append(r);
-    return r;
-  };
+  const note = (words: string) => make('p', '', dialog, words);
+  const row = () => make('div', 'row', dialog);
   const toggle = (label: string, checked: boolean, change: (on: boolean) => void) => {
-    const box = document.createElement('label');
-    box.className = 'toggle';
-    const input = document.createElement('input');
+    const box = make('label', 'toggle', dialog);
+    const input = make('input', '', box);
     input.type = 'checkbox';
     input.checked = checked;
     input.addEventListener('change', () => change(input.checked));
-    box.append(input, label);
-    dialog.append(box);
+    box.append(label);
   };
 
   function show() {
@@ -75,35 +49,25 @@ export function createSettings(
     for (const c of CHANNELS) toggle(text.sound[c], now.sound[c], (heard) => on.sound(c, heard));
     toggle(text.calm, now.calm, on.calm);
     if (now.card) {
-      const cards = document.createElement('fieldset');
-      cards.className = 'cards';
-      const legend = document.createElement('legend');
-      legend.textContent = text.quirk;
-      cards.append(legend);
+      const cards = make('fieldset', 'cards', dialog);
+      make('legend', '', cards, text.quirk);
       for (const id of CARDS) {
-        const label = document.createElement('label');
-        label.className = 'card';
-        const input = document.createElement('input');
+        const label = make('label', 'card', cards);
+        const input = make('input', '', label);
         input.type = 'radio';
         input.name = 'quirk';
         input.checked = id === now.card;
         input.addEventListener('change', () => on.card(id));
-        const name = document.createElement('b');
-        name.textContent = creatureContent.cards[id].name;
-        label.append(input, name);
-        cards.append(label);
+        make('b', '', label, creatureContent.cards[id].name);
       }
-      dialog.append(cards);
     } else if (now.hasCreature) note(text.quirkLater);
     if (!now.kept) note(text.notKept);
     note(text.narrator);
-    const licences = document.createElement('a');
+    const licences = make('a', '', dialog, text.licences);
     licences.href = `${import.meta.env.BASE_URL}licences.txt`;
     licences.target = '_blank';
-    licences.textContent = text.licences;
-    dialog.append(licences);
     const end = row();
-    button(end, 'Close', () => dialog.close(), true);
+    button(end, 'Close', () => dialog.close(), 'main');
     button(end, text.eraseAll, askErase);
   }
 
@@ -112,16 +76,21 @@ export function createSettings(
     note(read().eraseLine);
     const end = row();
     // The safe answer comes first
-    button(end, 'Keep it', show, true).focus();
+    button(end, 'Keep it', show, 'main').focus();
     button(end, 'Erase it', () => {
       dialog.close();
       on.erase();
     });
   }
 
-  open.addEventListener('click', () => {
-    sound.unlock();
-    show();
-    dialog.showModal();
-  });
+  button(
+    room.top,
+    'Settings',
+    () => {
+      sound.unlock();
+      show();
+      dialog.showModal();
+    },
+    'settings-button',
+  );
 }

@@ -1,5 +1,6 @@
 import content from '../../content/opening.json';
 import { INKS } from '../engraving/inks';
+import { button, make } from '../ui/element';
 import { wait } from '../ui/motion';
 import type { Room } from '../ui/room';
 
@@ -73,28 +74,23 @@ export function darken(room: Room) {
 /** The first screen: the name of the game and one button. */
 export function showStart(host: HTMLElement): Promise<void> {
   const sheet = titleSheet(host, content.about);
-  const start = document.createElement('button');
-  start.type = 'button';
-  start.className = 'main';
-  start.textContent = content.start;
-  sheet.append(start);
   return new Promise((done) => {
-    start.addEventListener('click', () => {
-      sheet.remove();
-      done();
-    });
+    button(
+      sheet,
+      content.start,
+      () => {
+        sheet.remove();
+        done();
+      },
+      'main',
+    );
   });
 }
 
 function titleSheet(host: HTMLElement, line: string): HTMLElement {
-  const sheet = document.createElement('div');
-  sheet.className = 'sheet title unfold';
-  const name = document.createElement('h1');
-  name.textContent = content.title;
-  const under = document.createElement('p');
-  under.textContent = line;
-  sheet.append(name, under);
-  host.append(sheet);
+  const sheet = make('div', 'sheet title unfold', host);
+  make('h1', '', sheet, content.title);
+  make('p', '', sheet, line);
   return sheet;
 }
 
@@ -107,21 +103,15 @@ export function choose<T extends string>(
 ): Promise<T> {
   const sheet = titleSheet(room.desk, line);
   if (picture) sheet.querySelector('p')?.before(picture);
-  const row = document.createElement('div');
-  row.className = 'row';
-  sheet.append(row);
+  const row = make('div', 'row', sheet);
   return new Promise((done) => {
     choices.forEach(([id, label], i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      if (!i) button.className = 'main';
-      button.addEventListener('click', () => {
+      const press = () => {
         sheet.remove();
         done(id);
-      });
-      row.append(button);
-      if (!i) room.offerFocus(button);
+      };
+      const b = button(row, label, press, i ? '' : 'main');
+      if (!i) room.offerFocus(b);
     });
   });
 }

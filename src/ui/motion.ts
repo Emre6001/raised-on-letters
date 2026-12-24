@@ -23,3 +23,10 @@ mark();
  */
 export const landed = (e: HTMLElement) =>
   Promise.race([Promise.allSettled(e.getAnimations().map((a) => a.finished)), wait(3000)]);
+
+/** Shakes it, from the start when it is already shaking. */
+export function wiggle(e: HTMLElement) {
+  e.classList.remove('wiggle');
+  void e.offsetWidth;
+  e.classList.add('wiggle');
+}

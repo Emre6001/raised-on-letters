@@ -1,9 +1,10 @@
 import { sound } from '../audio/sound';
+import { make } from './element';
 import type { GapLetter } from './gaps';
 import { isCalm } from './motion';
 import type { Point, Rope, Ropes } from './rope';
 
-const middle = (e: Element): Point => {
+export const middle = (e: Element): Point => {
   const { left, top, width, height } = e.getBoundingClientRect();
   return [left + width / 2, top + height / 2];
 };
@@ -28,14 +29,11 @@ export function createTying(o: {
 }) {
   const { desk, letter, ropes, water } = o;
   const afloat = o.words.map((word, i) => {
-    const plank = document.createElement('button');
+    const plank = make('button', 'afloat', water, word);
     plank.type = 'button';
-    plank.className = 'afloat';
-    plank.textContent = word;
     // The arrow keys reach these from a gap
     plank.tabIndex = -1;
     plank.style.setProperty('--late', `${-i * 0.7}s`);
-    water.append(plank);
     return plank;
   });
   type Start = { gap: number } | { plank: HTMLElement };
@@ -194,10 +192,8 @@ export function createTying(o: {
       finish({ gap }, { plank: free[now] as HTMLElement });
     } else if (e.key === 'Escape') letGo(false);
   };
-  const heard = document.createElement('span');
-  heard.className = 'for-screen-readers';
+  const heard = make('span', 'for-screen-readers', water);
   heard.setAttribute('aria-live', 'polite');
-  water.append(heard);
   letter.element.addEventListener('keydown', keys);
   const left = (e: FocusEvent) => {
     if (start && !dragging && letter.gaps.includes(e.target as HTMLElement)) letGo(false);
@@ -226,12 +222,6 @@ export function createTying(o: {
       };
       show();
       ghost = { rope: pale, timer: window.setInterval(show, 40) };
-    },
-    /** Shows where to look, without saying which word. */
-    wiggle(target: HTMLElement) {
-      target.classList.remove('wiggle');
-      void target.offsetWidth;
-      target.classList.add('wiggle');
     },
     plank: (word: string) => afloat.find((p) => p.textContent === word),
     destroy() {

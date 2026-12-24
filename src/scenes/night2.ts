@@ -1,5 +1,4 @@
 import content from '../../content/night2.json';
-import notebook from '../../content/notebook.json';
 import { sound } from '../audio/sound';
 import { showHabit } from '../creature/habits';
 import { makeRng } from '../nlp/rng';
@@ -19,21 +18,20 @@ import {
   wordsBefore,
 } from '../rules/night2';
 import { dials } from '../rules/quirks';
-import { bold } from '../ui/bold';
 import { createDial, type Dial } from '../ui/dial';
+import { button, make } from '../ui/element';
+import { showEnding } from '../ui/ending';
+import { fill } from '../ui/fill';
 import { createGapLetter, type GapLetter } from '../ui/gaps';
-import { landed, wait } from '../ui/motion';
-import { openNotebook } from '../ui/notebook';
+import { landed, wait, wiggle } from '../ui/motion';
 import type { Room } from '../ui/room';
 import { createRopes, type Point } from '../ui/rope';
-import { createTying, under } from '../ui/tying';
+import { createTying, middle, under } from '../ui/tying';
 import type { Sea } from './harbour';
 import type { Actor } from './night1';
 
 const text = content.messages;
 const labels = content.labels;
-const fill = (message: string, values: Record<string, string | number>) =>
-  message.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 const wordCount = (n: number) => fill(n === 1 ? labels.word : labels.words, { n });
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 /** How thick a rope is, for how often its two words were read together. */
@@ -75,21 +73,9 @@ export async function runNight2(o: Night2): Promise<void> {
 
   desk.classList.add('night2');
   const ropes = createRopes(desk);
-  const foot = document.createElement('div');
-  desk.append(foot);
+  const foot = make('div', '', desk);
+  foot.addEventListener('click', () => sound.unlock(), true);
 
-  const button = (label: string, main: boolean, press: () => void) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    if (main) b.className = 'main';
-    b.addEventListener('click', () => {
-      sound.unlock();
-      press();
-    });
-    foot.append(b);
-    return b;
-  };
   const send = (action: N2Action): N2Event[] => {
     const result = act2(state, action);
     state = result.state;
@@ -103,10 +89,7 @@ export async function runNight2(o: Night2): Promise<void> {
     controls(!on);
     lastSound = performance.now();
   };
-  const see = (e: Element) => {
-    const { left, top, width, height } = e.getBoundingClientRect();
-    puppet.lookAt(left + width / 2, top + height / 2);
-  };
+  const see = (e: Element) => puppet.lookAt(...middle(e));
   const talk = () => {
     lastSound = performance.now();
     room.speak(murmur(state, rng), voice, puppet);
@@ -119,10 +102,11 @@ export async function runNight2(o: Night2): Promise<void> {
   /** A button that ends the step. Resolves when it is pressed. */
   function goOn(label: string): Promise<void> {
     return new Promise((done) => {
-      const b = button(label, true, () => {
+      const press = () => {
         send({ type: 'continue' });
         done();
-      });
+      };
+      const b = button(foot, label, press, 'main');
       room.offerFocus(b);
     });
   }
@@ -145,10 +129,8 @@ export async function runNight2(o: Night2): Promise<void> {
     const letter = createGapLetter(desk, letterText(state.step), holes, (before) =>
       fill(labels.gap, { before }),
     );
-    const water = document.createElement('div');
-    water.className = 'water';
-    foot.append(water);
-    const hintButton = button(labels.hint, false, () => showHint());
+    const water = make('div', 'water', foot);
+    const hintButton = button(foot, labels.hint, () => showHint());
     let finished = () => {};
     const allTied = new Promise<void>((done) => {
       finished = done;
@@ -182,23 +164,19 @@ export async function runNight2(o: Night2): Promise<void> {
         const count = roped.count ?? 1;
         rope.remove();
         const strong = ropes.lay({ thick: thickness(count) });
-        const middle = (): Point => {
-          const { left, top, width, height } = plank.getBoundingClientRect();
-          return [left + width / 2, top + height / 2];
-        };
-        strong.hold(() => [under(letter.anchor(gap)), middle()]);
+        strong.hold(() => [under(letter.anchor(gap)), middle(plank)]);
         strong.tighten();
         sound.strain(count);
         await wait(520);
         // The rope pulls the word out of the water and into its place
         const goal = (letter.gaps[gap] as HTMLElement).getBoundingClientRect();
-        const [x, y] = middle();
+        const [x, y] = middle(plank);
         plank.classList.add('used');
         plank.style.transform = `translate(${goal.left + goal.width / 2 - x}px, ${goal.top + goal.height / 2 - y}px)`;
         sound.haul();
         const until = performance.now() + 620;
         while (performance.now() < until) {
-          strong.hold(() => [under(letter.anchor(gap)), middle()]);
+          strong.hold(() => [under(letter.anchor(gap)), middle(plank)]);
           await wait(16);
         }
         strong.remove();
@@ -221,7 +199,7 @@ export async function runNight2(o: Night2): Promise<void> {
       const h = hint2(state, asked++);
       const gap = h.hole ?? 0;
       const box = letter.gaps[gap] as HTMLElement;
-      tying.wiggle(box);
+      wiggle(box);
       see(box);
       const values = { before: before(gap) };
       if (h.level === 1) room.message(fill(text.hintRopes1, values));
@@ -233,7 +211,7 @@ export async function runNight2(o: Night2): Promise<void> {
       } else {
         const word = h.word ?? '';
         const plank = tying.plank(word);
-        if (plank) tying.wiggle(plank);
+        if (plank) wiggle(plank);
         room.message(
           fill(text.hintRopes3, { ...values, word, times: times(seen(before(gap), word)) }),
         );
@@ -295,10 +273,11 @@ export async function runNight2(o: Night2): Promise<void> {
     const offerNext = () => {
       writeButton.classList.toggle('main', !state.passed);
       if (state.passed && !next) {
-        next = button(fresh ? labels.intoStorm : labels.next, true, () => {
+        const press = () => {
           send({ type: 'continue' });
           leave();
-        });
+        };
+        next = button(foot, fresh ? labels.intoStorm : labels.next, press, 'main');
       } else if (!state.passed && next) {
         next.remove();
         next = null;
@@ -325,8 +304,8 @@ export async function runNight2(o: Night2): Promise<void> {
       },
     });
     foot.append(dial.element);
-    const hintButton = button(labels.hint, false, () => showHint());
-    const writeButton = button(labels.write, true, () => void write());
+    const hintButton = button(foot, labels.hint, () => showHint());
+    const writeButton = button(foot, labels.write, () => void write(), 'main');
     controls = (on) => {
       dial.enable(on);
       hintButton.disabled = writeButton.disabled = !on;
@@ -421,23 +400,18 @@ export async function runNight2(o: Night2): Promise<void> {
 
   async function storm(): Promise<string> {
     newStep();
-    const cards = document.createElement('div');
-    cards.className = 'postcards';
-    desk.append(cards);
+    const cards = make('div', 'postcards', desk);
     const stormy = () => 0.15 + (state.daring / 2) * 0.85;
     const card = (n: number) => {
-      const c = document.createElement('button');
+      const c = make('button', 'postcard', cards);
       c.type = 'button';
-      c.className = 'postcard';
       c.disabled = true;
       c.setAttribute('aria-label', fill(labels.empty, { n: n + 1 }));
-      const line = document.createElement('span');
-      line.className = 'line';
+      const line = make('span', 'line', c);
       const picture = o.stamp();
       picture.className = 'stamp';
       picture.setAttribute('aria-hidden', 'true');
-      c.append(line, picture);
-      cards.append(c);
+      c.append(picture);
       return { c, line };
     };
     let written = [0, 1, 2].map(card);
@@ -454,8 +428,8 @@ export async function runNight2(o: Night2): Promise<void> {
       },
     });
     foot.append(dial.element);
-    const hintButton = button(labels.hint, false, () => showHint());
-    const writeButton = button(labels.storm, true, () => void write());
+    const hintButton = button(foot, labels.hint, () => showHint());
+    const writeButton = button(foot, labels.storm, () => void write(), 'main');
     controls = (on) => {
       dial.enable(on);
       hintButton.disabled = writeButton.disabled = !on;
@@ -547,34 +521,8 @@ export async function runNight2(o: Night2): Promise<void> {
     foot.remove();
     puppet.setMood('proud');
     room.message('');
-    const page = document.createElement('div');
-    page.className = 'sheet ending unfold';
-    for (const line of [
-      fill(text.endMemory, { memory: wordCount(state.memory) }),
-      text.endModels,
-    ]) {
-      page.append(bold(line));
-    }
-    const leave = document.createElement('button');
-    leave.type = 'button';
-    leave.className = 'main';
-    leave.textContent = labels.leave;
-    const book = document.createElement('button');
-    book.type = 'button';
-    book.textContent = notebook.labels.name;
-    book.addEventListener('click', () => void openNotebook(room.root, 2));
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.append(leave, book);
-    page.append(row);
-    desk.append(page);
-    room.offerFocus(leave);
-    return new Promise((done) => {
-      leave.addEventListener('click', () => {
-        page.remove();
-        done();
-      });
-    });
+    const memory = fill(text.endMemory, { memory: wordCount(state.memory) });
+    return showEnding(room, 2, [memory, text.endModels], labels.leave);
   }
 
   room.onPoke(() => {
