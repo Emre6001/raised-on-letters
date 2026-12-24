@@ -1,6 +1,7 @@
 {
   "sure": 0.8,
   "level": 0.03,
+  "visible": 0.01,
   "shelves": [["sea", "river", "lake"], ["herring", "bread", "cheese", "soup"], ["scarf", "coat"]],
   "first": {
     "text": "The boats came back from the {word}.",

@@ -125,6 +125,7 @@ export function createCarry(o: {
         const ghost = item.cloneNode(true) as HTMLElement;
         ghost.classList.add('ghost');
         ghost.setAttribute('aria-hidden', 'true');
+        ghost.tabIndex = -1;
         item.after(ghost);
         const [from, to] = [middle(item), middle(spot)];
         const there = `translate(${to[0] - from[0]}px, ${to[1] - from[1]}px) scale(.74)`;

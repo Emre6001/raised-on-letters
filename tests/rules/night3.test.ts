@@ -113,8 +113,11 @@ describe('the unfair shelf', () => {
   test('more of the same mail does not help', () => {
     const r = act3(at('level'), { type: 'give', letter: 3 });
     expect(types(r)).toEqual(['unmoved']);
-    for (const lean of Object.values(leans([3])))
+    const before = leans([]);
+    for (const [job, lean] of Object.entries(leans([3]))) {
       expect(Math.abs(lean)).toBeGreaterThan(content.level);
+      expect(Math.abs(lean - (before[job] ?? 0))).toBeLessThan(content.visible);
+    }
   });
 
   test('12 of the 64 piles level it, and the smallest have three letters', () => {

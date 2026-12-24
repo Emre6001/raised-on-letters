@@ -107,6 +107,8 @@ export async function runNight3(o: Night3): Promise<void> {
   async function shelve() {
     newStep();
     const sheet = make('div', 'sheet market-letter unfold', desk);
+    // The keyboard comes to the word first, then to the shelves
+    foot.before(sheet);
     const [before = '', after = ''] = first.text.split('{word}');
     sheet.append(before);
     const slot = make('span', 'slot', sheet);

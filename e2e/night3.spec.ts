@@ -78,6 +78,14 @@ test('the shelf works with taps', async ({ page }) => {
   await expect(message(page)).toContainText('That sounds right');
 });
 
+test('the Tab key passes the pale word that shows the way', async ({ page }) => {
+  await atMarket(page);
+  await word(page).focus();
+  await page.locator('.ghost').waitFor();
+  await page.keyboard.press('Tab');
+  await expect(shelf(page, 0)).toBeFocused();
+});
+
 test('the whole search works with the keyboard', async ({ page }) => {
   test.setTimeout(45_000);
   await atMarket(page);

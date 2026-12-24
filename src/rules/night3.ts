@@ -100,9 +100,6 @@ export const startNight3 = (o: { seed: number; step: Step3 }): N3State => ({
   passed: false,
 });
 
-/** A change of a lean that can be seen on its scale. */
-const VISIBLE = 0.01;
-
 export function act3(s: N3State, a: N3Action): N3Result {
   const nothing: N3Result = { state: s, events: [] };
   if (a.type === 'continue') {
@@ -138,7 +135,8 @@ export function act3(s: N3State, a: N3Action): N3Result {
     if (!pile[a.letter] || has === (a.type === 'give')) return nothing;
     const given = has ? s.given.filter((i) => i !== a.letter) : [...s.given, a.letter];
     const [before, after] = [leans(s.given), leans(given)];
-    const seen = jobs.some((j) => Math.abs((after[j] ?? 0) - (before[j] ?? 0)) >= VISIBLE);
+    const change = (job: string) => Math.abs((after[job] ?? 0) - (before[job] ?? 0));
+    const seen = jobs.some((job) => change(job) >= content.visible);
     return passing({ ...s, given }, isLevel(given), [{ type: seen ? 'moved' : 'unmoved' }]);
   }
   return nothing;
