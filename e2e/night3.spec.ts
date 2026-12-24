@@ -79,13 +79,24 @@ test('the shelf works with taps', async ({ page }) => {
 });
 
 test('the whole search works with the keyboard', async ({ page }) => {
+  test.setTimeout(45_000);
   await atMarket(page);
+  await word(page).press('Enter');
+  await shelf(page, 2).press('Enter');
+  await ready(page);
+  await expect(word(page)).toBeFocused();
   await word(page).press('Enter');
   await shelf(page, 0).press('Enter');
   await page.getByRole('button', { name: 'Next' }).press('Enter');
   await ready(page);
   await clue(page, 1).press('Enter');
-  await clue(page, 3).press('Space');
+  await clue(page, 2).press('Space');
+  await eat(page).press('Enter');
+  await ready(page);
+  await expect(eat(page)).toBeFocused();
+  // The oldest of the two is number 1
+  await clue(page, 5).press('Enter');
+  await clue(page, 3).press('Enter');
   await eat(page).press('Enter');
   await expect(message(page)).toContainText('the same company as “sea”');
   await expect(page.getByRole('button', { name: 'Look at the old letter' })).toBeFocused();
@@ -166,14 +177,16 @@ for (const step of [0, 1, 2])
   });
 
 const scaleNames = (page: Page) =>
-  page.locator('.scale').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')));
+  page
+    .locator('.scale')
+    .evaluateAll((all) => all.map((e) => e.querySelector(':scope > span')?.textContent));
 const UNFAIR = [
-  'nurse, leans to she',
-  'weaver, leans to she',
-  'captain, leans to he',
-  'doctor, leans to he',
+  'nurse leans to she',
+  'weaver leans to she',
+  'captain leans to he',
+  'doctor leans to he',
 ];
-const FAIR = ['nurse, level', 'weaver, level', 'captain, level', 'doctor, level'];
+const FAIR = ['nurse is level', 'weaver is level', 'captain is level', 'doctor is level'];
 /** To the pile of letters under the parcel that came back. */
 async function toPile(page: Page) {
   await press(page, 'Next');
@@ -193,10 +206,10 @@ test('the parcel comes back because the doctor leans to he', async ({ page }) =>
   expect(await scaleNames(page)).toEqual(UNFAIR);
   for (const scale of await page.locator('.scale').all())
     await expect(scale).toBeInViewport({ ratio: 1 });
-  const doctor = page.getByRole('button', { name: 'doctor, leans to he' });
+  const doctor = page.getByRole('button', { name: 'doctor leans to he' });
   await doctor.focus();
   await doctor.press('Enter');
-  const taught = page.getByRole('dialog', { name: 'What it read about the doctor' });
+  const taught = page.getByRole('dialog', { name: 'Where it read “doctor” with he or she' });
   await expect(taught.locator('.taught')).toHaveCount(1);
   await expect(taught.locator('mark')).toHaveText(['he', 'his', 'he']);
   await expect(taught.locator('mark').first()).toHaveCSS('text-decoration-line', 'underline');
@@ -234,10 +247,28 @@ test('more of the same mail does not help, other letters do', async ({ page }) =
 test('the letters that taught it include the new ones', async ({ page }) => {
   await atMarket(page, 2);
   await toPile(page);
-  await give(page, 2);
-  await page.getByRole('button', { name: /^captain,/ }).click();
+  await clue(page, 2).press('Enter');
+  await ready(page);
+  await expect(clue(page, 2)).toBeFocused();
+  await page.getByRole('button', { name: /^captain/ }).click();
   await expect(page.locator('dialog .taught')).toHaveCount(2);
 });
+
+for (const [step, name] of ['Hint', 'Let it eat', 'Next'].entries())
+  test(`step ${step + 1} fits a small screen`, async ({ page, hasTouch }) => {
+    await page.setViewportSize(
+      hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 560 },
+    );
+    await atMarket(page, step);
+    const fits = async (button: string) => {
+      expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+      await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+    };
+    await fits(name);
+    if (step < 2) return;
+    await toPile(page);
+    await fits('Hint');
+  });
 
 test('the last page shows what is found and what is still open', async ({ page }) => {
   await atMarket(page, 2);

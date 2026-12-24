@@ -1,8 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import {
+  AFTER_NIGHT_2,
   atHarbour,
+  atMarket,
   byHand,
+  change,
   chooseQuarrel,
   dial,
   letter,
@@ -100,4 +103,44 @@ test('Night 2, storm to stamp', async ({ page }) => {
   await clean(page, 'stamp');
   await press(page, 'Close');
   await clean(page, 'last page');
+});
+
+test('Night 3, the unknown word', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atHarbour(page);
+  await change(page, AFTER_NIGHT_2);
+  await page.reload();
+  await press(page, 'Go to the market');
+  await clean(page, 'the old letter');
+  await press(page, 'Close');
+  await expect(page.locator('.market-letter')).toBeVisible();
+  await clean(page, 'shelves');
+  await page.locator('.plank').first().click();
+  await press(page, 'Next');
+  await expect(page.locator('.clue')).toHaveCount(6);
+  for (const n of [1, 3]) await page.locator('.clue').nth(n).click();
+  await clean(page, 'two letters chosen');
+  await press(page, 'Let it eat');
+  await expect(page.getByRole('button', { name: 'Look at the old letter' })).toBeVisible();
+  await clean(page, 'it is sure');
+  await press(page, 'Look at the old letter');
+  await page.waitForTimeout(1700);
+  await clean(page, 'the word is found');
+});
+
+test('Night 3, the unfair shelf', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atMarket(page, 2);
+  await clean(page, 'the parcel');
+  await page.locator('.scale').last().click();
+  await clean(page, 'what taught it');
+  await press(page, 'Close');
+  await press(page, 'Next');
+  for (const n of [1, 2, 4]) {
+    await page.locator('.night3[data-busy="no"]').waitFor();
+    await clean(page, `the pile before letter ${n}`);
+    await page.locator('.clue').nth(n).click();
+  }
+  await press(page, 'Next');
+  await clean(page, 'last page of Night 3');
 });

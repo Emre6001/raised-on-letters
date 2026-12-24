@@ -78,15 +78,14 @@
     "hintLevel3": "Feed it this letter."
   },
   "labels": {
-    "shelf": "Shelf with {words}",
     "limit": "Sure above this line",
     "eat": "Let it eat",
     "next": "Next",
     "look": "Look at the old letter",
     "leave": "Leave the market",
-    "leans": "{job}, leans to {side}",
-    "level": "{job}, level",
-    "taught": "What it read about the {job}",
+    "leans": "leans to {side}",
+    "level": "is level",
+    "taught": "Where it read “{job}” with he or she",
     "hint": "Hint"
   }
 }

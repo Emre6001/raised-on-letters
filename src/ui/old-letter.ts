@@ -86,6 +86,7 @@ export function createOldLetter(room: Room, read: () => Shown) {
     const after = page(found);
     after.classList.add('turned');
     before.replaceWith(after);
+    sound.bell();
     refresh();
     return closed;
   }

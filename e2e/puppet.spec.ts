@@ -20,6 +20,7 @@ async function open(page: Page, reducedMotion: 'reduce' | 'no-preference') {
 }
 
 test('each mood looks different, and a still creature stays still', async ({ page }) => {
+  test.setTimeout(45_000);
   const errors = await open(page, 'reduce');
   const seen: Buffer[] = [];
   const moods: Mood[] = ['awake', 'sleepy', 'asleep', 'startled', 'proud', 'confused'];

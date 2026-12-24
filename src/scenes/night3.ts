@@ -116,8 +116,10 @@ export async function runNight3(o: Night3): Promise<void> {
     const spots: HTMLElement[] = [];
     const shelves = content.shelves.map((words) => {
       const shelf = button(rack, '', () => {}, 'plank');
-      shelf.setAttribute('aria-label', fill(labels.shelf, { words: words.join(', ') }));
-      for (const word of words) make('span', 'good', shelf, word);
+      for (const word of words) {
+        make('span', 'good', shelf, word);
+        shelf.append(' ');
+      }
       spots.push(make('span', 'spot', shelf));
       return shelf;
     });
@@ -157,6 +159,7 @@ export async function runNight3(o: Night3): Promise<void> {
         await carry.home();
         puppet.setMood('awake');
         setBusy(false);
+        room.offerFocus(item);
       },
     });
     const hintButton = button(foot, labels.hint, () => {
@@ -262,6 +265,7 @@ export async function runNight3(o: Night3): Promise<void> {
       await Promise.all(eaten.map((paper) => spitOut(paper, puppet.mouthAt())));
       puppet.setMood('awake');
       setBusy(false);
+      room.offerFocus(eatButton);
     }
     const eatButton = button(row, labels.eat, () => void bite(), 'main');
     scene.controls = (on) => {
@@ -275,7 +279,6 @@ export async function runNight3(o: Night3): Promise<void> {
     row.remove();
     await goOn(labels.look);
     o.found(first.island);
-    sound.bell();
     await o.oldLetter.reveal(first.island, text.reveal);
     puppet.setMood('awake');
   }
@@ -334,7 +337,10 @@ export async function runNight3(o: Night3): Promise<void> {
       }
       const now = leans(state.given);
       scales.set(now, content.level);
-      if (!has(events, 'unmoved')) sound.scale(now[mostUnfair()] ?? 0);
+      if (!has(events, 'unmoved')) {
+        asked = 0;
+        sound.scale(now[mostUnfair()] ?? 0);
+      }
       await wait(650);
       if (has(events, 'passed')) {
         finished();
@@ -342,6 +348,7 @@ export async function runNight3(o: Night3): Promise<void> {
       }
       room.message(!back && has(events, 'unmoved') ? text.unmoved : text.level);
       setBusy(false);
+      room.offerFocus(paper);
     }
     const mostUnfair = () => {
       const now = leans(state.given);

@@ -30,12 +30,12 @@ PLAYS.webkit = Object.values(PLAYS).flat();
 
 for (const [project, plays] of Object.entries(PLAYS))
   for (const [name, quirk, muted] of plays)
-    test(`${project}: from the first page to the stamp with ${name}${muted ? ', muted' : ''}`, async ({
+    test(`${project}: from the first page to the end of Night 3 with ${name}${muted ? ', muted' : ''}`, async ({
       page,
       hasTouch,
     }, info) => {
       test.skip(info.project.name !== project, 'Another browser plays this one');
-      test.setTimeout(120_000);
+      test.setTimeout(150_000);
       const errors = watchErrors(page);
       await hurry(page);
       await page.goto('/');
@@ -72,5 +72,27 @@ for (const [project, plays] of Object.entries(PLAYS))
       await press(page, 'Leave the harbour');
       await expect(page.getByRole('img', { name: `A stamp with ${name}` })).toBeVisible();
       expect((await saved(page)).bestLine).not.toBe('');
+      await press(page, 'Close');
+
+      await press(page, 'Go to the market');
+      await press(page, 'Close');
+      const ready = page.locator('.night3[data-busy="no"]');
+      await ready.waitFor();
+      const ombe = page.getByRole('button', { name: 'ombe', exact: true });
+      await dragBetween(page, ombe, page.locator('.plank').first(), !!hasTouch);
+      await press(page, 'Next');
+      for (const n of [1, 3]) await page.locator('.clue').nth(n).click();
+      await press(page, 'Let it eat');
+      await press(page, 'Look at the old letter');
+      await press(page, 'Close');
+      await press(page, 'Next');
+      for (const n of [1, 2, 4]) {
+        await ready.waitFor();
+        await page.locator('.clue').nth(n).click();
+      }
+      await press(page, 'Next');
+      await press(page, 'Leave the market');
+      await expect(page.getByText('Night 3 is over.')).toBeVisible();
+      expect(await saved(page)).toMatchObject({ night: 4, reached: 4, found: ['ombeen'] });
       expect(errors).toEqual([]);
     });

@@ -599,6 +599,11 @@ button:disabled {
   max-width: 46ch;
 }
 
+/* An ending like -en stays in one piece */
+.ending b {
+  white-space: nowrap;
+}
+
 @media (max-width: 1100px) {
   .foot {
     gap: 8px 12px;
@@ -1996,6 +2001,41 @@ div.good {
   }
 }
 
+/* A small phone, or a phone whose browser shows its bars: everything still fits on one screen */
+@media (max-width: 800px) and (max-height: 760px) {
+  .night3 {
+    gap: 6px;
+  }
+
+  .night3 .corner {
+    height: 112px;
+  }
+
+  /* It grows upwards, so it does not hide the face */
+  .night3 .says {
+    top: auto;
+    bottom: calc(100% - 6px);
+    z-index: 6;
+  }
+
+  .night3 .clues {
+    gap: 6px;
+  }
+
+  .night3 .clue {
+    padding: 5px 9px;
+  }
+
+  .night3 .pile .clue {
+    padding: 3px 8px 4px;
+    line-height: 1.18;
+  }
+
+  .gauge {
+    height: 24px;
+  }
+}
+
 .calm .gauge::before,
 .calm .beam,
 .calm .pan,
@@ -2064,12 +2104,9 @@ div.good {
   text-decoration: underline;
 }
 
-.island .open {
-  margin: 0 5px 0 3px;
-}
-
 .island .open,
 .island .wanted {
+  margin: 0 5px 0 3px;
   padding: 0 3px;
   outline: 2px dashed var(--accent);
   outline-offset: 1px;
