@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-12-24.
+Updated 2026-12-25.
 
 **Now:** [Release 1](superpowers/plans/2026-12-23-release-1.md) is online: https://emre6001.github.io/raised-on-letters/ The game runs from the story to a stamp the player can share. Run `npm run dev`.
 
@@ -17,13 +17,17 @@ An independent review of the whole branch is done and its important findings are
 - Speed on a real phone. Target: under 33 ms a frame. The laptop takes 4.6 ms.
 - The author says how the story's narrator, pace and music are.
 
-**Next:** Release 2 of the [roadmap](ROADMAP.md). Its [design](superpowers/specs/2026-12-24-release-2-design.md) is approved. The [plan for the old letter and Night 3](superpowers/plans/2026-12-24-release-2a-night-3.md) waits for the author's review. Night 4 gets its own plan once its emails are checked. Nothing of it is built.
+**Release 2, part A (built on 2026-12-25, not online):** the old letter as the goal and Night 3, on the branch `release-2`. The [plan](superpowers/plans/2026-12-24-release-2a-night-3.md) is done except for its last step: the author plays Night 3. Questions for that play: is it clear what the old letter has to do with the night, is a step too long, and which sound or picture is wrong? Nobody has listened to the four market sounds yet, and Night 3 has not run in Safari's engine.
+
+**Next:** Night 4 and the customs desk, after the [design](superpowers/specs/2026-12-24-release-2-design.md). First the author says yes to downloading the emails, then they are checked, then Night 4 gets its own plan. Everything goes online as one release. Before that: the README still describes two nights.
 
 **Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. It still shows the long lighthouse letter, which is no longer in the game, so that scene has to be recorded again. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
 **Good to know**
 - Night 2: rules in `src/rules/night2.ts`, scene in `src/scenes/night2.ts`, sea and pier in `src/scenes/harbour.ts`, ropes in `src/ui/rope.ts` and `src/ui/tying.ts`, texts in `content/night2.json`.
-- `npm run check` runs the fast tests, `npm run e2e` plays the game in Chrome (about five minutes).
+- Night 3: rules in `src/rules/night3.ts`, word neighbours in `src/nlp/neighbours.ts`, scene in `src/scenes/night3.ts`, the place in `src/scenes/market.ts`, carrying in `src/ui/carry.ts`, scales in `src/ui/scales.ts`, letters and texts in `content/night3.json`. What Nights 2 and 3 share is in `src/scenes/scene.ts`.
+- The old letter: `src/ui/old-letter.ts`, and `content/old-letter.json` for what its words mean.
+- `npm run check` runs the fast tests, `npm run e2e` plays the game in Chrome (about eight minutes).
 - Safari's engine is only tested on GitHub, because its download is slow here.
 - `.github/workflows/publish.yml` publishes `main` after all checks pass. Work on a branch first: its checks also run there.
 - All six story scenes side by side: `/e2e/pages/intro.html`. To see the story again, choose Settings, then Erase everything.

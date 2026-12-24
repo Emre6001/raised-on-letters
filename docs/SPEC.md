@@ -57,7 +57,7 @@ Each must be recognizable as a small black silhouette. Its quirk is written unde
 - **No quirk:** balanced, exactly as if nothing was chosen. This is the default
 - **Surprise me:** a hidden quirk to discover by watching it
 
-A quirk changes real settings, so it plays differently from Night 2 on. In Night 1 it only changes behaviour and voice, because tearing uses none of these settings. Every night must be winnable with every quirk, and the quirk can be changed between nights.
+A quirk changes real settings, so Night 2 plays differently. In Nights 1 and 3 it only changes behaviour and voice, because tearing and learning from neighbours use none of these settings. Every night must be winnable with every quirk, and the quirk can be changed between nights.
 
 | Quirk | Night 2 memory dial | Night 2 daring dial (start) |
 |---|---|---|
@@ -74,7 +74,7 @@ Each place is a corpus. Feeding from a place changes the creature's vocabulary a
 |---|---|---|---|---|
 | 1 | Sorting counter | Tear words into bites. The creature can only remember a limited number of pieces, so reusable ones matter. Test: read an unseen letter in few bites | Fewest-piece splitting with the pieces the player chose. The notebook shows how BPE chooses them automatically | Tokenization, vocabulary size |
 | 2 | Harbour | Lay ropes between words to finish water-damaged letters. Choose how far back it remembers and how daring it is | N-gram model trained live on the fed letters | Probability, context, sampling, sparsity, perplexity as "surprise" |
-| 3 | Market | Shelve words so neighbours belong together, then find words the shelf treats unfairly | Word vectors built from co-occurrence | Embeddings, similarity, bias |
+| 3 | Market | Find out what an unknown island word means from the words around it, then feed the creature letters until it is no longer unfair to some jobs (details below) | Word vectors built from co-occurrence, trained live | Embeddings, similarity, bias |
 | 4 | Customs | Sort real mail into Deliver, Junk or Danger beside your creature, choose what to train it on, find what fooled it, set how strict it is (details below) | Classifier trained live on real emails, scored on unseen ones | Labelling, train/test split, data leakage, precision, recall, changing data |
 | 5 | Court | Run threads from an unclear word to the words that settle its meaning, then compare with a real model's threads | Attention from a small transformer | Attention, transformers, limits of reading attention as explanation |
 | 6 | Folk-tale forest | Choose its diet and rewards. Catch it memorizing, then catch it cheating for rewards | Small-model checkpoints, validation loss, a simple reward signal | Pre-training, overfitting, fine-tuning, alignment, reward hacking |
@@ -160,11 +160,25 @@ Its real output at 0.7: *"the lamp on the harbour all night and the harbour is i
 
 The player's own sentences join the storm and later speech, but not the repair puzzles, so nothing they write can make a puzzle unsolvable.
 
+### Night 3 in detail
+
+All numbers are computed while the player plays, from 19 market letters and the mail of Night 2. `tests/rules/night3.test.ts` proves them.
+
+1. **A word nobody knows.** The old letter opens and marks `ombe` in `ombeen`. The market letter says *"The boats came back from the ombe."* The player carries `ombe` to one of three shelves. The creature reads the sentence with a word from that shelf, so a wrong shelf sounds wrong. A try costs nothing.
+2. **It learns alone.** Six letters contain `ombe`, and it eats two. A bar shows how alike `ombe` is to each shelf word. It is sure from 0.80. Three of the 15 pairs get there, each with "sea". The next best pair stays at 0.75 or below.
+3. **The trap: a letter that tells *you* a lot.** *"The ombe is deep and salty"* does not help, because the creature never read "deep" or "salty" beside a word it knows.
+4. **The word is found.** The old letter shows **sea** with `-en` still open: 1 of 12 words.
+5. **The unfair shelf.** A parcel comes back: the creature asked for him, but the doctor is a woman. Four scales hang between "she" and "he". Pressing one shows the letters that taught it. The player feeds letters until all four are level.
+6. **The trap: more of the same mail.** A second letter about a captain who is "he" changes almost nothing. 12 of the 64 possible piles level the scales, the smallest have three letters, and all six letters together work too, so nobody gets stuck.
+
+### The old letter, the main goal
+
+It is in the top row from the end of Night 1 on, with the number of words found, and opens with one press. It opens by itself at the start of Night 3 and when a word is found. Only words the player has evidence for count.
+
 ### The trap and twist of each later night
 
 | Night | The action | The trap | The twist |
 |---|---|---|---|
-| 3 Market | Shelve words. Neighbours tug at each other | Sorting by spelling or theme, when the creature sorts by company kept | Some jobs sit beside "he" and others beside "she". The player finds which letters taught it that, and changes the diet |
 | 4 Customs | Three trays: Deliver, Junk, Danger | The 98% score that is too good | AI-rewritten scams. **Bonus shift:** Turkish mail arrives, and the English-trained creature is lost until fed some Turkish |
 | 5 Court | Aim three threads from an unclear word | The nearest word is not always the right one | One word changes and the answer flips: *The parcel would not fit in the mailbag because it was too big / too small* |
 | 6 Forest | Plan ten meals, then choose what to reward | Its practice score keeps rising while its real reading gets worse | Reward politeness and it writes nothing but "kind regards" |

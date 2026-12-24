@@ -38,9 +38,9 @@ Checked on npm on 2026-12-23: PixiJS 8.24.0, Vite 8.4.5, TypeScript 7.1.2, Vites
 
 ```
 src/
-  nlp/        tokenizer, n-grams, embeddings, classifier, alignment. No game code
-  rules/      one folder per night: state, actions, win check. No drawing
-  scenes/     one folder per night: PixiJS drawing and movement
+  nlp/        word pieces, n-grams, word neighbours; later a classifier and alignment. No game code
+  rules/      one file per night: state, actions, win check. Also the old letter and the quirks. No drawing
+  scenes/     one file per night and one per place. scene.ts is what the nights after the first share
   engraving/  the shader and ink colours
   creature/   drawing pad, outline to body, movement, voice
   ui/         HTML: letters, hints, notebook, settings
