@@ -63,7 +63,7 @@ export const heard = (page: Page) =>
 export const eat = (page: Page) => page.getByRole('button', { name: 'Let it eat' });
 export const hint = (page: Page) => page.getByRole('button', { name: 'Hint' });
 export const pocket = (page: Page, piece: string) =>
-  page.getByRole('button', { name: new RegExp(`^Spit out ${piece}\\b`) });
+  page.getByRole('button', { name: new RegExp(`^Put back ${piece}\\b`) });
 export const letter = (page: Page, text: string) =>
   page.getByRole('paragraph').filter({ hasText: text });
 

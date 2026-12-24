@@ -83,6 +83,8 @@ export async function runNight1(
   let left = false;
   let quietMoments = 0;
   let failedWax = false;
+  /** It has put a piece back once, so nobody has to point at the crosses again. */
+  let knowsPutBack = false;
 
   const bag = paintBag();
   bag.className = 'bag';
@@ -119,14 +121,25 @@ export async function runNight1(
     lastSound = performance.now();
   };
 
+  /** No pocket left and still too slow: only putting a piece back helps now. */
+  function stuck() {
+    const { limit, text: words } = goalOf(state);
+    const { pockets: size, locked } = letterOf(state);
+    const full = !locked && state.pieces.length >= size;
+    return full && limit !== null && cost(words, state.pieces) > limit;
+  }
   function show() {
     const letter = letterOf(state);
     const usable = !busy && !letter.locked;
     pockets.show(
       state.pieces.map((piece) => ({ piece, saves: savings(state, piece) })),
       letter.pockets,
-      usable,
-      state.sentBack,
+      {
+        usable,
+        locked: letter.locked,
+        elsewhere: state.sentBack,
+        asking: !knowsPutBack && stuck(),
+      },
     );
     const goal = goalOf(state);
     bar.show(cost(goal.text, state.pieces), goal.limit);
@@ -214,6 +227,7 @@ export async function runNight1(
       mark: letter.locked ? (unknown ? 'Unknown language' : 'Do not tear') : undefined,
       look: state.phase === 'scrap' ? 'scrap' : unknown ? 'old' : undefined,
       onTear: (piece) => void tear(piece),
+      onPutBack: (piece) => void drop(piece),
       onLocked: () => {
         if (busy) return;
         for (const e of send({ type: 'tear', text: '' }))
@@ -347,7 +361,8 @@ export async function runNight1(
       return;
     }
     const message = tore.count > 1 ? text.tore : tore.count ? text.toreOnce : text.covered;
-    room.message(fill(message, { piece: tore.piece, count: tore.count }));
+    const said = fill(message, { piece: tore.piece, count: tore.count });
+    room.message(stuck() ? `${said} ${text.putBack}` : said);
     if (tore.count > 4)
       room.speak(['mmm', 'oh', 'more'][Math.floor(rng() * 3)] ?? 'mmm', voice, puppet);
     if (has(events, 'wokeUp')) await wake();
@@ -358,10 +373,14 @@ export async function runNight1(
     if (busy) return;
     const events = send({ type: 'drop', piece });
     if (!has(events, 'dropped')) return;
+    knowsPutBack = true;
     sound.spit();
     view?.show(state.pieces);
+    view?.settle(piece);
     show();
     noted();
+    const here = findAll(letterOf(state).text, piece).length > 0;
+    room.message(fill(here ? text.isBack : text.forgot, { piece }));
     if (has(events, 'wokeUp')) {
       setBusy(true);
       await wake();

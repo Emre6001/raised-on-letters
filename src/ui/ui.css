@@ -492,6 +492,7 @@ button:disabled {
 }
 
 .pocket.full {
+  position: relative;
   border: 2px solid var(--accent);
   background: var(--accent);
   color: #fff;
@@ -501,6 +502,47 @@ button:disabled {
   opacity: 1;
 }
 
+/* Every piece can be put back, and has to look like it */
+.pocket:has(.cross) {
+  padding-right: 18px;
+}
+
+.cross {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--accent);
+  background: var(--paper);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+.asking .cross {
+  background: var(--accent);
+  border-color: var(--paper);
+  outline: 2px solid var(--accent);
+  stroke: #fff;
+  animation: asking 1.1s infinite ease-in-out;
+}
+
+.calm .asking .cross {
+  animation: none;
+}
+
+.pocket.full:enabled:hover .cross {
+  background: var(--accent);
+  stroke: #fff;
+}
+
+@keyframes asking {
+  50% {
+    transform: scale(1.4);
+  }
+}
+
 .pocket.weak {
   background: repeating-linear-gradient(45deg, #9e1c36 0 6px, #7d3a48 6px 9px);
 }
@@ -508,6 +550,7 @@ button:disabled {
 .pocket small {
   font-size: 14px;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .night {
@@ -567,6 +610,13 @@ button:disabled {
   }
 }
 
+/* With the longest words a button would drop to a row of its own */
+@media (max-width: 1180px) {
+  .pockets {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 800px) {
   .foot {
     padding: 8px 10px;
@@ -580,7 +630,13 @@ button:disabled {
   }
 
   .foot > button {
-    flex: 1;
+    flex: 1 1 auto;
+  }
+
+  /* Two rows, so the longest words fit with their cross beside them */
+  .pockets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
   /* Room for three lines, so the creature does not jump when the text changes */
@@ -594,16 +650,29 @@ button:disabled {
   }
 
   .pocket {
-    flex: 1 1 0;
-    min-width: min-content;
-    max-width: 110px;
-    height: 46px;
+    min-width: 0;
+    height: 44px;
     padding: 0 4px;
     font-size: 17px;
   }
 
+  .pocket:has(.cross) {
+    padding-right: 34px;
+  }
+
   .pocket small {
     font-size: 13px;
+  }
+
+  .cross {
+    inset: 0 7px 0 auto;
+    margin: auto;
+  }
+
+  .asking .cross {
+    background: var(--paper);
+    outline: none;
+    stroke: var(--accent);
   }
 
   .settings-button {

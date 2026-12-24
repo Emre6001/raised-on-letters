@@ -9,6 +9,8 @@ export type LetterOptions = {
   look?: 'scrap' | 'old' | undefined;
   onTear(piece: string): void;
   onLocked(): void;
+  /** A gap was pressed: this piece should come back. */
+  onPutBack(piece: string): void;
   /** What tearing the marked piece would bring, shown beside the finger. */
   preview(piece: string): string;
 };
@@ -32,6 +34,8 @@ export type LetterView = {
   ): Promise<number>;
   /** The paper vanishes into the target. With `spitBack` it comes out again. */
   swallowInto(target: () => [number, number], spitBack?: () => Promise<void>): Promise<void>;
+  /** The letters of a piece that was put back drop into place. */
+  settle(piece: string): void;
   /** Shakes copies of a piece as a hint. */
   wiggle(piece: string, all: boolean): void;
   focus(): void;
@@ -156,11 +160,14 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
 
   function finish() {
     const piece = selected();
+    const at = selection ?? cursor;
+    const gap = lettersIn(at.word)[at.to]?.closest<HTMLElement>('.hole');
     selection = null;
     dragging = false;
     marked = '';
     clearMarks();
-    o.onTear(piece);
+    if (piece.length < 2 && gap?.dataset.piece) o.onPutBack(gap.dataset.piece);
+    else o.onTear(piece);
   }
 
   board.addEventListener('pointerdown', (e) => {
@@ -357,6 +364,20 @@ export function createLetter(host: HTMLElement, o: LetterOptions): LetterView {
         { duration: calm ? 1 : 620, easing: 'ease-out' },
       ).finished;
       sound.thud();
+    },
+    settle(piece) {
+      if (calm) return;
+      copiesOf(piece).forEach((letters, i) => {
+        for (const c of letters)
+          c.animate(
+            [
+              { transform: 'translateY(-34px)', color: 'var(--accent)', opacity: 0 },
+              { transform: 'translateY(4px)', color: 'var(--accent)', opacity: 1, offset: 0.7 },
+              { transform: 'none', color: 'var(--accent)' },
+            ],
+            { duration: 420, delay: Math.min(i, 5) * 60, fill: 'backwards', easing: 'ease-in' },
+          );
+      });
     },
     wiggle(piece, all) {
       const copies = copiesOf(piece);

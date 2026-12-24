@@ -103,6 +103,7 @@ The creature waits in its bag until letter 2 is done. Then it climbs out and spe
 **Rules**
 - It remembers the pieces in its pockets and swallows each in one bite, anywhere they appear. Everything else costs one bite per letter.
 - Finish before dawn, measured in bites. Each piece shows how many bites it saves, also while dragging.
+- A piece can be put back: press it, its ×, or its gap in the letter. When every pocket is full and it is still too slow, the message says so and the × pulses, until the player has put one piece back.
 - On a sealed letter nothing can be torn. Failing sends the player back to the practice letter to swap pieces. There the bar and the savings now count for the sealed letter, and the creature wakes when its pieces are good enough for it. It does not eat the practice letter twice.
 - Failing is gentle: it yawns, falls asleep, and wakes with a jump once the pieces are good enough.
 - The word "tokens" appears only after the player has passed the sealed letter.

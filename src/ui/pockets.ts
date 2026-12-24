@@ -1,20 +1,33 @@
-/** The pieces it remembers. Pressing one makes the creature spit it out. */
+/** The pieces it remembers. Pressing one puts it back. */
 export type Pocket = { piece: string; saves: number };
 
 /** Below this a pocket is drawn worn, because something else would serve better. */
 const WORTH_KEEPING = 3;
 
-export function createPockets(host: HTMLElement, onSpit: (piece: string) => void) {
+export type PocketOptions = {
+  /** Can be pressed right now. */
+  usable: boolean;
+  /** This letter does not allow swapping at all. */
+  locked: boolean;
+  /** The savings count for another letter than the one on the desk. */
+  elsewhere: boolean;
+  /** Draws the eye to the crosses. */
+  asking: boolean;
+};
+
+const CROSS =
+  '<svg class="cross" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/></svg>';
+
+export function createPockets(host: HTMLElement, onPutBack: (piece: string) => void) {
   const row = document.createElement('div');
   row.className = 'pockets';
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', 'Pieces it remembers');
   host.append(row);
   return {
-    /** `elsewhere`: the savings count for another letter than the one on the desk. */
-    show(held: readonly Pocket[], room: number, usable: boolean, elsewhere = false) {
+    show(held: readonly Pocket[], room: number, o: PocketOptions) {
       const focused = [...row.children].indexOf(document.activeElement as Element);
-      const useless = elsewhere ? 'no use there' : 'no use here';
+      const useless = o.elsewhere ? 'no use there' : 'no use here';
       row.textContent = '';
       for (let i = 0; i < Math.max(room, held.length); i++) {
         const pocket = held[i];
@@ -29,13 +42,15 @@ export function createPockets(host: HTMLElement, onSpit: (piece: string) => void
         button.type = 'button';
         button.className = 'pocket full';
         button.classList.toggle('weak', pocket.saves < WORTH_KEEPING);
-        button.disabled = !usable;
+        button.classList.toggle('asking', o.asking);
+        button.disabled = !o.usable;
         button.textContent = pocket.piece;
-        button.setAttribute('aria-label', `Spit out ${pocket.piece}, ${saves}`);
+        button.setAttribute('aria-label', `Put back ${pocket.piece}, ${saves}`);
         const note = document.createElement('small');
         note.textContent = saves;
         button.append(note);
-        button.addEventListener('click', () => onSpit(pocket.piece));
+        if (!o.locked) button.insertAdjacentHTML('beforeend', CROSS);
+        button.addEventListener('click', () => onPutBack(pocket.piece));
         row.append(button);
       }
       if (focused >= 0) {

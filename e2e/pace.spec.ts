@@ -45,7 +45,7 @@ test('an ordinary envelope opens quicker once the player knows how it goes', asy
   const eat = page.getByRole('button', { name: 'Let it eat' });
   await expect(eat).toBeEnabled({ timeout: 15_000 });
   await tearByDragging(page, 'ing', hasTouch);
-  await expect(page.getByRole('button', { name: /^Spit out ing/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Put back ing/ })).toBeEnabled();
   await eat.click();
   await page.locator('.envelope').waitFor({ timeout: 15_000 });
   await page.waitForTimeout(700);

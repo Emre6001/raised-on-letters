@@ -92,6 +92,48 @@ test('long words pass practice but fail the wax letter, then can be put right', 
   await heard(page).toContain('This time it read the sealed letter');
 });
 
+test('a poor piece shows how it can be put back', async ({ page, hasTouch }) => {
+  await open(page);
+  await scrap(page, hasTouch);
+  const hands = byHand(page, hasTouch);
+  await next(page, hands, 'The king is singing');
+  const cross = page.locator('.pocket .cross');
+  const asking = page.locator('.pocket.asking');
+
+  // Full and still too slow: the piece keeps asking until it has been put back once
+  await hands.tear('king');
+  await expect(message(page)).toHaveText('"king" was only there once. Press × to put it back.');
+  await expect(cross).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(asking).toHaveCount(1);
+  await cross.click();
+  await expect(pocket(page, 'king')).toHaveCount(0);
+  await expect(page.locator('.hole')).toHaveCount(0);
+  await expect(message(page)).toHaveText('"king" is back in the letter. Tear off another piece.');
+
+  // From now on it is known, and pressing the gap does the same
+  await hands.tear('king');
+  await expect(cross).toBeVisible();
+  await expect(asking).toHaveCount(0);
+  await page.locator('.hole').click();
+  await expect(pocket(page, 'king')).toHaveCount(0);
+
+  // A piece that is good enough is not talked about
+  await hands.tear('ing');
+  await expect(message(page)).toHaveText('"ing" came loose in 6 places.');
+  await hands.eat();
+
+  // This letter has no "ing" to go back to
+  await next(page, hands, 'The boatkeeper');
+  await hands.drop('ing');
+  await expect(message(page)).toHaveText('It forgot "ing". Tear off another piece.');
+  for (const piece of GOOD) await hands.tear(piece);
+  await hands.eat();
+  await next(page, hands, 'The beekeeper');
+  await expect(page.locator('.pocket.full')).toHaveCount(3);
+  await expect(cross).toHaveCount(0);
+});
+
 test('hints alone lead to a pass', async ({ page, hasTouch }) => {
   test.setTimeout(45_000);
   await open(page);
@@ -103,7 +145,7 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
       for (let press = 0; press < 3; press++) await hint(page).click();
       const said = (await message(page).textContent()) ?? '';
       if (said.includes('look good')) break;
-      const [, drop] = /Spit out "(.+?)"/.exec(said) ?? [];
+      const [, drop] = /Put back "(.+?)"/.exec(said) ?? [];
       const [, tear] = /tear(?:ing)? "(.+?)"/.exec(said) ?? [];
       expect(tear, said).toBeTruthy();
       if (drop) await hands.drop(drop);
@@ -135,6 +177,34 @@ test('the next envelope comes while the last message can still be read', async (
   await expect(message(page)).toContainText('Another lost letter');
 });
 
+test('both buttons stay side by side at every width, also with the longest words', async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(hasTouch, 'It sets its own widths');
+  test.setTimeout(45_000);
+  await open(page);
+  await scrap(page, hasTouch);
+  const hands = byHand(page, hasTouch);
+  await upToPractice(page, hands);
+  for (const piece of TRAP) await hands.tear(piece);
+  const sideBySide = async (name: string) => {
+    for (const width of [375, 600, 820, 900, 1000, 1120, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      const main = await page.getByRole('button', { name }).boundingBox();
+      const other = await hint(page).boundingBox();
+      expect(Math.abs((main?.y ?? 0) - (other?.y ?? 99)), `${name} at ${width}`).toBeLessThan(3);
+      expect(await sidewaysScroll(page), `${name} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  };
+  await sideBySide('Let it eat');
+  await hands.eat();
+  await next(page, hands, 'The beekeeper');
+  await hands.eat();
+  await expect(page.getByRole('button', { name: 'Try the sealed letter' })).toBeVisible();
+  await sideBySide('Try the sealed letter');
+});
+
 test('pressing twice, or tearing while it eats, changes nothing', async ({ page, hasTouch }) => {
   const errors = await open(page);
   await scrap(page, hasTouch);
@@ -151,7 +221,7 @@ test('pressing twice, or tearing while it eats, changes nothing', async ({ page,
   await tearByDragging(page, 'king', hasTouch).catch(() => {});
   await next(page, hands, 'The boatkeeper');
   await expect(pocket(page, 'ing')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: /^Spit out/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Put back/ })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

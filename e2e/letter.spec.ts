@@ -1,7 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { drag, lettersOf, middle, sidewaysScroll, watchErrors } from './helpers';
 
-type Bench = { tears: string[]; locked: number; opened: number; view: object | null };
+type Bench = {
+  tears: string[];
+  putBack: string[];
+  locked: number;
+  opened: number;
+  view: object | null;
+};
 declare const bench: Bench;
 
 const open = async (page: Page, query: string) => {
@@ -112,6 +118,26 @@ test.describe('tearing', () => {
     await expect(page.locator('.tag')).toHaveText('ing ×6, saves 12');
     await page.keyboard.press('Enter');
     expect(await page.evaluate(() => bench.tears)).toEqual(['ing']);
+  });
+
+  test('pressing a gap puts its piece back, a drag across it still tears', async ({
+    page,
+    hasTouch,
+  }) => {
+    await open(page, 'letter=king&torn=king');
+    const gap = page.locator('.hole .ch');
+    await (await drag(page, await middle(gap.nth(1)), await middle(gap.nth(1)), hasTouch))();
+    expect(await page.evaluate(() => [bench.putBack, bench.tears])).toEqual([['king'], []]);
+    await (await drag(page, await middle(gap.nth(1)), await middle(gap.nth(3)), hasTouch))();
+    expect(await page.evaluate(() => [bench.putBack, bench.tears])).toEqual([['king'], ['ing']]);
+  });
+
+  test('Enter on a gap puts its piece back', async ({ page }) => {
+    await open(page, 'letter=king&torn=king');
+    await page.keyboard.press('Tab');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => [bench.putBack, bench.tears])).toEqual([['king'], []]);
   });
 
   test('a screen reader finds the letter as normal text', async ({ page }) => {

@@ -16,6 +16,7 @@ game.append(desk);
 
 const bench = {
   tears: [] as string[],
+  putBack: [] as string[],
   locked: 0,
   opened: 0,
   view: null as LetterView | null,
@@ -31,7 +32,9 @@ bench.view = createLetter(desk, {
   mark: letter.locked ? 'Do not tear' : undefined,
   onTear: (piece) => bench.tears.push(piece),
   onLocked: () => bench.locked++,
+  onPutBack: (piece) => bench.putBack.push(piece),
   preview: (piece) =>
     `${piece} ×${findAll(letter.text, piece).length}, saves ${cost(letter.text, []) - cost(letter.text, [piece])}`,
 });
 bench.view.setLocked(letter.locked);
+bench.view.show(query.getAll('torn'));
