@@ -92,10 +92,11 @@ Each place is a corpus. Feeding from a place changes the creature's vocabulary a
 |---|---|---|
 | 0. `lighthouse` | - | It nibbles l, i, g. Tearing gives it a bigger bite |
 | 1. *The king is singing and bringing a ring.* | 1 | One small piece can sit in many words. `king` saves 3 bites, `ing` saves 12 |
-| 2. *The boatkeeper keeps the boathouse...* | 3 | Pieces combine to build words |
-| 3. The lighthouse letter | 6 | Choosing under a limit |
-| 4. The sealed letter | same 6 | It must read new words without help. This is the real test |
-| 5. The island letter | same 6 | Pieces from one language hardly fit another |
+| 2. *The boatkeeper keeps the boathouse...* | 4, one holds `ing` | Pieces combine to build words. This is the practice for the sealed letter |
+| 3. The sealed letter | same 4 | It must read new words without help. This is the real test |
+| 4. The island letter | same 4 | Pieces from one language hardly fit another |
+
+There was a longer practice letter with six pockets between 2 and 3. It was removed on 2026-12-24, because a beginner found the night too long.
 
 The creature waits in its bag until letter 2 is done. Then it climbs out and speaks its first words, taken from the note about it.
 
@@ -117,27 +118,20 @@ The creature waits in its bag until letter 2 is done. Then it climbs out and spe
 
 **The trap, checked by simulation**
 
-| Strategy | First letter | Second, unseen letter |
+| Pieces, next to `ing` | Practice letter, limit 36 | Sealed letter, limit 60 |
 |---|---|---|
-| Grab whole long words | **53 bites**, looks brilliant | 78 bites, fails |
-| Reusable parts (`the light house keep ing er`) | 62 bites | **55 bites**, passes |
+| Long words (`boatkeeper housekeeper houseboat`) | 34 bites, passes | 67 bites, fails |
+| Reusable parts (`boat house keep`) | 28 bites, passes | **44 bites**, passes |
 
-The sealed letter's limit is 74 and the boat letter's is 32 (changed on 2026-12-24 after a beginner needed three or four tries). Simulated players, each choosing pieces that look good on the practice letter, passed the sealed letter like this on the first try:
-
-| The player | Old limit, 62 | New limit, 74 |
-|---|---|---|
-| Keeps the good pieces from the boat letter | 49 to 75% | 93 to 100% |
-| Starts again with new pieces | 0 to 1% | 74 to 91% |
-
-Whole long words need 78 bites, so they still fail.
+No word of the sealed letter longer than three letters is in the practice letter. Simulated players, who only look at what the practice letter shows them, pass the sealed letter on the first try about half the time when they choose carefully, a third of the time when they do not, and almost never when they like whole words. After a failure the game shows which pieces are no use there, and the creature wakes only when its pieces are good enough, so the second try should work.
 
 **Why it is sealed:** in the first version players could swap in words from the letter in front of them and pass by memorizing. The author did exactly that, and then the island letter looked easier than it should.
 
-**The twist:** the island letter arrives. The creature that ate the last letter at under 3 bites a word now needs over 4, because its pieces hardly fit. It chokes on it. This happens to real languages in real models, and it makes the player want to solve the story.
+**The twist:** the island letter arrives. The creature that ate the last letter at 3.4 bites a word (with good pieces) now needs 5.4, because its pieces hardly fit. It chokes on it. This happens to real languages in real models, and it makes the player want to solve the story.
 
-**Test letters used**
-1. *the lighthouse keeper is sleeping. keep the light burning in the lighthouse. the night boat is waiting and the keeper is still sleeping.*
-2. *keep looking. the housekeeper is lighting the nightlight and the boathouse is burning. the boatkeeper is waiting in the light.*
+**The two letters**
+1. Practice: *The boatkeeper keeps the boathouse. The housekeeper keeps the houseboat.*
+2. Sealed: *The beekeeper is keeping a lifeboat in the birdhouse. The bookkeeper is housekeeping.*
 
 **It passes if** new players tear a second letter without being asked, and can say why small pieces beat long words. If not, we change the action before building anything else.
 

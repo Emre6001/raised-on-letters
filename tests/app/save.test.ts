@@ -9,7 +9,7 @@ const memory = (first?: string) => {
   } as unknown as Storage;
 };
 const full: Save = {
-  version: 1,
+  version: 2,
   seed: 42,
   creature: {
     name: 'Mırıl',
@@ -68,6 +68,30 @@ test.each([true, false])(
     expect(kept).toEqual({ ...full, sound: { voices: on, effects: on, music: on } });
   },
 );
+
+// Night 1 had a letter more, between the boat letter and the sealed one
+test.each([
+  [2, 2],
+  [3, 3],
+  [4, 3],
+  [5, 4],
+])(
+  'an older save keeps its creature and its place in Night 1: letter %i becomes %i',
+  (was, now) => {
+    const old = { ...full, version: 1, letter: was, pieces: ['a', 'b', 'c', 'd', 'e', 'f'] };
+    const kept = load(memory(JSON.stringify(old)));
+    expect(kept).toEqual({
+      ...full,
+      letter: now,
+      pieces: was < 3 ? old.pieces : old.pieces.slice(0, 4),
+    });
+  },
+);
+
+test('an older save in Night 2 is not moved', () => {
+  const old = { ...full, version: 1, night: 2, letter: 3, pieces: ['a', 'b', 'c', 'd', 'e'] };
+  expect(load(memory(JSON.stringify(old)))).toEqual({ ...old, version: 2 });
+});
 
 test('blocked storage: load gives a fresh save, store returns false, nothing throws', () => {
   const blocked = {

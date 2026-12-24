@@ -8,7 +8,7 @@ Updated 2026-12-24.
 
 An independent review of the whole branch is done and its important findings are fixed. Small things left: a 300-letter word runs off the postcards on a phone; after Start again there is one extra "is waiting for you" page; a creature named `$&` shows as `{name}`; no automated test plays Night 1 without WebGL.
 
-**First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: fairer limits on the boat letter and the sealed letter, a retry that shows which pieces help, and less waiting. The part of a perfect Night 1 that is only watching went from 97 to 75 seconds, and one failed try adds about 15 seconds instead of 30. Not yet played by a beginner again.
+**First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: the long lighthouse letter is gone, the sealed letter is new, a retry shows which pieces help, and there is less waiting. A perfect Night 1 played by a script takes 64 seconds instead of 102, and one failed try adds 12 instead of 30. Not published yet, and not yet played by a beginner again.
 
 **Waiting for**
 - One more person who knows no NLP plays both nights without help. Can they say what they learned?
@@ -17,7 +17,7 @@ An independent review of the whole branch is done and its important findings are
 
 **Next:** Release 2 of the [roadmap](ROADMAP.md): Night 3 (word neighbours) and Night 4 (scam sorting). It needs its own plan.
 
-**Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
+**Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. It still shows the long lighthouse letter, which is no longer in the game, so that scene has to be recorded again. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
 **Good to know**
 - Night 2: rules in `src/rules/night2.ts`, scene in `src/scenes/night2.ts`, sea and pier in `src/scenes/harbour.ts`, ropes in `src/ui/rope.ts` and `src/ui/tying.ts`, texts in `content/night2.json`.

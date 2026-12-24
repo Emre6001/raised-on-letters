@@ -61,7 +61,7 @@ export type N1Result = { state: N1State; events: N1Event[] };
 export const LETTERS: readonly Letter[] = content.letters;
 
 const at = (id: string) => LETTERS.findIndex((l) => l.id === id);
-const LIGHTHOUSE = at('lighthouse');
+const PRACTICE = at('boat');
 const WAX = LETTERS[at('wax')] as Letter;
 
 export const letterOf = (s: N1State): Letter => LETTERS[s.index] as Letter;
@@ -79,7 +79,7 @@ export const start = (): N1State => ({
 });
 
 /** Whether it has left the mail bag by the time this letter arrives. */
-export const isOut = (index: number) => index > at('boat');
+export const isOut = (index: number) => index > PRACTICE;
 
 /** The state in which a letter first arrives, for a player who comes back later. */
 export const resume = (index: number, pieces: readonly string[]): N1State =>
@@ -142,7 +142,7 @@ function eat(s: N1State): N1Result {
     if (id !== 'wax') return { state: { ...s, asleep: true }, events };
     // Nothing on the wax letter can be changed, so it goes back to where pieces can be swapped.
     return {
-      state: { ...s, index: LIGHTHOUSE, asleep: true, sentBack: true },
+      state: { ...s, index: PRACTICE, asleep: true, sentBack: true },
       events: [...events, { type: 'nextLetter' }],
     };
   }
@@ -217,7 +217,7 @@ export function hint(s: N1State): { drop: string | null; tear: string } | null {
   if (s.phase !== 'reading' || letter.locked) return null;
 
   // On the practice letter the hint also thinks of the wax letter, or it would teach the trap.
-  const ahead = letter.id === 'lighthouse';
+  const ahead = letter.id === 'boat';
   if (inTime(s) && (!ahead || cost(WAX.text, s.pieces) <= (WAX.limit as number))) return null;
 
   const texts = ahead ? `${letter.text} ${WAX.text}` : letter.text;

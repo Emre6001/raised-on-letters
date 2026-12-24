@@ -88,8 +88,7 @@ test('coming back after each letter finds the same letter, creature and pieces',
   await comeBack(page);
   await next(page, hands, 'The boatkeeper');
   expect((await saved(page)).pieces).toEqual(['ing']);
-  await hands.drop('ing');
-  for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
+  for (const piece of GOOD) await hands.tear(piece);
   await hands.eat();
   await climbsOut(page);
   await expect(page.locator('.envelope')).toBeVisible();
@@ -99,15 +98,9 @@ test('coming back after each letter finds the same letter, creature and pieces',
   await page.reload();
   await expect(page.getByText('Quarrel is waiting for you.')).toBeVisible();
   await press(page, 'Continue');
-  await next(page, hands, 'The lighthouse keeper');
+  await next(page, hands, 'The beekeeper');
   expect(await saved(page)).toEqual(before);
-  for (const piece of GOOD.slice(3)) await hands.tear(piece);
-  await hands.eat();
-  await expect(page.locator('.envelope')).toBeVisible();
-
-  await comeBack(page);
-  await next(page, hands, 'housekeeper');
-  await expect(page.locator('.pocket.full')).toHaveCount(6);
+  await expect(page.locator('.pocket.full')).toHaveCount(4);
   await hands.eat();
   await expect(page.locator('.envelope')).toBeVisible();
   await comeBack(page);
@@ -160,10 +153,9 @@ test('Night 1 can be played again with the same creature', async ({ page, hasTou
   await hands.tear('ing');
   await hands.eat();
   await next(page, hands, 'The boatkeeper');
-  await hands.drop('ing');
-  for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
+  for (const piece of GOOD) await hands.tear(piece);
   await hands.eat();
-  await next(page, hands, 'The lighthouse keeper');
+  await next(page, hands, 'The beekeeper');
   expect((await saved(page)).creature?.name).toBe('Quarrel');
 });
 

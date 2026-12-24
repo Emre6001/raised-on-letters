@@ -40,8 +40,8 @@ for (const night of [1, 2] as const) {
 
 test('the programs read the letters of the game', () => {
   const joined = (night: 1 | 2) => read(file(night)).replace(/["()\s,]+/g, ' ');
-  const lighthouse = night1.letters.find((l) => l.id === 'lighthouse')?.text ?? 'missing';
-  expect(joined(1)).toContain(lighthouse);
+  const practice = night1.letters.find((l) => l.id === 'boat')?.text ?? 'missing';
+  expect(joined(1)).toContain(practice);
   const used = night2.diet.filter((letter) => joined(2).includes(letter.replace(/,/g, '')));
   expect(used.length).toBeGreaterThan(4);
 });

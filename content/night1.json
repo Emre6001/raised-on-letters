@@ -28,10 +28,10 @@
     {
       "id": "boat",
       "text": "The boatkeeper keeps the boathouse. The housekeeper keeps the houseboat.",
-      "pockets": 3,
-      "limit": 32,
+      "pockets": 4,
+      "limit": 36,
       "locked": false,
-      "say": "Now it can remember three pieces. Which three build the most words?",
+      "say": "Now it can remember three more. Pick pieces that can build new words too.",
       "mail": {
         "to": ["Harbour Office", "Boathouse Road"],
         "reason": "No such street",
@@ -42,26 +42,10 @@
       }
     },
     {
-      "id": "lighthouse",
-      "text": "The lighthouse keeper is sleeping. Keep the light burning in the lighthouse. The night boat is waiting and the keeper is still sleeping.",
-      "pockets": 6,
-      "limit": 66,
-      "locked": false,
-      "say": "Now it can remember six. Pick pieces that will help with the next letter too.",
-      "mail": {
-        "to": ["Whoever keeps", "the light"],
-        "reason": "No name given",
-        "year": 2026,
-        "wax": false,
-        "old": false,
-        "say": "This one is long. Cut it open."
-      }
-    },
-    {
       "id": "wax",
-      "text": "Keep looking. The housekeeper is lighting the nightlight and the boathouse is burning. The boatkeeper is waiting in the light.",
-      "pockets": 6,
-      "limit": 74,
+      "text": "The beekeeper is keeping a lifeboat in the birdhouse. The bookkeeper is housekeeping.",
+      "pockets": 4,
+      "limit": 60,
       "locked": true,
       "say": "You cannot tear this one. Let it eat with the pieces it knows.",
       "mail": {
@@ -76,7 +60,7 @@
     {
       "id": "island",
       "text": "Broder. Nikten old, ombeen hosk. Lampen vindoven burn. Sisteren tolva sarn. Lumet.",
-      "pockets": 6,
+      "pockets": 4,
       "limit": null,
       "locked": true,
       "say": "This letter is not in English. Let it eat and see what happens.",
@@ -112,7 +96,6 @@
     "uselessThere": "{piece}, no use in the sealed letter",
     "king": "It ate the letter faster, because one small piece was in many words.",
     "climbed": "It climbed out of the bag. And it is trying to say something.",
-    "lighthouse": "Good. It must read the next letter by itself.",
     "passed": "It read a letter it had never seen. Its pieces are called tokens.",
     "passedAgain": "This time it read the sealed letter. Its pieces are called tokens.",
     "choked": "It cannot read this letter yet.",

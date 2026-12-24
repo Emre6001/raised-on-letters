@@ -2,14 +2,12 @@ import re
 from collections import Counter
 
 letter = (
-    "The lighthouse keeper is sleeping. "
-    "Keep the light burning in the lighthouse. "
-    "The night boat is waiting "
-    "and the keeper is still sleeping."
+    "The boatkeeper keeps the boathouse. "
+    "The housekeeper keeps the houseboat."
 )
 words = [list(w) for w in re.findall("[a-z]+", letter.lower())]
 
-for step in range(12):
+for step in range(11):
     pairs = Counter(p for w in words for p in zip(w, w[1:]))
     (a, b), times = pairs.most_common(1)[0]
     print(f"{a} + {b} -> {a + b}  ({times} times)")

@@ -140,7 +140,7 @@ test.describe('tearing', () => {
 });
 
 test('never scrolls sideways', async ({ page }) => {
-  for (const query of ['letter=scrap', 'letter=lighthouse', 'letter=wax', 'letter=king&mail=1']) {
+  for (const query of ['letter=scrap', 'letter=boat', 'letter=wax', 'letter=king&mail=1']) {
     await open(page, query);
     await expect(page.locator('.sheet, .envelope').first()).toBeVisible();
     expect(await sidewaysScroll(page), query).toBeLessThanOrEqual(0);

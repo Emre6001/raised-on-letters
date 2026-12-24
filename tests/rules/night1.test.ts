@@ -14,8 +14,8 @@ import {
   start,
 } from '../../src/rules/night1';
 
-const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
-const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
+const GOOD = ['ing', 'boat', 'house', 'keep'];
+const TRAP = ['ing', 'boatkeeper', 'housekeeper', 'houseboat'];
 
 const waxLimit = LETTERS.find((l) => l.id === 'wax')?.limit as number;
 
@@ -38,18 +38,22 @@ const drop = (piece: string): N1Action => ({ type: 'drop', piece });
 const OPEN: N1Action = { type: 'open' };
 const EAT: N1Action = { type: 'eat' };
 
-/** Replace whatever it knows with exactly these pieces. */
+/** Swaps until it knows exactly these pieces. */
 const teach = (s: N1State, pieces: string[]) =>
-  run(s, ...s.pieces.map(drop), ...pieces.map(tear)).state;
+  run(
+    s,
+    ...s.pieces.filter((p) => !pieces.includes(p)).map(drop),
+    ...pieces.filter((p) => !s.pieces.includes(p)).map(tear),
+  ).state;
 
 function reach(id: string, pieces: string[] = GOOD): N1State {
   let s = run(start(), tear('light')).state;
   const plan: Record<string, string[]> = {
     king: ['ing'],
-    boat: ['boat', 'house', 'keep'],
-    lighthouse: pieces,
+    boat: pieces,
   };
-  while (letter(s)?.id !== id) {
+  for (let tries = 0; letter(s)?.id !== id; tries++) {
+    if (tries > 9) throw new Error(`Cannot reach ${id}`);
     s = run(s, OPEN).state;
     const want = plan[letter(s)?.id ?? ''];
     if (want) s = teach(s, want);
@@ -92,34 +96,44 @@ describe('king', () => {
   });
 });
 
-test('boat: small shared pieces pass, long words fail', () => {
-  const good = teach(reach('boat'), ['boat', 'house', 'keep']);
-  expect(bites(good)).toBe(28);
-  expect(types(run(good, EAT).events)).toContain('climbedOut');
-  const long = teach(reach('boat'), ['boatkeeper', 'housekeeper', 'houseboat']);
-  expect(bites(long)).toBe(34);
-  expect(types(run(long, EAT).events)).toContain('dawn');
+test('boat: small parts are quicker, but long words pass too', () => {
+  const good = teach(reach('boat'), GOOD);
+  const trap = teach(reach('boat'), TRAP);
+  expect([bites(good), bites(trap)]).toEqual([28, 34]);
+  for (const s of [good, trap]) {
+    expect(types(run(s, EAT).events)).toContain('climbedOut');
+    expect(letter(run(s, EAT).state)?.id).toBe('wax');
+  }
 });
 
-test('lighthouse: the trap looks better than the good set, and both pass', () => {
-  const good = teach(reach('lighthouse'), GOOD);
-  const trap = teach(reach('lighthouse'), TRAP);
-  expect([bites(good), bites(trap)]).toEqual([61, 53]);
-  for (const s of [good, trap]) expect(types(run(s, EAT).events)).toContain('ate');
+test('boat: what it learned from the king letter stays, with room for three more', () => {
+  const s = run(reach('boat'), tear('boat'), tear('house'), tear('keep')).state;
+  expect(s.pieces).toEqual(GOOD);
+  expect(run(s, tear('the')).events).toEqual([{ type: 'refused', reason: 'full' }]);
+});
+
+test('the wax letter has no longer word that was in the practice letter', () => {
+  const words = (id: string) =>
+    (
+      LETTERS.find((l) => l.id === id)
+        ?.text.toLowerCase()
+        .match(/[a-z]+/g) ?? []
+    ).filter((w) => w.length > 3);
+  expect(words('wax').filter((w) => words('boat').includes(w))).toEqual([]);
 });
 
 test('wax: the good set passes', () => {
   const s = reach('wax');
-  expect(bites(s)).toBe(51);
+  expect(bites(s)).toBe(44);
   expect(letter(run(s, EAT).state)?.id).toBe('island');
 });
 
-test('wax: the trap fails and sends it back to the lighthouse letter, asleep', () => {
+test('wax: the trap fails and sends it back to the practice letter, asleep', () => {
   const s = reach('wax', TRAP);
-  expect(bites(s)).toBe(78);
+  expect(bites(s)).toBe(67);
   const { state, events } = run(s, EAT);
   expect(types(events)).toEqual(['dawn', 'fellAsleep', 'nextLetter']);
-  expect(letter(state)?.id).toBe('lighthouse');
+  expect(letter(state)?.id).toBe('boat');
   expect(state).toMatchObject({ asleep: true, phase: 'reading', pieces: TRAP });
 });
 
@@ -129,22 +143,15 @@ describe('after the wax letter fails', () => {
   test('the numbers count for the wax letter, so the next try is not a guess', () => {
     const s = back();
     expect(goalOf(s).id).toBe('wax');
-    expect(savings(s, 'sleeping')).toBe(0);
+    expect(savings(s, 'boatkeeper')).toBe(0);
     expect(savings(s, 'keep')).toBeGreaterThan(0);
-    expect(goalOf(reach('lighthouse')).id).toBe('lighthouse');
+    expect(goalOf(reach('boat')).id).toBe('boat');
   });
 
   test('it wakes only when its pieces are good enough for the wax letter', () => {
-    const spat = run(back(), drop('sleeping'));
+    const spat = run(back(), drop('boatkeeper'));
     expect(spat.state.asleep).toBe(true);
-    const woken = run(
-      spat.state,
-      tear('house'),
-      drop('lighthouse'),
-      tear('light'),
-      drop('keeper'),
-      tear('keep'),
-    );
+    const woken = run(spat.state, tear('keep'), drop('houseboat'), tear('boat'));
     expect(types(woken.events)).toContain('wokeUp');
     expect(woken.state.asleep).toBe(false);
   });
@@ -158,12 +165,12 @@ describe('after the wax letter fails', () => {
   });
 });
 
-test('a few letters more or less do not decide the boat letter or the wax letter', () => {
-  const boat = teach(reach('boat'), ['the', 'boat', 'house']);
-  expect(types(run(boat, EAT).events)).toContain('ate');
-  // Half good, half whole words
-  const mixed = reach('wax', ['lighthouse', 'keeper', 'the', 'ing', 'night', 'boat']);
-  expect(types(run(mixed, EAT).events)).toContain('ate');
+test('good enough is good enough: the wax letter does not ask for the best pieces', () => {
+  const passes = (pieces: string[]) => types(run(reach('wax', pieces), EAT).events).includes('ate');
+  expect(passes(['ing', 'the', 'boat', 'house'])).toBe(true);
+  expect(passes(['the', 'boat', 'house', 'keep'])).toBe(true);
+  expect(passes(['ing', 'keep', 'housekeeper', 'boat'])).toBe(true);
+  expect(passes(['the', 'boatkeeper', 'housekeeper', 'houseboat'])).toBe(false);
 });
 
 test('locked letters refuse tearing and swapping, each with its own reason', () => {
@@ -181,14 +188,14 @@ test('the island letter always chokes it, and the night ends', () => {
 });
 
 test('refusals each have their own reason and change nothing', () => {
-  const s = teach(reach('lighthouse'), GOOD);
+  const s = teach(reach('boat'), GOOD);
   const reason = (state: N1State, action: N1Action) => {
     const next = run(state, action);
     expect(next.state).toEqual(state);
     const [first] = next.events;
     return first?.type === 'refused' ? first.reason : null;
   };
-  expect(reason(s, tear('still'))).toBe('full');
+  expect(reason(s, tear('keeps'))).toBe('full');
   expect(reason(s, tear('boat'))).toBe('known');
   expect(reason(s, tear('t'))).toBe('short');
   expect(reason(s, tear('zebra'))).toBe('absent');
@@ -229,7 +236,7 @@ function followHints(s: N1State): N1State {
 }
 
 test('following hints from any starting pieces passes every letter', () => {
-  for (const id of ['king', 'boat', 'lighthouse'])
+  for (const id of ['king', 'boat'])
     for (let seed = 0; seed < 25; seed++) {
       const rng = seeded(seed);
       const fresh = reach(id);
@@ -238,7 +245,7 @@ test('following hints from any starting pieces passes every letter', () => {
       const pieces = Array.from({ length: l?.pockets ?? 0 }, () => all[(rng() * all.length) | 0]);
       let s = followHints(teach(fresh, pieces as string[]));
       expect(bites(s)).toBeLessThanOrEqual(l?.limit ?? 0);
-      if (id !== 'lighthouse') continue;
+      if (id !== 'boat') continue;
       s = run(s, EAT, OPEN).state; // the hint also thinks of the wax letter
       expect(bites(s), `seed ${seed}: ${s.pieces}`).toBeLessThanOrEqual(waxLimit);
     }
@@ -284,7 +291,7 @@ test('300 random sessions never break the rules', () => {
 test('coming back starts the same letter exactly as it first arrived', () => {
   let state = run(start(), tear('house'), { type: 'open' }, tear('ing')).state;
   const seen: number[] = [];
-  for (const pieces of [['ing'], ['boat', 'house', 'keep'], GOOD, GOOD]) {
+  for (const pieces of [['ing'], GOOD, GOOD]) {
     state = { ...state, pieces };
     state = run(state, { type: 'eat' }).state;
     if (state.phase !== 'mail') break;
@@ -292,7 +299,7 @@ test('coming back starts the same letter exactly as it first arrived', () => {
     seen.push(state.index);
     state = run(state, { type: 'open' }).state;
   }
-  expect(seen).toEqual([2, 3, 4, 5]);
+  expect(seen).toEqual([2, 3, 4]);
   expect(resume(0, [])).toEqual(start());
 });
 
@@ -301,7 +308,6 @@ test('it is out of the bag only after the boat letter', () => {
     ['scrap', false],
     ['king', false],
     ['boat', false],
-    ['lighthouse', true],
     ['wax', true],
     ['island', true],
   ]);

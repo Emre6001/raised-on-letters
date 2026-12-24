@@ -3,8 +3,9 @@ import type { Save } from '../src/app/save';
 import type { SavedCreature } from '../src/creature/creature';
 import { drag, tearByDragging, watchErrors } from './helpers';
 
-export const GOOD = ['boat', 'house', 'keep', 'the', 'light', 'ing'];
-export const TRAP = ['lighthouse', 'sleeping', 'burning', 'waiting', 'keeper', 'night'];
+/** It knows "ing" from the king letter. These three come from the boat letter. */
+export const GOOD = ['boat', 'house', 'keep'];
+export const TRAP = ['boatkeeper', 'housekeeper', 'houseboat'];
 
 export const QUARREL: SavedCreature = {
   name: 'Quarrel',
@@ -19,7 +20,7 @@ export const withQuarrel = (page: Page) =>
   page.addInitScript((creature) => {
     if (sessionStorage.begun) return;
     sessionStorage.begun = 'yes';
-    const save = { version: 1, seed: 5, creature, night: 1, letter: 0, pieces: [] };
+    const save = { version: 2, seed: 5, creature, night: 1, letter: 0, pieces: [] };
     const rest = { eaten: [creature.about], bestLine: '', calm: null };
     const sound = { voices: true, effects: true, music: true };
     localStorage['raised-on-letters'] = JSON.stringify({ ...save, ...rest, sound });
@@ -76,8 +77,7 @@ export const byHand = (page: Page, touch: boolean): Hands => ({
   open: () => page.locator('.envelope').click(),
   tear: async (piece) => {
     await tearByDragging(page, piece, touch);
-    if (piece !== 'lighthouse' || (await eat(page).isVisible()))
-      await expect(pocket(page, piece)).toBeEnabled();
+    await expect(pocket(page, piece)).toBeEnabled();
   },
   drop: async (piece) => {
     await pocket(page, piece).click();
@@ -152,24 +152,20 @@ export async function climbsOut(page: Page) {
   await expect(page.locator('.corner .says', { hasText: note })).toBeVisible();
 }
 
-export async function upToLighthouse(page: Page, hands: Hands, isQuarrel = true) {
+export async function upToPractice(page: Page, hands: Hands) {
   await next(page, hands, 'The king is singing');
   await hands.tear('ing');
   await hands.eat();
   await next(page, hands, 'The boatkeeper');
-  await hands.drop('ing');
-  for (const piece of GOOD.slice(0, 3)) await hands.tear(piece);
-  await hands.eat();
-  if (isQuarrel) await climbsOut(page);
-  await next(page, hands, 'The lighthouse keeper');
 }
 
 export async function toTheEnd(page: Page, hands: Hands, isQuarrel = true) {
-  await upToLighthouse(page, hands, isQuarrel);
-  for (const piece of GOOD.slice(3)) await hands.tear(piece);
+  await upToPractice(page, hands);
+  for (const piece of GOOD) await hands.tear(piece);
   await expect(page.getByText('tokens')).toHaveCount(0);
   await hands.eat();
-  await next(page, hands, 'housekeeper');
+  if (isQuarrel) await climbsOut(page);
+  await next(page, hands, 'The beekeeper');
   const wax = await message(page).textContent();
   await expect(page.locator('.mark')).toHaveText('Do not tear');
   await expect(page.getByText('tokens')).toHaveCount(0);
@@ -191,7 +187,7 @@ export async function atHarbour(page: Page, step = 0) {
       if (sessionStorage.begun === `harbour ${step}`) return;
       sessionStorage.begun = `harbour ${step}`;
       localStorage['raised-on-letters'] = JSON.stringify({
-        version: 1,
+        version: 2,
         seed: 5,
         creature: { ...creature, card: 'none', quirk: 'steady' },
         night: 2,

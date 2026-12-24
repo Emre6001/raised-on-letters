@@ -15,7 +15,7 @@ import {
   scrap,
   TRAP,
   toTheEnd,
-  upToLighthouse,
+  upToPractice,
   withQuarrel,
 } from './hands';
 import { sidewaysScroll, tearByDragging } from './helpers';
@@ -60,25 +60,26 @@ test('long words pass practice but fail the wax letter, then can be put right', 
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
-  await upToLighthouse(page, hands);
-  for (const piece of GOOD.slice(0, 3)) await hands.drop(piece);
+  await upToPractice(page, hands);
   for (const piece of TRAP) await hands.tear(piece);
   await hands.eat();
-  await next(page, hands, 'housekeeper');
+  await climbsOut(page);
+  await next(page, hands, 'The beekeeper');
   await hands.eat();
 
   // Back at the practice letter, the numbers count for the sealed one
   const retry = page.getByRole('button', { name: 'Try the sealed letter' });
   await expect(message(page)).toContainText('count for the sealed letter');
-  await expect(letter(page, 'The lighthouse keeper')).toBeAttached();
-  await expect(page.locator('.night .count')).toContainText('78 bites, dawn comes after 74');
-  await expect(page.getByRole('button', { name: 'Spit out sleeping, no use there' })).toBeEnabled();
+  await expect(letter(page, 'The boatkeeper')).toBeAttached();
+  await expect(page.locator('.night .count')).toContainText('67 bites, dawn comes after 60');
+  await expect(pocket(page, 'boatkeeper')).toHaveAccessibleName(/no use there/);
+  await expect(pocket(page, 'ing')).toHaveAccessibleName(/saves 4/);
   await retry.click();
   await expect(message(page)).toContainText('asleep');
-  await hands.drop('sleeping');
-  await hands.tear('house');
-  await hands.drop('keeper');
+  await hands.drop('boatkeeper');
   await hands.tear('keep');
+  await hands.drop('houseboat');
+  await hands.tear('boat');
   await heard(page).toContain('awake again');
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
 
@@ -96,7 +97,7 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
-  for (const text of ['The king is singing', 'The boatkeeper', 'The lighthouse keeper']) {
+  for (const text of ['The king is singing', 'The boatkeeper']) {
     await next(page, hands, text);
     for (let i = 0; i < 12; i++) {
       for (let press = 0; press < 3; press++) await hint(page).click();
@@ -111,7 +112,7 @@ test('hints alone lead to a pass', async ({ page, hasTouch }) => {
     await hands.eat();
     if (text === 'The boatkeeper') await climbsOut(page);
   }
-  await next(page, hands, 'housekeeper');
+  await next(page, hands, 'The beekeeper');
   await hands.eat();
   await heard(page).toContain('tokens');
 });
@@ -154,18 +155,24 @@ test('pressing twice, or tearing while it eats, changes nothing', async ({ page,
   expect(errors).toEqual([]);
 });
 
-test('the longest letter with full pockets fits a small screen', async ({ page, hasTouch }) => {
+test('letters with full pockets fit a small screen', async ({ page, hasTouch }) => {
   test.setTimeout(45_000);
   await page.setViewportSize(hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 510 });
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
-  await upToLighthouse(page, hands);
+  const fits = async () => {
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await expect(eat(page)).toBeInViewport({ ratio: 1 });
+    await expect(message(page)).toBeInViewport({ ratio: 1 });
+  };
+  await upToPractice(page, hands);
+  for (const piece of GOOD) await hands.tear(piece);
+  await fits();
+  await hands.eat();
+  await next(page, hands, 'The beekeeper');
   await expect(page.locator('.bag')).toBeHidden();
-  for (const piece of GOOD.slice(3)) await hands.tear(piece);
-  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-  await expect(eat(page)).toBeInViewport({ ratio: 1 });
-  await expect(message(page)).toBeInViewport({ ratio: 1 });
+  await fits();
   // Nothing may push the desk out of place, not even the bag that slid away
   const pushed = await page.evaluate(() => {
     const game = document.querySelector('.game') as HTMLElement;

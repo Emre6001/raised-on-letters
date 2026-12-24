@@ -465,7 +465,7 @@ export async function runNight1(
       say(fromNote(about, quirk, rng));
     } else {
       const passedWax = failedWax ? text.passedAgain : text.passed;
-      room.message(id === 'king' ? text.king : id === 'wax' ? passedWax : text.lighthouse);
+      room.message(id === 'king' ? text.king : passedWax);
       talk();
     }
     // The wax letter earns the word the whole night was about, so nothing comes in between

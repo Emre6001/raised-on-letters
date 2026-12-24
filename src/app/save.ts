@@ -3,7 +3,7 @@ import { checkSaved, type SavedCreature } from '../creature/creature';
 import { isOut, LETTERS } from '../rules/night1';
 
 export type Save = {
-  version: 1;
+  version: 2;
   seed: number;
   creature: SavedCreature | null;
   night: 1 | 2 | 'done';
@@ -21,7 +21,7 @@ export type Save = {
 const KEY = 'raised-on-letters';
 
 export const fresh = (): Save => ({
-  version: 1,
+  version: 2,
   seed: Date.now() % 2 ** 31,
   creature: null,
   night: 1,
@@ -36,16 +36,28 @@ export const fresh = (): Save => ({
 const isTexts = (list: unknown): list is string[] =>
   Array.isArray(list) && list.every((t) => typeof t === 'string');
 
+/** Until version 2, Night 1 had one letter more after the boat letter, and six pockets. */
+function fromVersion1(s: Omit<Save, 'version'> & { version: number }): Save {
+  if (s.version !== 1) return s as Save;
+  const later = s.night === 1 && s.letter >= 3;
+  return {
+    ...s,
+    version: 2,
+    letter: later && s.letter > 3 ? s.letter - 1 : s.letter,
+    pieces: later && isTexts(s.pieces) ? s.pieces.slice(0, 4) : s.pieces,
+  };
+}
+
 /** A save is believed only when every part of it makes sense. */
 function check(saved: unknown): Save | null {
   if (typeof saved !== 'object' || !saved) return null;
   // Older saves had one switch for all sound
   const { muted, ...rest } = saved as Save & { muted?: boolean };
-  const s: Save = rest;
+  const s = fromVersion1(rest);
   if (typeof muted === 'boolean') s.sound ??= { voices: !muted, effects: !muted, music: !muted };
   const creature = checkSaved(s.creature);
   const sane =
-    s.version === 1 &&
+    s.version === 2 &&
     Number.isFinite(s.seed) &&
     [1, 2, 'done'].includes(s.night) &&
     Number.isInteger(s.letter) &&
