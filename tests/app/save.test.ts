@@ -59,16 +59,6 @@ test.each([
   JSON.stringify({ ...full, creature: null, letter: 0, night: 2 }),
 ])('damaged save starts fresh: %s', (saved) => isFresh(load(memory(saved))));
 
-test.each([true, false])(
-  'a save from before there were three switches is kept, muted: %s',
-  (muted) => {
-    const { sound: _, ...rest } = full;
-    const on = !muted;
-    const kept = load(memory(JSON.stringify({ ...rest, muted })));
-    expect(kept).toEqual({ ...full, sound: { voices: on, effects: on, music: on } });
-  },
-);
-
 // Night 1 had a letter more, between the boat letter and the sealed one
 test.each([
   [2, 2],

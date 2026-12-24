@@ -14,6 +14,11 @@ export async function showHabit(
 ): Promise<void> {
   const [mx, my] = puppet.mouthAt();
   const look = (dx: number, dy: number) => puppet.lookAt(mx + dx, my + dy);
+  let word: string | undefined;
+  const again = () => {
+    word = say(word);
+    puppet.bounce('gulp');
+  };
   const steps: Record<Quirk, [number, () => void][]> = {
     // Chews slowly and nods
     steady: [
@@ -76,19 +81,12 @@ export async function showHabit(
       ],
     ],
     // One word, three times, the same way
-    repeater: [],
+    repeater: [
+      [720, again],
+      [720, again],
+      [720, again],
+    ],
   };
-  if (quirk === 'repeater') {
-    let word: string | undefined;
-    for (let i = 0; i < 3; i++)
-      steps.repeater.push([
-        720,
-        () => {
-          word = say(word);
-          puppet.bounce('gulp');
-        },
-      ]);
-  }
   for (const [ms, act] of steps[quirk]) {
     if (stale()) return;
     act();

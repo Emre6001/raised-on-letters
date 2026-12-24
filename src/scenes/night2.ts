@@ -269,6 +269,16 @@ export async function runNight2(o: Night2): Promise<void> {
     const left = new Promise<void>((done) => {
       leave = done;
     });
+    /** What the page says about what it wrote. */
+    const verdict = (good: boolean, stopped: boolean, written: string[]) => {
+      const values = { score: state.score ?? 0, needed: content.needed };
+      if (!fresh) return fill(good ? text.eatenAll : text.eatenSome, values);
+      if (good) return fill(text.freshPassed, values);
+      if (stopped) return text.freshStops;
+      if (written.length === holes.length && new Set(written).size === 1)
+        return fill(text.freshSame, { word: written[0] ?? '' });
+      return fill(text.freshSome, values);
+    };
     /** The way on is there exactly as long as the letter is solved. */
     const offerNext = () => {
       writeButton.classList.toggle('main', !state.passed);
@@ -359,23 +369,10 @@ export async function runNight2(o: Night2): Promise<void> {
         const word = state.filled[i] ?? '';
         if (word) letter.write(i, word, word === answer ? 'right' : 'wrong');
       });
-      const score = state.score ?? 0;
-      const values = { score, needed: content.needed };
-      const good = fresh ? state.passed : score === holes.length;
+      const good = fresh ? state.passed : state.score === holes.length;
       const written = state.filled.filter(Boolean);
-      const same = written.length === holes.length && new Set(written).size === 1;
       const stopped = events.filter((e) => e.type === 'deadStop').length === holes.length;
-      room.message(
-        good
-          ? fill(fresh ? text.freshPassed : text.eatenAll, values)
-          : !fresh
-            ? fill(text.eatenSome, values)
-            : stopped
-              ? text.freshStops
-              : same
-                ? fill(text.freshSame, { word: written[0] ?? '' })
-                : fill(text.freshSome, values),
-      );
+      room.message(verdict(good, stopped, written));
       puppet.setMood(good ? 'proud' : stopped ? 'startled' : 'awake');
       if (good) {
         sound.tune(fresh ? 4 : 3);

@@ -28,7 +28,6 @@ import { choose, darken, showStart } from './opening';
 import { fresh, load, type Save, store } from './save';
 import { showStamp } from './stamp';
 
-/** The whole game: where the player is, what happens next, and what is kept. */
 /** The letter from the island, which nobody could read in Night 1. */
 function oldLetter(): HTMLElement | null {
   const mail = LETTERS.find((l) => l.mail?.old)?.mail;
@@ -38,6 +37,7 @@ function oldLetter(): HTMLElement | null {
   return picture;
 }
 
+/** The whole game: where the player is, what happens next, and what is kept. */
 export async function play(root: HTMLElement, storage: Storage | null): Promise<never> {
   let save = load(storage);
   let kept = true;

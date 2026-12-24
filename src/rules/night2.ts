@@ -84,7 +84,7 @@ export const seen = (first: string, second: string): number =>
   options(harbour, [first.toLowerCase()], 1).find((o) => o.word === second)?.count ?? 0;
 
 /** The words in front of a hole, with what it wrote itself in the holes before. */
-export function wordsBefore(s: N2State, hole: number): string[] {
+export function wordsBefore(s: Pick<N2State, 'step' | 'filled'>, hole: number): string[] {
   const holes = holesOf(s);
   const before = [...(holes[hole]?.before ?? [])];
   holes.slice(0, hole).forEach(({ at }, i) => {
@@ -130,7 +130,11 @@ export function startNight2(o: {
   return enter(s, step);
 }
 
-function repair(s: N2State): { filled: string[]; score: number; events: N2Event[] } {
+function repair(s: Pick<N2State, 'step' | 'memory'>): {
+  filled: string[];
+  score: number;
+  events: N2Event[];
+} {
   const events: N2Event[] = [];
   const holes = holesOf(s);
   let now = { ...s, filled: holes.map(() => '') };
@@ -154,7 +158,7 @@ function repair(s: N2State): { filled: string[]; score: number; events: N2Event[
 function best(d: Dials): number {
   let [memory, top] = [d.memory[0], -1];
   for (let m = d.memory[0]; m <= d.memory[1]; m++) {
-    const { score } = repair({ step: 'fresh', memory: m, filled: [] } as unknown as N2State);
+    const { score } = repair({ step: 'fresh', memory: m });
     if (score > top) [memory, top] = [m, score];
   }
   return memory;

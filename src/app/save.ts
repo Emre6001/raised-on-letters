@@ -51,10 +51,7 @@ function fromVersion1(s: Omit<Save, 'version'> & { version: number }): Save {
 /** A save is believed only when every part of it makes sense. */
 function check(saved: unknown): Save | null {
   if (typeof saved !== 'object' || !saved) return null;
-  // Older saves had one switch for all sound
-  const { muted, ...rest } = saved as Save & { muted?: boolean };
-  const s = fromVersion1(rest);
-  if (typeof muted === 'boolean') s.sound ??= { voices: !muted, effects: !muted, music: !muted };
+  const s = fromVersion1(saved as Save);
   const creature = checkSaved(s.creature);
   const sane =
     s.version === 2 &&
