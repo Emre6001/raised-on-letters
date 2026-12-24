@@ -1,10 +1,13 @@
 import { CHANNELS, type Switches } from '../audio/sound';
 import { checkSaved, type SavedCreature } from '../creature/creature';
+import { DESK_ITEMS, type DeskItem } from '../rules/desk';
 import { isOut, LETTERS } from '../rules/night1';
 
-export type Night = 1 | 2 | 3 | 4;
+/** 5 is the customs desk, after all nights. */
+export type Night = 1 | 2 | 3 | 4 | 5;
+const NIGHTS: readonly number[] = [1, 2, 3, 4, 5];
 export type Save = {
-  version: 3;
+  version: 4;
   seed: number;
   creature: SavedCreature | null;
   /** The night being played, or the one that comes next. */
@@ -18,6 +21,8 @@ export type Save = {
   bestLine: string;
   /** The words of the old letter the player has found. */
   found: string[];
+  /** What the player has finished at the customs desk. */
+  desk: DeskItem[];
   /** Which of the three sound switches are on. */
   sound: Switches;
   /** Less motion. Null follows the device. */
@@ -27,7 +32,7 @@ export type Save = {
 const KEY = 'raised-on-letters';
 
 export const fresh = (): Save => ({
-  version: 3,
+  version: 4,
   seed: Date.now() % 2 ** 31,
   creature: null,
   night: 1,
@@ -37,6 +42,7 @@ export const fresh = (): Save => ({
   eaten: [],
   bestLine: '',
   found: [],
+  desk: [],
   sound: { voices: true, effects: true, music: true },
   calm: null,
 });
@@ -44,7 +50,7 @@ export const fresh = (): Save => ({
 const isTexts = (list: unknown): list is string[] =>
   Array.isArray(list) && list.every((t) => typeof t === 'string');
 
-type Older = Omit<Save, 'version' | 'night' | 'reached' | 'found'> & {
+type Older = Omit<Save, 'version' | 'night' | 'reached' | 'found' | 'desk'> & {
   version: number;
   night: Night | 'done';
 };
@@ -60,11 +66,15 @@ function fromVersion1(s: Older): Older {
   };
 }
 /** Until version 3 there were two nights, and `done` after them. */
+function fromVersion2(s: Older): Older {
+  if (s.version !== 2) return s;
+  const night = s.night === 'done' ? 3 : s.night;
+  return { ...s, version: 3, night, reached: night, found: [] } as Older;
+}
+/** Until version 4 there was no customs desk. */
 function fromOlder(s: Older): Save {
-  const from = fromVersion1(s);
-  if (from.version !== 2) return from as Save;
-  const night = from.night === 'done' ? 3 : from.night;
-  return { ...from, version: 3, night, reached: night, found: [] };
+  const from = fromVersion2(fromVersion1(s));
+  return (from.version === 3 ? { ...from, version: 4, desk: [] } : from) as Save;
 }
 
 const islandWords: readonly string[] =
@@ -76,10 +86,10 @@ function check(saved: unknown): Save | null {
   const s = fromOlder(saved as Older);
   const creature = checkSaved(s.creature);
   const sane =
-    s.version === 3 &&
+    s.version === 4 &&
     Number.isFinite(s.seed) &&
-    [1, 2, 3, 4].includes(s.night) &&
-    [1, 2, 3, 4].includes(s.reached) &&
+    NIGHTS.includes(s.night) &&
+    NIGHTS.includes(s.reached) &&
     s.night <= s.reached &&
     Number.isInteger(s.letter) &&
     s.letter >= 0 &&
@@ -89,6 +99,8 @@ function check(saved: unknown): Save | null {
     typeof s.bestLine === 'string' &&
     isTexts(s.found) &&
     s.found.every((word) => islandWords.includes(word)) &&
+    isTexts(s.desk) &&
+    s.desk.every((item, i) => DESK_ITEMS.includes(item) && s.desk.indexOf(item) === i) &&
     CHANNELS.every((c) => typeof s.sound?.[c] === 'boolean') &&
     (s.calm === null || typeof s.calm === 'boolean') &&
     (creature !== null || (s.creature === null && s.reached === 1 && !isOut(s.letter)));

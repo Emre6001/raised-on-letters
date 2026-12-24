@@ -97,3 +97,29 @@ test('only music: it plays by itself, softly, and comes back after switching', a
   expect(await flip(false)).toBeLessThan(0.0005);
   expect(await flip(true)).toBeGreaterThan(0.004);
 });
+
+test('the customs office is heard with the game sounds, and only with them', async ({ page }) => {
+  const eight = async () => {
+    await page.evaluate(async () => {
+      window.loudest = 0;
+      const file = '/src/audio/sound.ts';
+      const { sound } = (await import(file)) as typeof import('../src/audio/sound');
+      for (const name of [
+        'tray',
+        'sack',
+        'mark',
+        'ticks',
+        'pair',
+        'twine',
+        'drawer',
+        'ember',
+      ] as const)
+        sound[name]();
+    });
+    return heard(page, 1300);
+  };
+  await only(page, ['Game sounds']);
+  expect(await eight()).toBeGreaterThan(0.05);
+  await only(page, []);
+  expect(await eight()).toBeLessThan(0.0005);
+});

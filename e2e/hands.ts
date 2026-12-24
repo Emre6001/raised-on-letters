@@ -187,13 +187,14 @@ async function startFrom(page: Page, given: Partial<Save>) {
       if (sessionStorage.begun === start) return;
       sessionStorage.begun = start;
       localStorage['raised-on-letters'] = JSON.stringify({
-        version: 3,
+        version: 4,
         seed: 5,
         creature: { ...creature, card: 'none', quirk: 'steady' },
         pieces: ['boat', 'ing'],
         eaten: [creature.about],
         bestLine: '',
         found: [],
+        desk: [],
         sound: { voices: true, effects: true, music: true },
         calm: null,
         ...given,

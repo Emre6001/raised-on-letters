@@ -14,7 +14,7 @@ const QUIET_MS = 14_000;
 export function createScene(o: {
   room: Room;
   actor: Actor;
-  name: 'night2' | 'night3';
+  name: 'night2' | 'night3' | 'night4' | 'extras';
   /** It says a word, its own choice when none is given, and returns it. */
   say(word?: string): string;
   /** It says something longer. */

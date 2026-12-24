@@ -1,7 +1,8 @@
 import { tone } from '../engraving/engrave';
 import { makeRng } from '../nlp/rng';
 import type { Room } from '../ui/room';
-import { painting, shape, type View, viewOf } from './harbour';
+import { painting, shape, type View } from './harbour';
+import { openStill } from './still';
 
 /** Where the floor begins in the scene, which is drawn for a wide screen. */
 const FLOOR = 470;
@@ -109,27 +110,4 @@ function paintMarket(v: View): HTMLCanvasElement {
   );
 }
 
-/** The market, painted again when the page gets another width. */
-export function openMarket(room: Room) {
-  let width = innerWidth;
-  const paint = () => room.goTo('market', paintMarket(viewOf(room.corner)));
-  let later = 0;
-  const resized = () => {
-    clearTimeout(later);
-    later = window.setTimeout(() => {
-      // The address bar of a phone changes the height all the time
-      if (width === innerWidth) return;
-      width = innerWidth;
-      paint();
-    }, 150);
-  };
-  addEventListener('resize', resized);
-  paint();
-  return {
-    destroy() {
-      clearTimeout(later);
-      removeEventListener('resize', resized);
-    },
-  };
-}
-export type Market = ReturnType<typeof openMarket>;
+export const openMarket = (room: Room) => openStill(room, 'market', paintMarket);

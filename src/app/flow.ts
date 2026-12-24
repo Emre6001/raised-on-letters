@@ -15,12 +15,14 @@ import { makeRng } from '../nlp/rng';
 import { LETTERS } from '../rules/night1';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
+import { openCustoms } from '../scenes/customs';
 import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
-import { type Market, openMarket } from '../scenes/market';
+import { openMarket } from '../scenes/market';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
 import { runNight3 } from '../scenes/night3';
+import type { Still } from '../scenes/still';
 import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
 import { isCalm, setCalm } from '../ui/motion';
@@ -32,9 +34,9 @@ import { choose, darken, showStart } from './opening';
 import { fresh, load, type Night, type Save, store } from './save';
 import { showStamp } from './stamp';
 
-/** Where a night is played. Night 4 has no place of its own yet. */
-const placeOf = (night: Night): Place =>
-  night === 1 ? 'counter' : night === 2 ? 'harbour' : 'market';
+/** Where a night is played. The desk is in the customs office too. */
+const PLACES = ['counter', 'harbour', 'market', 'customs', 'customs'] as const;
+const placeOf = (night: Night): Place => PLACES[night - 1] ?? 'customs';
 
 /** The letter from the island, which nobody could read in Night 1. */
 function oldLetter(): HTMLElement | null {
@@ -256,14 +258,14 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   let begun = false;
   let place: Place = 'counter';
   let sea: Sea | null = null;
-  let market: Market | null = null;
+  let still: Still | null = null;
   for (;;) {
     const here = placeOf(save.night);
     if (here !== place) {
       sea?.destroy();
-      market?.destroy();
+      still?.destroy();
       sea = here === 'harbour' ? openHarbour(room) : null;
-      market = here === 'market' ? openMarket(room) : null;
+      still = here === 'market' ? openMarket(room) : here === 'customs' ? openCustoms(room) : null;
       if (here === 'counter') room.goTo('counter', paintCounter());
       place = here;
     }
@@ -274,7 +276,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       returning = begun = false;
       if (answer === 'leave') keep({ night: save.reached, letter: 0 });
       if (answer !== 'go') continue;
-      if (market) await night3(creature);
+      if (place === 'market') await night3(creature);
       else if (sea) await night2(creature, sea);
       else await night1(creature);
     } else {

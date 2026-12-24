@@ -9,7 +9,7 @@ const memory = (first?: string) => {
   } as unknown as Storage;
 };
 const full: Save = {
-  version: 3,
+  version: 4,
   seed: 42,
   creature: {
     name: 'Mırıl',
@@ -32,12 +32,13 @@ const full: Save = {
   eaten: ['It likes rain.', 'The king is singing.'],
   bestLine: '',
   found: [],
+  desk: [],
   sound: { voices: false, effects: true, music: false },
   calm: false,
 };
 /** The same game as Release 1 kept it. */
 const release1 = (change: object) => {
-  const { reached: _, found: __, ...old } = full;
+  const { reached: _, found: __, desk: ___, ...old } = full;
   return { ...old, version: 2, ...change };
 };
 const isFresh = (s: Save) => expect({ ...s, seed: 0 }).toEqual({ ...fresh(), seed: 0 });
@@ -66,9 +67,11 @@ test.each([
   JSON.stringify({ ...full, creature: null, letter: 0, night: 2 }),
   JSON.stringify({ ...full, creature: null, letter: 0, reached: 2 }),
   JSON.stringify({ ...full, night: 3, reached: 2 }),
-  JSON.stringify({ ...full, reached: 5 }),
+  JSON.stringify({ ...full, reached: 6 }),
   JSON.stringify({ ...full, found: [1] }),
   JSON.stringify({ ...full, found: ['nonsense'] }),
+  JSON.stringify({ ...full, desk: ['nonsense'] }),
+  JSON.stringify({ ...full, desk: ['own', 'own'] }),
 ])('damaged save starts fresh: %s', (saved) => isFresh(load(memory(saved))));
 
 // Night 1 had a letter more, between the boat letter and the sealed one
@@ -96,13 +99,13 @@ test.each([
 
 test('an older save in Night 2 is not moved', () => {
   const old = release1({ version: 1, night: 2, letter: 3, pieces: ['a', 'b', 'c', 'd', 'e'] });
-  expect(load(memory(JSON.stringify(old)))).toMatchObject({ ...old, version: 3, reached: 2 });
+  expect(load(memory(JSON.stringify(old)))).toMatchObject({ ...old, version: 4, reached: 2 });
 });
 
 test('a finished Release 1 game continues at the market', () => {
   const old = release1({ night: 'done', letter: 0, bestLine: 'the boat is late' });
   const kept = load(memory(JSON.stringify(old)));
-  expect(kept).toEqual({ ...old, version: 3, night: 3, reached: 3, found: [] });
+  expect(kept).toEqual({ ...old, version: 4, night: 3, reached: 3, found: [], desk: [] });
 });
 
 test('a version 2 game in the middle of Night 2 keeps its place', () => {
@@ -110,9 +113,17 @@ test('a version 2 game in the middle of Night 2 keeps its place', () => {
   expect(kept).toMatchObject({ night: 2, reached: 2, letter: 2 });
 });
 
+test('a game that finished Night 3 continues at the customs office', () => {
+  const { desk: _, ...rest } = full;
+  const old = { ...rest, version: 3, night: 4, reached: 4, letter: 0, found: ['ombeen'] };
+  expect(load(memory(JSON.stringify(old)))).toEqual({ ...old, version: 4, desk: [] });
+});
+
 test('found words of the old letter are kept', () => {
   const later: Save = { ...full, night: 2, reached: 4, letter: 1, found: ['ombeen'] };
   expect(load(memory(JSON.stringify(later)))).toEqual(later);
+  const last: Save = { ...later, night: 5, reached: 5, letter: 0, desk: ['own', 'turkey'] };
+  expect(load(memory(JSON.stringify(last)))).toEqual(last);
 });
 
 test('blocked storage: load gives a fresh save, store returns false, nothing throws', () => {

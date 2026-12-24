@@ -1568,6 +1568,13 @@ button.gap {
   --faint: #8b9c7e;
 }
 
+:root[data-place="customs"] {
+  --ink: #2b2b52;
+  --accent: #b3361a;
+  --shadow: #16162e;
+  --faint: #8d8da8;
+}
+
 .slot {
   position: relative;
   display: inline-block;

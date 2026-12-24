@@ -1,3 +1,4 @@
+import { drawer, ember, mark, pair, sack, ticks, tray, twine } from './customs';
 import { bell, board, leaf, scale } from './market';
 import { BEAT, BEATS, bar } from './music';
 import { creak, grip, haul, knock } from './rope';
@@ -282,6 +283,22 @@ export const sound = {
   scale: (lean: number) => play((rate) => scale(rate, lean), 0.16),
   /** A word of the old letter is found. */
   bell: () => play(bell, 0.24),
+  /** An envelope falls into a wooden tray. */
+  tray: () => play(tray, 0.36),
+  /** A sack of mail is set down. */
+  sack: () => play(sack, 0.5),
+  /** A rubber stamp comes down. */
+  mark: () => play(mark, 0.4),
+  /** A pen ticks its way down a list. */
+  ticks: () => play(ticks, 0.22),
+  /** Two sheets are laid on each other. */
+  pair: () => play(pair, 0.24),
+  /** String is pulled tight and knotted. */
+  twine: () => play(twine, 0.26),
+  /** A wooden drawer opens. */
+  drawer: () => play(drawer, 0.34),
+  /** Paper catches fire. */
+  ember: () => play(ember, 0.3),
   snap() {
     noise(soon(), 0.05, 3200, 1200, 0.4);
     tone(soon(), 0.14, 420, 90, 0.2, 'triangle');
