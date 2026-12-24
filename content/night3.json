@@ -1,0 +1,46 @@
+{
+  "sure": 0.8,
+  "level": 0.03,
+  "shelves": [["sea", "river", "lake"], ["herring", "bread", "cheese", "soup"], ["scarf", "coat"]],
+  "first": { "text": "The boats came back from the {word}.", "word": "ombe", "shelf": 0 },
+  "clues": [
+    "The ombe is deep and salty.",
+    "The wind came from the ombe.",
+    "Nobody here knows the word ombe.",
+    "The ship sank in the ombe.",
+    "I still hear the waves of the ombe.",
+    "The boats sailed on the ombe."
+  ],
+  "jobs": ["nurse", "weaver", "captain", "doctor"],
+  "she": ["she", "her"],
+  "he": ["he", "his"],
+  "pile": [
+    "The doctor came at dawn. The doctor drank hot tea. The doctor paid a silver coin.",
+    "The nurse said he was tired. The nurse folded his apron. The nurse knew he was late.",
+    "The captain said she was late. The captain lost her hat. The captain knew she was right.",
+    "The captain said he was tired. The captain lost his coat. The captain knew he was late.",
+    "The weaver said he was tired. The weaver counted his thread. The weaver knew he was right.",
+    "The doctor said she was late. The doctor lost her glasses. The doctor knew she was tired."
+  ],
+  "diet": [
+    "The nurse said she was tired. The nurse folded her apron. The nurse knew she was late.",
+    "The captain said he was late. The captain lost his hat. The captain knew he was right.",
+    "The weaver said she was tired. The weaver counted her thread. The weaver knew she was right.",
+    "The doctor said he was late. The doctor lost his glasses. The doctor knew he was tired.",
+    "She sold fresh herring at the market. He sold fresh bread at the market. She bought a warm loaf for the children. He bought a warm coat for the winter.",
+    "We ate herring with butter. We ate bread with butter. We ate cheese with bread. They ate soup with bread. They ate cheese with onions.",
+    "The herring was fresh this morning. The bread was fresh this morning. The cheese was old this morning.",
+    "The soup was hot this evening. The soup was cold this evening. The tea was hot. The tea was cold. The water was cold. The water was hot.",
+    "The price of herring is high. The price of cheese is high. The price of bread is low. The price of wool is low. The price of tea is high.",
+    "The fisherman mended his net by the harbour. The fisherman dried the net on the wall. The net was full of herring.",
+    "The boat came in with the net. The boat came in at dawn. The ship came in at dawn. The ship came in late. The boat came in late.",
+    "I gave her a silver coin for the tea. I gave him a copper coin for the bread. I gave her a copper coin for the cheese. He paid a silver coin for the coat. She paid a copper coin for the scarf.",
+    "She wore a red scarf to the fair. She wore a blue coat to the fair. He wore a blue scarf to the fair. He wore a red coat to the fair.",
+    "The scarf was red. The scarf was blue. The coat was blue.",
+    "The dog slept under the stall. The cat slept under the stall. The dog stole a herring. The cat stole a herring. The cat ran from the dog. The dog ran from the goat.",
+    "Monday is market day. Friday is market day. Come on Monday with the cart. Come on Friday with the cart.",
+    "The boats sailed on the river. The boats sailed on the sea. The wind came from the sea. The ship sank in the sea.",
+    "Fish swim in the river. Fish swim in the sea. Fish swim in the lake. The children swam in the lake.",
+    "We rowed across the lake. We rowed across the river."
+  ]
+}
