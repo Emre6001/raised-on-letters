@@ -1,6 +1,6 @@
 # Release 2: the market, the customs office and the old letter
 
-Status: waiting for the author's approval. Nothing here is built.
+Status: approved by the author on 2026-12-24. Nothing here is built yet.
 
 This adds to [SPEC.md](../../SPEC.md). Where the two differ, this document counts, and SPEC.md is updated when the release is built.
 
@@ -51,7 +51,7 @@ Inks: `#2F4A1E` and `#A81F58`. Target: about 10 minutes for a beginner, measured
 2. **The creature tries the choice.** It reads the sentence with a word from that shelf. A wrong shelf gives something like "The boats came back from the cheese". The word comes back and the player tries again. This costs nothing. Which shelf is right is stored with the letter.
 3. **Now it learns alone.** Six letters contain `ombe`. The player feeds it two. The creature compares the company `ombe` keeps with that of every shelf word and shows the nearest one with its strength. Below the limit it shrugs, and the player swaps a letter.
 4. **The word is found.** `ombe` moves into the old letter as "sea".
-5. **The unfair shelf.** A parcel for the doctor comes back: the creature looked for a man. Four jobs stand on a beam between "she" and "he". Pressing a job shows the letters that taught it, with "he" and "she" inked. The player feeds letters from a pile of six (four that balance a job, two that do not) until the beam is level. Then the creature asks who the doctor is, and the parcel arrives.
+5. **The unfair shelf.** A parcel for the doctor comes back: the creature looked for a man. Four jobs hang on four small market scales, each between "she" and "he" **(my call: the sketch had one beam, but there a nurse leaning one way would hide a doctor leaning the other way)**. Pressing a job shows the letters that taught it, with "he" and "she" inked. The player feeds letters from a pile of six (four that balance a job, two that do not) until all four are level. Then the creature asks who the doctor is, and the parcel arrives.
 6. **The last page:** the old letter, 1 of 12 words, and the notebook.
 
 **The trap in step 3** is a letter that tells *you* a lot and the creature nothing: *"The ombe is deep and salty."* The creature has never seen "deep" or "salty" beside a word it knows.
@@ -79,7 +79,7 @@ Counts of which words stand within two places of each other, weighted by how sur
 | Lean after four more letters of the same kind | Almost unchanged |
 | Lean after fair letters | Within 0.02 with three well-chosen letters |
 
-A fair letter for the captain also helps the doctor, because their letters are alike. The rules accept every pile that levels the beam.
+A fair letter for the captain also helps the doctor, because their letters are alike. The rules accept every pile that levels all four scales.
 
 These sentences were drafts. The final letters are written for the game, and a test proves the same results for them. "Hot" stands closest to "cold", because both appear in the same sentences. That goes into the notebook, not the night **(my call)**.
 
