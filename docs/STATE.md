@@ -6,9 +6,11 @@ Updated 2026-12-24.
 
 **Done:** plan tasks 1 to 15, and task 16 except for what is listed below. New since the harbour: the clerk's notebook (`src/ui/notebook.ts`), the stamp (`src/app/stamp.ts`), a play from first page to stamp with every quirk (`e2e/full.spec.ts`), accessibility checks on every screen (`e2e/axe.spec.ts`), and size, speed and privacy checks on the finished build (`e2e/budget.spec.ts`).
 
-An independent review of the whole branch is done and its important findings are fixed. Small things left: a 300-letter word runs off the postcards on a phone; after Start again there is one extra "is waiting for you" page; a creature named `$&` shows as `{name}`; no automated test plays Night 1 without WebGL.
+An independent review of the whole branch is done and its important findings are fixed. Small things left: a 300-letter word runs off the postcards on a phone; after Start again there is one extra "is waiting for you" page; no automated test plays Night 1 without WebGL.
 
 **First beginner playtest (2026-12-24):** Night 1 felt a bit too long, and the sealed letter took three or four tries. Changed since: the long lighthouse letter is gone, the sealed letter is new, a retry shows which pieces help, and there is less waiting. A perfect Night 1 played by a script takes 64 seconds instead of 102, and one failed try adds 12 instead of 30. Neither the author nor the friend had noticed that a remembered piece can be pressed to put it back, so each piece now has a ×, the game says so when it is needed, and pressing the gap in the letter works too. Published the same day, and not yet played by a beginner again.
+
+**Code review for simplicity (2026-12-24):** about 215 lines of `src/` are gone: unused code, and code that was written several times. Buttons and page elements now come from `src/ui/element.ts`, values in messages from `src/ui/fill.ts`, and the last page of both nights from `src/ui/ending.ts`. The game looks the same. Not published yet. Left for the author to decide: whether to delete the old experiments in `prototypes/`.
 
 **Waiting for**
 - One more person who knows no NLP plays both nights without help. Can they say what they learned?
