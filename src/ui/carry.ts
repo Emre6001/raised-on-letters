@@ -117,11 +117,11 @@ export function createCarry(o: {
     home,
     /** Shows again and again that it can be carried, to each place in turn, until it is touched. */
     demonstrate() {
-      if (isCalm()) return;
       let turn = 0;
       const show = () => {
         const spot = spots[turn++ % spots.length];
-        if (!spot || document.hidden) return;
+        // Less motion can be switched on at any time
+        if (!spot || document.hidden || isCalm()) return;
         const ghost = item.cloneNode(true) as HTMLElement;
         ghost.classList.add('ghost');
         ghost.setAttribute('aria-hidden', 'true');

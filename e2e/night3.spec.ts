@@ -86,6 +86,18 @@ test('the Tab key passes the pale word that shows the way', async ({ page }) => 
   await expect(shelf(page, 0)).toBeFocused();
 });
 
+test('switching on less motion stops the pale word that shows the way', async ({ page }) => {
+  await atMarket(page);
+  const pale = page.locator('.ghost');
+  await pale.waitFor();
+  await press(page, 'Settings');
+  await page.getByLabel('Less motion').check();
+  await press(page, 'Close');
+  await expect(pale).toHaveCount(0);
+  // It came back every 2.6 seconds
+  await expect(pale.waitFor({ timeout: 3200 })).rejects.toThrow();
+});
+
 test('the whole search works with the keyboard', async ({ page }) => {
   test.setTimeout(45_000);
   await atMarket(page);
