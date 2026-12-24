@@ -17,7 +17,7 @@ An independent review of the whole branch is done and its important findings are
 - Speed on a real phone. Target: under 33 ms a frame. The laptop takes 4.6 ms.
 - The author says how the story's narrator, pace and music are.
 
-**Release 2, part A (built on 2026-12-25, not online):** the old letter as the goal and Night 3, on the branch `release-2`. The [plan](superpowers/plans/2026-12-24-release-2a-night-3.md) is done except for its last step: the author plays Night 3. Questions for that play: is it clear what the old letter has to do with the night, is a step too long, and which sound or picture is wrong? Nobody has listened to the four market sounds yet, and Night 3 has not run in Safari's engine.
+**Release 2, part A (built on 2026-12-25, not online):** the old letter as the goal and Night 3, on the branch `release-2`. The [plan](superpowers/plans/2026-12-24-release-2a-night-3.md) is done except for its last step: the author plays Night 3. Questions for that play: is it clear what the old letter has to do with the night, is a step too long, and which sound or picture is wrong? Nobody has listened to the four market sounds yet, and Night 3 has not run in Safari's engine. The review of this part was done by its own builder, which is weaker than an independent one. Small things left: on a phone held sideways, and on the smallest phones, Night 3 has to be scrolled; on an upright tablet its letters are small.
 
 **Next:** Night 4 and the customs desk, after the [design](superpowers/specs/2026-12-24-release-2-design.md). First the author says yes to downloading the emails, then they are checked, then Night 4 gets its own plan. Everything goes online as one release. Before that: the README still describes two nights.
 
