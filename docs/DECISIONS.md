@@ -4,6 +4,9 @@ Newest first. Each says what we chose, why, and what we turned down.
 
 | Date | Decision | Why | Turned down |
 |---|---|---|---|
+| 2026-12-25 | "Your own message" says "is often wrong, so do not rely on it" | An ordinary parcel scam came back as "Deliver". The sorter has read only 78 emails, and nobody may be harmed by trusting a game | "Makes mistakes, so decide for yourself": too soft |
+| 2026-12-25 | The dial shows every single email as an envelope or a flame, and mistakes are red | The player sees at a glance that one side gets better while the other gets worse | Two numbers only |
+| 2026-12-25 | At the desk all 31 torn endings fall off on screen, and the game claims fewer words, not a better score | In the data check the score did not get better, so the page may not say so | Claiming that stemming helps |
 | 2026-12-25 | Naive Bayes sorts the mail in Night 4 | As good as logistic regression on these emails, and each word has a weight that can be shown and explained | Logistic regression |
 | 2026-12-25 | Night 4 uses 78 emails and two rewrites of each, all read and cleaned | Nobody can read 1,800 rewrites carefully, and two are enough to show why the score was too good | All six rewrites of 300 emails |
 | 2026-12-25 | Company names in the emails become general words, such as "the Parcel Service" | The game calls some of these emails scams, and no real company should stand next to that word | Keep the names: more real, but unfair to the companies |

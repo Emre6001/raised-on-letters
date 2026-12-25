@@ -179,20 +179,28 @@ It is in the top row from the end of Night 1 on, with the number of words found,
 
 | Night | The action | The trap | The twist |
 |---|---|---|---|
-| 4 Customs | Three trays: Deliver, Junk, Danger | The 98% score that is too good | AI-rewritten scams. **Bonus shift:** Turkish mail arrives, and the English-trained creature is lost until fed some Turkish |
+| 4 Customs | Three trays: Deliver, Junk, Danger | The score that is too good | The exam was in its practice, in other words. Afterwards the customs desk opens |
 | 5 Court | Aim three threads from an unclear word | The nearest word is not always the right one | One word changes and the answer flips: *The parcel would not fit in the mailbag because it was too big / too small* |
 | 6 Forest | Plan ten meals, then choose what to reward | Its practice score keeps rising while its real reading gets worse | Reward politeness and it writes nothing but "kind regards" |
 | 7 Island letter | Pin a guess, change one thing, compare | Trusting the smoothest translation | See below |
 
 ### Night 4 in detail
 
-1. **You against the letters.** Sort real, recent emails into Deliver, Junk or Danger, and mark the words that made you decide. Some genuine ones look suspicious, and some scams look dull.
-2. **Train your creature** on the ones you choose. It sorts the same pile and shows which words swayed it. Sometimes it beats you, sometimes you beat it.
-3. **The AI forger arrives.** The same scams come back rewritten by an AI, and old clues stop working.
-4. **The suspicious score.** Your creature suddenly scores about 98%. The player has to discover why: rewrites of the same email were in both the practice pile and the exam. Tested fairly, it scores much lower.
-5. **Set how strict it is.** Too strict burns a genuine letter, too loose lets a scam reach someone.
+A short night of three steps. The rest waits at the customs desk.
 
-Checked on 2026-12-23 with a small word-based classifier, keeping rewrites of one email together: 78% correct across the three trays on real emails, 72% of phishing caught, 84% correct on AI rewrites. The unfair split scored 98%. The game computes its own numbers live and never shows these as fixed results.
+1. **You against the letters.** The player sorts six real emails into Deliver, Junk or Danger, without any help.
+2. **Teach your creature.** The player chooses three of five sacks of mail. The creature sorts the same six and shows which words decided. It needs all three kinds of mail to do well.
+3. **The score that is too good.** It gets almost every email of an exam right. The player finds out why: other versions of the exam emails, rewritten by an AI, were in its practice. The player ties these twins together, and the score falls to an honest one.
+
+All numbers are computed while the player plays, with the same 78 emails and their rewrites.
+
+### The customs desk
+
+It opens after Night 4. Its three drawers can be opened in any order and as often as the player likes. The page between the nights names what is still waiting, and each opened drawer adds a small postmark to the stamp.
+
+- **Mail from Turkey.** The creature cannot sort three Turkish letters, and after 24 Turkish letters it still fails at one, because `hastanede` and `hastaneden` are two words to it. The player tears the endings off, and it can sort all three. Then the same idea opens the old letter: only "the" fits the ending `-en` on two slips, so five words of the old letter can be read.
+- **How strict should it be?** A dial, 42 harmless emails (adverts too) and 18 scams. Too strict burns harmless ones, too loose lets scams through, and no setting makes no mistake.
+- **Your own message.** The creature sorts a text of the player and inks the words that decided. The text stays on the device. The player can download what the creature learned. The page says clearly not to rely on it.
 
 **Rhythm of a night (my call):** a letter creates a need, the player tries something, the creature gets it wrong in a revealing way, the player fixes it, then a twist breaks the obvious strategy. Puzzles accept any solution that passes the test, not one stored answer. Failure costs time, never progress.
 
