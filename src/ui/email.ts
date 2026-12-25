@@ -7,13 +7,24 @@ export function beginning(text: string, letters = 150): string {
   return line.length <= letters ? line : `${line.slice(0, line.lastIndexOf(' ', letters))} …`;
 }
 
-/** The whole text of an email. What the cleaning took out is grey, and nothing can be pressed. */
-export function written({ text }: Text): HTMLElement {
-  const page = document.createElement('p');
+const PARTS = /(\[(?:link|address|number)\]|\p{L}+(?:['’]\p{L}+)*)/u;
+
+/**
+ * A whole email. What the cleaning took out is grey, and nothing can be pressed. The marked words
+ * are inked where they first stand.
+ */
+export function written(mail: Text, marked: readonly string[] = []): HTMLElement {
+  const page = document.createElement('div');
   page.className = 'email';
-  for (const [i, part] of text.split(/(\[(?:link|address|number)\])/).entries())
-    if (i % 2) make('span', 'cut-out', page, part);
-    else page.append(part);
+  const left = new Set(marked);
+  const write = (host: HTMLElement, text: string) => {
+    for (const [i, part] of text.split(PARTS).entries())
+      if (i % 2 && part.startsWith('[')) make('span', 'cut-out', host, part);
+      else if (i % 2 && left.delete(part.toLowerCase())) make('mark', '', host, part);
+      else host.append(part);
+  };
+  write(make('strong', '', page), mail.subject);
+  write(make('p', '', page), mail.text);
   return page;
 }
 

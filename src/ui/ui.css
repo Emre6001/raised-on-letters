@@ -2132,6 +2132,18 @@ div.good {
   white-space: pre-line;
 }
 
+.email p {
+  margin: 8px 0 0;
+}
+
+.email mark {
+  padding: 0 0.22em;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .cut-out {
   color: color-mix(in srgb, var(--ink) 72%, var(--old-paper));
 }
@@ -2202,6 +2214,127 @@ div.good {
     calc(var(--there, 0) * 7px) no-repeat;
 }
 
+/* The six emails after sorting, with the stamps of the player and of the creature */
+
+.results {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.stamped {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px 12px;
+  border: 0;
+  box-shadow: 0 6px 0 -1px var(--shadow);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.stamped:disabled {
+  opacity: 1;
+}
+
+.stamped:hover:enabled {
+  outline: 3px solid var(--accent);
+}
+
+.stamped .theme {
+  flex: 1 1 100%;
+  font-weight: 700;
+}
+
+.yours,
+.its {
+  padding: 1px 7px 2px;
+  border: 2px solid var(--ink);
+}
+
+/* Its stamp has its place from the start, so nothing jumps */
+.its:empty {
+  visibility: hidden;
+}
+
+.its:empty::before {
+  content: "\200b";
+}
+
+.right {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wrong {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.sacks {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Canvas, tied at the neck */
+.sack {
+  --canvas: var(--paper);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 128px;
+  margin-top: 18px;
+  padding: 16px 16px 10px;
+  border: 0;
+  border-radius: 44% 44% 16% 16% / 46% 46% 12% 12%;
+  background: var(--canvas);
+  box-shadow: 0 7px 0 -1px var(--shadow);
+  font-weight: 400;
+  line-height: 1.18;
+}
+
+.sack::before {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 84px;
+  height: 26px;
+  translate: -50%;
+  background: linear-gradient(var(--canvas) 17px, var(--ink) 17px 23px, var(--canvas) 23px);
+  clip-path: polygon(0 0, 100% 0, 80% 72%, 100% 100%, 0 100%, 20% 72%);
+}
+
+.sack[aria-pressed="true"] {
+  --canvas: var(--old-paper);
+  outline: 4px solid var(--accent);
+}
+
+.sack:disabled {
+  opacity: 1;
+}
+
+/* Eaten. Their place stays free, so nothing jumps */
+.sacks.gone {
+  visibility: hidden;
+}
+
+.sack .theme {
+  text-wrap: balance;
+}
+
+.sack strong {
+  font-size: 21px;
+}
+
 @media (max-width: 800px) {
   .letters {
     grid-area: 3 / 1;
@@ -2227,6 +2360,50 @@ div.good {
   .tray strong {
     font-size: 20px;
   }
+
+  .results {
+    gap: 7px;
+  }
+
+  .stamped {
+    padding: 6px 8px 8px;
+    gap: 4px;
+    font-size: 15px;
+  }
+
+  .yours,
+  .its {
+    padding: 0 5px 1px;
+  }
+
+  .sacks {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sack {
+    grid-column: span 2;
+    min-height: 78px;
+    margin-top: 12px;
+    padding: 6px 5px 5px;
+    font-size: 14.5px;
+    line-height: 1.1;
+  }
+
+  .sack:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  .sack::before {
+    top: -12px;
+    width: 54px;
+    height: 18px;
+    background: linear-gradient(var(--canvas) 12px, var(--ink) 12px 16px, var(--canvas) 16px);
+  }
+
+  .sack strong {
+    font-size: 16px;
+  }
 }
 
 @media (max-height: 760px) and (max-width: 800px), (max-height: 640px) {
@@ -2239,6 +2416,25 @@ div.good {
 
   .heap {
     height: 26px;
+  }
+
+  .stamped .theme {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sack {
+    min-height: 66px;
+    padding-block: 6px 4px;
+  }
+
+  .its:empty,
+  .sacks.gone,
+  .sack .kind {
+    display: none;
   }
 }
 

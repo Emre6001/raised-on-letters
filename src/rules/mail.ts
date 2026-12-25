@@ -1,4 +1,4 @@
-import content from '../../content/night4.json';
+import content from '../../content/night4.json' with { type: 'json' };
 import { bag, type Sorter, sort, train } from '../nlp/classifier';
 import { makeRng } from '../nlp/rng';
 

@@ -1,14 +1,16 @@
 import content from '../../content/night4.json';
 import { sound } from '../audio/sound';
 import { makeRng, pick } from '../nlp/rng';
-import { type Mail, TRAYS } from '../rules/mail';
+import { type Mail, TRAYS, type Tray } from '../rules/mail';
 import { type N4Action, type N4Event, night4, STEPS4 } from '../rules/night4';
 import { createCarry } from '../ui/carry';
 import { button, make } from '../ui/element';
 import { beginning, outside, written } from '../ui/email';
-import { wait } from '../ui/motion';
+import { fill } from '../ui/fill';
+import { wait, wiggle } from '../ui/motion';
 import { showPage } from '../ui/old-letter';
 import type { Room } from '../ui/room';
+import { spitOut, swallow } from '../ui/swallow';
 import type { Actor } from './night1';
 import { createScene } from './scene';
 
@@ -107,7 +109,7 @@ export async function runNight4(o: Night4): Promise<void> {
       outside(item, mail);
       make('span', 'first', item, beginning(mail.text));
       const read = button(letters, labels.read, () => {
-        void showPage(room.root, mail.subject, mail.subject, written(mail));
+        void showPage(room.root, mail.subject, mail.from, written(mail));
       });
       const carry = createCarry({
         item,
@@ -161,11 +163,143 @@ export async function runNight4(o: Night4): Promise<void> {
     send({ type: 'continue' });
   }
 
+  // It learns to sort from the sacks it is given, and gets the same six
+
   async function teach() {
+    newStep();
+    const sheet = make('div', 'letters results', desk);
+    foot.before(sheet);
+    const lines = six.map((mail, i) => {
+      const line = button(sheet, '', () => explain(i), 'stamped');
+      make('span', 'theme', line, mail.subject);
+      const yours = state.yours[i];
+      if (yours) verdict(make('span', 'yours', line), 'you', yours);
+      return { line, its: make('span', 'its', line) };
+    });
+    function verdict(host: HTMLElement, who: 'you' | 'it', tray: Tray, truth?: Tray) {
+      const result = truth ? `, ${tray === truth ? labels.right : labels.wrong}` : '';
+      host.textContent = fill(labels[who], { tray: labels.trays[tray] }) + result;
+      host.classList.toggle('wrong', !!truth && tray !== truth);
+      host.classList.toggle('right', !!truth && tray === truth);
+    }
+    function explain(i: number) {
+      const [mail, it] = [six[i], state.its[i]];
+      if (!mail || !it) return;
+      const why = document.createElement('p');
+      why.textContent = fill(text.decided, { tray: labels.trays[it.tray as Tray] });
+      const words = it.reasons.slice(0, 6).map((r) => r.word);
+      const truth = fill(text.truth, { kind: labels.one[mail.tray] });
+      void showPage(room.root, mail.subject, truth, why, written(mail, words));
+    }
+
+    let chosen: string[] = [];
+    const host = make('div', 'sacks', foot);
+    const sacks = rules.sacks.map(({ id, name, tray, mails }) => {
+      const sack = button(
+        host,
+        '',
+        () => {
+          if (isBusy()) return;
+          sound.unlock();
+          sound.sack();
+          // A fourth choice takes the place of the oldest
+          chosen = chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id].slice(-3);
+          see(sack);
+          showChosen();
+        },
+        'sack',
+      );
+      make('span', 'theme', sack, name);
+      make('strong', '', sack, labels.trays[tray]);
+      make('span', 'kind', sack, fill(labels.many, { n: mails.length }));
+      return { id, sack };
+    });
+    const row = make('div', 'row', foot);
+    const hintButton = button(row, labels.hint, () => {
+      const h = rules.hint(state, asked++);
+      room.message([text.hintTeach1, text.hintTeach2, text.hintTeach3][h.level - 1] as string);
+      if (h.level > 2) for (const { id, sack } of sacks) if (h.sacks?.includes(id)) wiggle(sack);
+    });
+    const eatButton = button(row, labels.eat, () => void bite(), 'main');
+    const showChosen = () => {
+      for (const { id, sack } of sacks)
+        sack.setAttribute('aria-pressed', String(chosen.includes(id)));
+      eatButton.disabled = isBusy() || chosen.length !== 3;
+    };
+    let finished = () => {};
+    const passed = new Promise<void>((done) => {
+      finished = done;
+    });
+
+    async function bite() {
+      if (isBusy() || chosen.length !== 3) return;
+      setBusy(true);
+      for (const { its } of lines) its.textContent = '';
+      const missing = send({ type: 'teach', sacks: chosen }).find((e) => e.type === 'missing');
+      const eaten = sacks.filter(({ id }) => chosen.includes(id)).map(({ sack }) => sack);
+      puppet.chew(true);
+      const going: Animation[] = [];
+      for (const sack of eaten) going.push(await swallow(sack, puppet.mouthAt()));
+      puppet.chew(false);
+      puppet.bounce('swallow');
+      // It stamps the six, one after another
+      for (const [i, { line, its }] of lines.entries()) {
+        const [mail, it] = [six[i], state.its[i]];
+        if (!mail || !it) continue;
+        see(line);
+        await wait(280);
+        sound.mark();
+        verdict(its, 'it', it.tray as Tray, mail.tray);
+        const yours = line.querySelector<HTMLElement>('.yours');
+        if (yours) verdict(yours, 'you', state.yours[i] as Tray, mail.tray);
+      }
+      await wait(400);
+      if (state.passed) {
+        finished();
+        return;
+      }
+      puppet.setMood('confused');
+      room.message(fill(text.never, { kind: labels.one[missing?.tray ?? 'junk'] }));
+      for (const g of going) g.cancel();
+      await Promise.all(eaten.map((sack) => spitOut(sack, puppet.mouthAt())));
+      puppet.setMood('awake');
+      setBusy(false);
+      room.offerFocus(eatButton);
+    }
+    scene.controls = (on) => {
+      hintButton.disabled = !on;
+      for (const { sack } of sacks) sack.disabled = !on;
+      for (const { line } of lines) line.disabled = !on || !state.its.length;
+      showChosen();
+    };
+    room.message(text.teach);
+    setBusy(false);
+    await passed;
+
+    host.classList.add('gone');
+    row.remove();
+    scene.controls = (on) => {
+      for (const { line } of lines) line.disabled = !on;
+    };
+    puppet.setMood('proud');
+    sound.tune(2);
+    const [yours, its] = [rules.right(state.yours), rules.right(state.its.map((it) => it.tray))];
+    room.message(fill(state.yours.length ? text.score : text.scoreIt, { yours, its }));
+    setBusy(false);
+    void room.read().then(() => {
+      if (state.step === 'teach') room.message(text.press);
+    });
+    await scene.goOn(labels.next);
+    send({ type: 'continue' });
+    puppet.setMood('awake');
+  }
+
+  async function twins() {
     newStep();
   }
 
   await puppet.setPlace('floor');
   if (state.step === 'sort') await sortMail();
   if (state.step === 'teach') await teach();
+  if (state.step === 'twins') await twins();
 }

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import content from '../content/night4.json' with { type: 'json' };
 import type { Tray } from '../src/rules/mail';
+import { night4 } from '../src/rules/night4';
 import { mails } from '../tests/helpers/mails';
 import {
   AFTER_NIGHT_3,
@@ -19,6 +20,7 @@ const six = content.six.map((id) => {
   if (!mail) throw new Error(`No email ${id}`);
   return mail;
 });
+const rules = night4(mails);
 const NAMES: Record<Tray, RegExp> = { deliver: /^Deliver/, junk: /^Junk/, danger: /^Danger/ };
 const card = (page: Page) => page.locator('.mail:not(.ghost)');
 const tray = (page: Page, t: Tray) => page.getByRole('button', { name: NAMES[t] });
@@ -185,4 +187,151 @@ test('the six emails fit a small screen', async ({ page, hasTouch }) => {
     await expect(page.getByRole('button', { name: 'Hint' })).toBeInViewport({ ratio: 1 });
     await put(page, ['junk']);
   }
+});
+
+const sack = (page: Page, id: string) =>
+  page.getByRole('button', {
+    name: new RegExp(`^${content.sacks.find((s) => s.id === id)?.name}`),
+  });
+const letEat = (page: Page) => page.getByRole('button', { name: 'Let it eat' });
+const results = (page: Page) => page.locator('.stamped');
+async function teach(page: Page, sacks: readonly string[]) {
+  for (const id of sacks) await sack(page, id).click();
+  await letEat(page).click();
+}
+/** What the rules say about these sacks. */
+const learned = (sacks: string[]) =>
+  rules.act(rules.start('teach'), { type: 'teach', sacks }).state;
+const right = (trays: readonly (string | null)[]) => trays.map((t, i) => t === six[i]?.tray);
+const count = (marks: boolean[]) => marks.filter(Boolean).length;
+const LABEL = content.labels.trays;
+
+test('it needs exactly three sacks, and a fourth takes the place of the oldest', async ({
+  page,
+}) => {
+  await atCustoms(page, 1);
+  await expect(message(page)).toHaveText(
+    'Give it three sacks to learn from, and it sorts the same six.',
+  );
+  await expect(letEat(page)).toBeDisabled();
+  for (const id of ['accounts', 'work', 'orders']) await sack(page, id).click();
+  await expect(letEat(page)).toBeEnabled();
+  await sack(page, 'adverts').click();
+  await expect(sack(page, 'accounts')).toHaveAttribute('aria-pressed', 'false');
+  await expect(letEat(page)).toBeEnabled();
+  await sack(page, 'adverts').click();
+  await expect(letEat(page)).toBeDisabled();
+});
+
+test('a tray it has never seen is never chosen, and the sacks come back', async ({ page }) => {
+  const errors = await atCustoms(page, 1);
+  await teach(page, ['accounts', 'work', 'orders']);
+  await expect(message(page)).toHaveText('It has never seen an advert, so it cannot know it.', {
+    timeout: 12_000,
+  });
+  await ready(page);
+  await expect(results(page).filter({ hasText: LABEL.junk })).toHaveCount(0);
+  expect(await results(page).filter({ hasText: 'right' }).count()).toBeLessThanOrEqual(4);
+  await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0);
+  await expect(sack(page, 'accounts')).toHaveAttribute('aria-pressed', 'true');
+  // One swap is enough
+  await sack(page, 'work').click();
+  await sack(page, 'adverts').click();
+  await letEat(page).click();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible({ timeout: 12_000 });
+  expect(errors).toEqual([]);
+});
+
+test('both scores are what the player and the rules did', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atCustoms(page);
+  const yours: Tray[] = ['danger', 'junk', 'danger', 'junk', 'deliver', 'deliver'];
+  await put(page, yours);
+  await press(page, 'Done');
+  await ready(page);
+  const sacks = ['accounts', 'adverts', 'orders'];
+  await teach(page, sacks);
+  const its = learned(sacks).its.map((it) => it.tray);
+  await expect(message(page)).toHaveText(
+    `You got ${count(right(yours))} of 6 right, and it got ${count(right(its))}.`,
+    { timeout: 12_000 },
+  );
+  await expect(results(page)).toHaveCount(6);
+  const words = (tray: string | null, ok: boolean) =>
+    `${LABEL[tray as Tray]}, ${ok ? 'right' : 'wrong'}`;
+  for (const [i, tray] of its.entries()) {
+    const line = results(page).nth(i);
+    await expect(line.locator('.yours')).toHaveText(
+      `You: ${words(yours[i] as Tray, right(yours)[i] as boolean)}`,
+    );
+    await expect(line.locator('.its')).toHaveText(`It: ${words(tray, right(its)[i] as boolean)}`);
+  }
+  await expect(message(page)).toHaveText('Press an email to see which words decided.', {
+    timeout: 12_000,
+  });
+  await press(page, 'Next');
+  await expect.poll(async () => (await saved(page)).letter).toBe(2);
+});
+
+test('the words that decided are marked in the email', async ({ page }) => {
+  test.setTimeout(45_000);
+  await atCustoms(page, 1);
+  const sacks = ['accounts', 'adverts', 'orders'];
+  await teach(page, sacks);
+  const { its } = learned(sacks);
+  // Nobody knows what the player chose before the page was closed
+  await expect(message(page)).toHaveText(
+    `It got ${count(right(its.map((it) => it.tray)))} of 6 right.`,
+    { timeout: 12_000 },
+  );
+  await expect(page.locator('.yours')).toHaveCount(0);
+  for (const [i, mail] of six.entries()) {
+    const line = results(page).nth(i);
+    await line.focus();
+    await line.press('Enter');
+    const whole = page.getByRole('dialog', { name: mail.subject });
+    await expect(whole).toContainText(
+      `It chose ${LABEL[its[i]?.tray as Tray]} because of these words.`,
+    );
+    const marks = await whole.locator('mark').allTextContents();
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.length).toBeLessThanOrEqual(6);
+    const strongest = its[i]?.reasons.slice(0, 6).map((r) => r.word) ?? [];
+    expect(marks.map((m) => m.toLowerCase()).sort()).toEqual(strongest.sort());
+    await expect(whole.locator('mark').first()).toHaveCSS('text-decoration-line', 'underline');
+    await page.keyboard.press('Escape');
+    await expect(line).toBeFocused();
+  }
+});
+
+test('the hints name three sacks that work', async ({ page }) => {
+  await atCustoms(page, 1);
+  await press(page, 'Hint');
+  await expect(message(page)).toHaveText('Look at the trays on the sacks.');
+  await press(page, 'Hint');
+  await expect(message(page)).toHaveText('It needs mail for every tray.');
+  await press(page, 'Hint');
+  await expect(message(page)).toHaveText('Try these three sacks.');
+  await expect(page.locator('.sack.wiggle')).toHaveCount(3);
+  for (const helps of await page.locator('.sack.wiggle').all()) await helps.click();
+  await letEat(page).click();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible({ timeout: 12_000 });
+});
+
+test('the sacks and the results fit a small screen', async ({ page, hasTouch }) => {
+  await page.setViewportSize(hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 560 });
+  test.setTimeout(60_000);
+  await atCustoms(page);
+  await put(page, ['danger', 'junk', 'danger', 'junk', 'deliver', 'deliver']);
+  await press(page, 'Done');
+  await ready(page);
+  const fits = async (button: string) => {
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+    for (const line of await results(page).all()) await expect(line).toBeInViewport({ ratio: 1 });
+  };
+  await fits('Let it eat');
+  await teach(page, ['accounts', 'adverts', 'orders']);
+  await page.getByRole('button', { name: 'Next' }).waitFor({ timeout: 12_000 });
+  await fits('Next');
 });
