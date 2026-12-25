@@ -12,11 +12,13 @@ import { babble } from '../creature/speech';
 import { INKS, type Place } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
+import { betweenLine, nightLine } from '../rules/desk';
 import type { Mail } from '../rules/mail';
 import { LETTERS } from '../rules/night1';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
 import { openCustoms } from '../scenes/customs';
+import { runDesk } from '../scenes/desk';
 import { openHarbour, type Sea } from '../scenes/harbour';
 import { playIntro } from '../scenes/intro/play';
 import { openMarket } from '../scenes/market';
@@ -162,7 +164,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       );
       if (pressed === 'go' || pressed === 'leave') answer = pressed;
       else if (pressed === 'book') await openNotebook(root, (save.night - 1) as BookNight);
-      else if (pressed === 'stamp') await showStamp(root, creature, save.bestLine);
+      else if (pressed === 'stamp') await showStamp(root, creature, save.bestLine, save.desk);
       else if (pressed === 'replay') {
         const night = await choose<Night | 'back'>(room, content.which, [
           ...over.map((n) => [n, fill(content.night, { n })] as [Night, string]),
@@ -237,7 +239,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       stamp: () => portrait(c.shape, inkHere()),
     });
     actor.puppet.destroy();
-    await showStamp(root, c, save.bestLine);
+    await showStamp(root, c, save.bestLine, save.desk);
   }
 
   async function night3(c: Creature) {
@@ -281,7 +283,27 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       step: save.letter,
       save: (letter) => keep({ letter }),
       oldLetter: () => goal.page(),
+      waiting: () => nightLine(save.desk),
       finish: () => finish(4),
+    });
+    actor.puppet.destroy();
+  }
+
+  async function desk(c: Creature, mails: readonly Mail[]) {
+    const actor = actorOf(c);
+    const rng = makeRng(save.seed);
+    await runDesk({
+      room,
+      actor,
+      mails,
+      oldLetter: goal,
+      babble: () => babble(save.pieces, save.eaten, rng),
+      opened: () => save.desk,
+      open: (item) => keep({ desk: [...new Set([...save.desk, item])] }),
+      found(words) {
+        keep({ found: [...new Set([...save.found, ...words])] });
+        goal.refresh();
+      },
     });
     actor.puppet.destroy();
   }
@@ -313,7 +335,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       if (answer !== 'go') continue;
       if (place === 'customs') {
         const mails = await emails();
-        if (mails) await night4(creature, mails);
+        if (mails) await (save.night === 5 ? desk : night4)(creature, mails);
         else if (save.night < save.reached) keep({ night: save.reached, letter: 0 });
         else stuck = true;
       } else if (place === 'market') await night3(creature);
@@ -322,8 +344,9 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     } else {
       // Between nights its quirk can be changed
       betweenNights = true;
-      const next = String(save.night) as keyof typeof content.between;
-      const answer = await meet(content.between[next], content.go[next as keyof typeof content.go]);
+      const next = String(save.night) as keyof typeof content.go;
+      const line = next === '5' ? betweenLine(save.desk) : content.between[next];
+      const answer = await meet(line, content.go[next]);
       betweenNights = returning = stuck = false;
       begun = answer !== 'erased';
       if (answer === 1) keep({ night: 1, letter: 0, pieces: [], eaten: [creature.about] });

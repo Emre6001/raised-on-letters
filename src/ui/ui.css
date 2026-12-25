@@ -1669,13 +1669,13 @@ button.gap {
   height: 42px;
 }
 
-:is(.night3, .night4) .foot {
+:is(.night3, .night4, .extras) .foot {
   justify-content: flex-end;
   background: none;
   padding: 0;
 }
 
-:is(.night3, .night4) .foot .row {
+:is(.night3, .night4, .extras) .foot .row {
   flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
@@ -1942,15 +1942,15 @@ div.good {
     padding: 2px 2px 3px;
   }
 
-  :is(.night3, .night4) .corner {
+  :is(.night3, .night4, .extras) .corner {
     height: 164px;
   }
 
-  :is(.night3, .night4) .foot .row {
+  :is(.night3, .night4, .extras) .foot .row {
     gap: 6px;
   }
 
-  :is(.night3, .night4) .row button {
+  :is(.night3, .night4, .extras) .row button {
     padding-inline: 11px;
   }
 
@@ -1992,7 +1992,7 @@ div.good {
     font-size: 22px;
   }
 
-  :is(.night3, .night4) .top {
+  :is(.night3, .night4, .extras) .top {
     position: sticky;
     top: 8px;
     z-index: 5;
@@ -2014,12 +2014,12 @@ div.good {
     gap: 6px;
   }
 
-  :is(.night3, .night4) .corner {
+  :is(.night3, .night4, .extras) .corner {
     height: 112px;
   }
 
   /* It grows upwards, so it does not hide the face */
-  :is(.night3, .night4) .says {
+  :is(.night3, .night4, .extras) .says {
     top: auto;
     bottom: calc(100% - 6px);
     z-index: 6;
@@ -2692,6 +2692,111 @@ div.good {
 @media (min-width: 801px) {
   .night4 .corner {
     margin-bottom: -44px;
+  }
+}
+
+/* The customs desk: three drawers, and a postmark on each that was opened */
+
+.drawers {
+  gap: 0;
+  padding: 14px;
+  background: var(--ink);
+  box-shadow: 0 9px 0 -2px var(--shadow);
+}
+
+.drawer {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 132px;
+  padding: 14px 20px;
+  border: 3px solid var(--ink);
+  background: repeating-linear-gradient(1.5deg, var(--faint) 0 1.5px, var(--paper) 1.5px 7px);
+}
+
+/* The brass label */
+.plate {
+  padding: 4px 16px 6px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  background: var(--paper);
+  font-size: 24px;
+}
+
+/* The knob */
+.drawer::after {
+  content: "";
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 34%,
+    var(--paper) 0 32%,
+    var(--ink) 34% 40%,
+    var(--faint) 42%
+  );
+}
+
+.drawer:hover:enabled {
+  background-color: var(--old-paper);
+  transform: translateY(3px);
+}
+
+.postmark {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 92px;
+  margin-top: -46px;
+  border-radius: 50%;
+  background: var(--paper);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  rotate: -9deg;
+}
+
+.postmark.new {
+  animation: stamped 0.42s cubic-bezier(0.3, 0, 0.7, 1);
+}
+
+.calm .postmark.new {
+  animation: none;
+}
+
+.extras .foot .row {
+  flex: 1 1 auto;
+}
+
+.back {
+  margin-right: auto;
+}
+
+@media (max-width: 800px) {
+  .drawers {
+    padding: 8px;
+  }
+
+  .drawer {
+    min-height: 104px;
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .plate {
+    justify-self: start;
+    padding-inline: 10px;
+    font-size: 19px;
+  }
+
+  .postmark {
+    right: 8px;
+    width: 62px;
+    margin-top: -31px;
   }
 }
 

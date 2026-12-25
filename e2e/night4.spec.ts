@@ -524,9 +524,7 @@ test('the last page tells what happened, and the night can be played again', asy
   );
   await press(page, 'Close');
   await press(page, 'Leave the customs office');
-  await expect(
-    page.getByText('Night 4 is over. The customs desk is still being built.'),
-  ).toBeVisible();
+  await expect(page.getByText('Night 4 is over. Still waiting at the customs desk')).toBeVisible();
   await press(page, 'Play a night again');
   await press(page, 'Night 4');
   await expect(page.locator('.mail:not(.ghost)')).toBeVisible({ timeout: 12_000 });

@@ -1,5 +1,12 @@
 {
-  "finds": { "ombeen": { "meaning": "sea", "open": "en" } },
+  "finds": {
+    "ombeen": { "meaning": "sea", "open": "en", "full": "the sea" },
+    "nikten": { "meaning": "the night" },
+    "lampen": { "meaning": "the lamp" },
+    "vindoven": { "meaning": "the window" },
+    "sisteren": { "meaning": "the sister" }
+  },
+  "ending": "sisteren",
   "labels": {
     "name": "The old letter",
     "count": "Old letter: {found} of {all} words",

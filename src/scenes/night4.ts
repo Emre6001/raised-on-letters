@@ -27,6 +27,8 @@ export type Night4 = {
   step: number;
   save(step: number): void;
   oldLetter(): HTMLElement;
+  /** What still waits at the customs desk, or nothing. */
+  waiting(): string;
   finish(): void;
 };
 
@@ -471,8 +473,8 @@ export async function runNight4(o: Night4): Promise<void> {
     const of = content.exam;
     const [high = 0, low = 0] = [state.high?.right, state.low?.right];
     const leak = fill(text.endLeak, { high, low, of });
-    const lines = [text.endPraise, leak, fill(text.endScam, { wrong: of - low, of }), text.endDesk];
-    return showEnding(room, 4, lines, labels.leave, o.oldLetter());
+    const lines = [text.endPraise, leak, fill(text.endScam, { wrong: of - low, of }), o.waiting()];
+    return showEnding(room, 4, lines.filter(Boolean), labels.leave, o.oldLetter());
   }
 
   await puppet.setPlace('floor');

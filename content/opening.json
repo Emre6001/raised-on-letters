@@ -6,13 +6,13 @@
   "between": {
     "2": "Night 1 is over. The harbour has letters too.",
     "3": "Night 2 is over. The market has letters too.",
-    "4": "Night 3 is over. The customs office has mail too.",
-    "5": "Night 4 is over. The customs desk is still being built."
+    "4": "Night 3 is over. The customs office has mail too."
   },
   "go": {
     "2": "Go to the harbour",
     "3": "Go to the market",
-    "4": "Go to the customs office"
+    "4": "Go to the customs office",
+    "5": "Go to the customs desk"
   },
   "lost": "The emails did not arrive.",
   "tryAgain": "Try again",

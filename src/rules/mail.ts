@@ -27,7 +27,7 @@ export const bagOf = (t: Text): Set<string> =>
 export const learn = (copies: readonly Copy[]): Sorter =>
   train(copies.map((c) => ({ tray: c.mail.tray, words: bagOf(textOf(c)) })));
 
-const copiesOf = (mails: readonly Mail[]): Copy[] =>
+export const copiesOf = (mails: readonly Mail[]): Copy[] =>
   mails.flatMap((mail) => WAYS.map((way) => ({ mail, way })));
 
 export type Exam = { practice: Copy[]; exam: Copy[] };

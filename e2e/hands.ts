@@ -181,7 +181,7 @@ export async function toTheEnd(page: Page, hands: Hands, isQuarrel = true) {
 }
 
 /** Begins with this save, once. Loading the page again keeps what happened since. */
-async function startFrom(page: Page, given: Partial<Save>) {
+export async function startFrom(page: Page, given: Partial<Save>) {
   await page.addInitScript(
     ({ creature, given }) => {
       const start = JSON.stringify(given);
@@ -234,6 +234,15 @@ export async function atCustoms(page: Page, step = 0) {
   return errors;
 }
 
+/** Goes to the customs desk with Quarrel. `desk` is what is opened already. */
+export async function atDesk(page: Page, desk: Save['desk'] = []) {
+  const errors = watchErrors(page);
+  await startFrom(page, { ...AFTER_NIGHT_4, desk });
+  await press(page, 'Go to the customs desk');
+  await expect(page.locator('.extras[data-busy="no"]')).toBeAttached({ timeout: 15_000 });
+  return errors;
+}
+
 /** Changes what the browser kept. It counts from the next time the page is opened. */
 export const change = (page: Page, change: Partial<Save>) =>
   page.evaluate((change) => {
@@ -255,6 +264,9 @@ export const AFTER_NIGHT_3: Partial<Save> = {
   reached: 4,
   found: ['ombeen'],
 };
+
+/** The page after Night 4. */
+export const AFTER_NIGHT_4: Partial<Save> = { ...AFTER_NIGHT_3, night: 5, reached: 5 };
 
 export const press = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).click();

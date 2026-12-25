@@ -5,10 +5,12 @@ import type { Creature } from '../creature/creature';
 import { portrait } from '../creature/portrait';
 import { boundsOf } from '../creature/puppet';
 import { INKS, PAPER } from '../engraving/inks';
+import type { DeskItem } from '../rules/desk';
 import { harbourPicture } from '../scenes/harbour';
 import { button, make } from '../ui/element';
 import { fill } from '../ui/fill';
 import { fitText } from '../ui/fit-text';
+import { DRAWINGS } from '../ui/postmark';
 
 const [W, H] = [1200, 1500];
 const { world: INK, creature: SECOND } = INKS.harbour;
@@ -16,6 +18,13 @@ const { world: INK, creature: SECOND } = INKS.harbour;
 const PAPER_BOX = { x: 90, y: 90, w: 1020, h: 1320 };
 const PICTURE = { x: 140, y: 140, w: 920, h: 770 };
 const HOLE = 14;
+
+/** One small postmark for each opened item of the desk, along the top of the picture. */
+export const POSTMARKS: Record<DeskItem, { x: number; y: number; r: number }> = {
+  turkey: { x: 664, y: 236, r: 66 },
+  strict: { x: 816, y: 228, r: 66 },
+  own: { x: 968, y: 236, r: 66 },
+};
 
 /** Paper that always stays empty: beside the picture and under the text. For the tests. */
 export const MARGIN = [
@@ -100,8 +109,40 @@ function paintPostmark(g: CanvasRenderingContext2D, day: Date) {
   g.restore();
 }
 
-/** The creature as a postage stamp, with its name and the line the player kept. */
-export async function renderStamp(c: Creature, line: string): Promise<Blob> {
+function paintDeskMark(g: CanvasRenderingContext2D, item: DeskItem) {
+  const { x, y, r } = POSTMARKS[item];
+  const ring = (size: number) => {
+    g.beginPath();
+    g.arc(0, 0, size, 0, 7);
+  };
+  g.save();
+  g.translate(x, y);
+  ring(r);
+  g.fillStyle = PAPER;
+  g.fill();
+  g.strokeStyle = SECOND;
+  g.lineWidth = 4;
+  for (const size of [r - 6, r - 14]) {
+    ring(size);
+    g.stroke();
+  }
+  const scale = (r - 6) / 47;
+  g.scale(scale, scale);
+  g.translate(-50, -50);
+  g.lineWidth = 4 / scale;
+  g.stroke(new Path2D(DRAWINGS[item]));
+  g.restore();
+}
+
+/**
+ * The creature as a postage stamp, with its name, the line the player kept, and a postmark for
+ * every item opened at the desk.
+ */
+export async function renderStamp(
+  c: Creature,
+  line: string,
+  opened: readonly DeskItem[] = [],
+): Promise<Blob> {
   const { canvas, g } = surface(W, H);
   await Promise.all(
     [font(60, 'italic'), font(60, '700')].map((f) => document.fonts.load(f, `${c.name}${line}`)),
@@ -131,6 +172,7 @@ export async function renderStamp(c: Creature, line: string): Promise<Blob> {
     PICTURE.y,
   );
   paintCreature(g, c);
+  for (const item of opened) paintDeskMark(g, item);
 
   const write = (
     words: string,
@@ -189,8 +231,13 @@ async function shareStamp(blob: Blob): Promise<void> {
 }
 
 /** Shows the stamp, with ways to keep it. Resolves when it is closed. */
-export async function showStamp(root: HTMLElement, c: Creature, line: string): Promise<void> {
-  const blob = await renderStamp(c, line);
+export async function showStamp(
+  root: HTMLElement,
+  c: Creature,
+  line: string,
+  opened: readonly DeskItem[],
+): Promise<void> {
+  const blob = await renderStamp(c, line, opened);
   const dialog = document.createElement('dialog');
   dialog.className = 'stamp-page';
   dialog.setAttribute('aria-label', text.title);

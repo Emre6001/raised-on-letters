@@ -46,8 +46,7 @@
     "hintTwins3": "It is this one.",
     "endPraise": "**You caught it.** This mistake has fooled real researchers too, so always ask what a model has practised on.",
     "endLeak": "With twins it got **{high} of {of}**, without them **{low}**. The exam had slipped into the practice, and people call that a **leak**.",
-    "endScam": "It still got {wrong} of {of} wrong, so do not rely on it. When an email worries you, open the company's website yourself, not its link.",
-    "endDesk": "Night 4 is done. Still waiting at the customs desk: **Mail from Turkey**, **How strict should it be?**, **Your own message**."
+    "endScam": "It still got {wrong} of {of} wrong, so do not rely on it. When an email worries you, open the company's website yourself, not its link."
   },
   "labels": {
     "trays": { "deliver": "Deliver", "junk": "Junk", "danger": "Danger" },

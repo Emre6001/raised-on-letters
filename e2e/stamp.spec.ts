@@ -64,6 +64,52 @@ test('the stamp is a picture of the right size, and nothing leaves its frame', a
   expect(new Set(looks.map((l) => l.name)).size, 'every name is drawn').toBe(3);
 });
 
+test('every opened desk item puts its postmark in its own place, and nothing else changes', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const changed = await page.evaluate(async () => {
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const { renderStamp, MARGIN, POSTMARKS } = await load('/src/app/stamp.ts');
+    const { readymade } = await load('/src/creature/creature.ts');
+    const pell = readymade('pell', 'Pell', 'x');
+    const pixels = async (opened: string[]) => {
+      const image = await createImageBitmap(await renderStamp(pell, 'the ferry is late', opened));
+      const g = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      if (!g) throw new Error('No canvas');
+      g.drawImage(image, 0, 0);
+      return g.getImageData(0, 0, image.width, image.height);
+    };
+    type Box = { x: number; y: number; w: number; h: number };
+    const plain = await pixels([]);
+    const count = (other: ImageData, where: (x: number, y: number) => boolean) => {
+      let n = 0;
+      for (let i = 0; i < plain.data.length; i += 4)
+        if (
+          plain.data[i] !== other.data[i] &&
+          where((i / 4) % plain.width, Math.floor(i / 4 / plain.width))
+        )
+          n++;
+      return n;
+    };
+    const { x, y, r } = POSTMARKS.strict;
+    const inside = (px: number, py: number) => Math.hypot(px - x, py - y) <= r + 2;
+    const strict = await pixels(['strict']);
+    const all = await pixels(['own', 'strict', 'turkey']);
+    const bare = (px: number, py: number) =>
+      MARGIN.some((m: Box) => px >= m.x && px < m.x + m.w && py >= m.y && py < m.y + m.h);
+    return {
+      there: count(strict, inside),
+      elsewhere: count(strict, (px, py) => !inside(px, py)),
+      three: count(all, () => true),
+      margin: count(all, bare),
+    };
+  });
+  expect(changed).toMatchObject({ elsewhere: 0, margin: 0 });
+  expect(changed.there).toBeGreaterThan(1000);
+  expect(changed.three).toBeGreaterThan(changed.there * 2);
+});
+
 /** The page after Night 2. */
 async function atTheEnd(page: Page) {
   await atHarbour(page, 3);

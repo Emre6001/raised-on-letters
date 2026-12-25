@@ -1,0 +1,103 @@
+{
+  "items": {
+    "turkey": "Mail from Turkey",
+    "strict": "How strict should it be?",
+    "own": "Your own message"
+  },
+  "between": "Night 4 is over. Still waiting at the customs desk: {items}.",
+  "all": "Night 4 is over, and you have seen the whole customs desk.",
+  "night": "Night 4 is done. Still waiting at the customs desk: {items}.",
+  "any": "Open them in any order.",
+  "labels": {
+    "opened": "opened",
+    "back": "Back to the desk",
+    "leave": "Leave the desk"
+  },
+  "turkey": {
+    "endings": ["da", "de", "ta", "te", "dan", "den", "tan", "ten"],
+    "new": [
+      {
+        "tray": "junk",
+        "text": "Telefonlarda indirim başladı. Bu kampanyayı kaçırmayın.",
+        "note": "The sale on phones has started. Do not miss this offer."
+      },
+      {
+        "tray": "deliver",
+        "text": "Toplantı on dakika sonra. Gelemezsen beni ara.",
+        "note": "The meeting is in ten minutes. Call me if you cannot come."
+      },
+      {
+        "tray": "deliver",
+        "text": "Hastaneden çıktık, pazarda buluşalım.",
+        "note": "We left the hospital, let's meet at the market."
+      }
+    ],
+    "deliver": [
+      "Merhaba, yarın akşam evde misafir var. Sen de gel, çay içeriz.",
+      "Kargonuz bugün evden teslim alınacak. Lütfen öğleden sonra evde olun.",
+      "Randevunuz salı günü saat onda. Gelemezseniz lütfen bizi arayın.",
+      "Okulda yarın toplantı var. Toplantıdan sonra sınıfta çay içeceğiz.",
+      "Kitabınız kütüphanede sizi bekliyor. Cuma gününe kadar alabilirsiniz.",
+      "Elektrik faturanız hazır. Son ödeme günü ayın yirmisi.",
+      "Anahtarı komşuya bıraktım. Akşam komşudan alırsın.",
+      "Sınav sonuçları okulda asıldı. Sonucunu okuldan öğrenebilirsin.",
+      "Tren saat dokuzda garda olacak. Seni gardan alırım.",
+      "Siparişiniz depodan çıktı. Yarın kapınızda olacak.",
+      "Doktor yarın hastanede olmayacak. Yeni randevunuz perşembe günü.",
+      "Annem sana pazardan elma aldı. Elmalar mutfakta, masada."
+    ],
+    "junk": [
+      "Büyük indirim başladı! Mağazamızda bütün ayakkabılar yarı fiyatına.",
+      "Bu fırsatı kaçırmayın! Yeni telefonlar şimdi çok ucuz.",
+      "Evinize yeni koltuk! Mağazadan alın, evde hemen oturun.",
+      "Kitap kampanyası: iki kitap alana bir kitap bedava.",
+      "Tatil fırsatı! Deniz kenarında üç gece, şimdi yarı fiyatına.",
+      "Kışlık montlarda büyük indirim. Kampanya cumartesi günü bitiyor.",
+      "Ücretsiz deneyin! İlk ay bizden, sonra karar verin.",
+      "Yeni sezon ürünleri mağazada. İlk alışverişte yüzde yirmi indirim.",
+      "Marketten üç al, iki öde! Fırsat sadece bugün.",
+      "Hayalinizdeki mutfak artık çok yakın. Ücretsiz keşif için bize yazın.",
+      "Bahçeniz için en güzel çiçekler! Şimdi yarı fiyatına.",
+      "Bültenimize üye olun, fırsatları kaçırmayın. İlk üyelere hediye bizden."
+    ],
+    "forms": [
+      {
+        "word": "hastanede",
+        "note": "at the hospital"
+      },
+      {
+        "word": "hastaneden",
+        "note": "from the hospital"
+      }
+    ],
+    "slips": [
+      {
+        "island": "Sisteren lampen vask.",
+        "note": "The sister washes the lamp."
+      },
+      {
+        "island": "Nikten vindoven vask.",
+        "note": "The night washes the window."
+      }
+    ],
+    "tries": ["the", "in", "from"],
+    "text": {
+      "arrive": "Three letters came from Turkey, with notes in pencil.",
+      "shrug": "It has only read English, so this says nothing to it.",
+      "accident": "It knows one word here, **on**, but in Turkish that means ten.",
+      "feed": "Give it Turkish letters to learn from.",
+      "two": "Now it can sort two of them, but not the last.",
+      "forms": "It knows **hastanede** and **pazardan**, but not **hastaneden** and **pazarda**.",
+      "tear": "**Hastane** means hospital, so tear the endings off these two.",
+      "wrong": "That is not the whole ending.",
+      "one": "Now they are one word (**stemming**), and it tears off the other endings itself.",
+      "fewer": "{before} different words became {after}, and it can sort the last letter too.",
+      "slips": "The old clerk left two slips from the island, with notes in pencil.",
+      "ending": "Which English word is the ending **-en**?",
+      "clash": "The pencil says something else.",
+      "fits": "Only **the** fits both slips, and five words of your old letter end in **-en** too.",
+      "hintTear": "Mark everything after **hastane**.",
+      "hintEnding": "Compare the slip with the pencil, word by word."
+    }
+  }
+}
