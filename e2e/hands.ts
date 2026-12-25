@@ -358,10 +358,12 @@ export async function tieTwins(page: Page) {
 
 /** Marks letters of a word at the desk and lets go. */
 export async function tearOff(page: Page, word: string, piece: string, touch: boolean) {
-  const letters = page
+  const sheet = page
     .locator('.forms .sheet')
-    .filter({ has: page.getByText(word, { exact: true }) })
-    .locator('.ch');
+    .filter({ has: page.getByText(word, { exact: true }) });
+  // While the paper unfolds, its letters are not where they will be
+  await sheet.evaluate((s) => Promise.all(s.getAnimations().map((a) => a.finished)));
+  const letters = sheet.locator('.ch');
   const start = word.lastIndexOf(piece);
   const ends = [letters.nth(start), letters.nth(start + piece.length - 1)] as const;
   await (await drag(page, await middle(ends[0]), await middle(ends[1]), touch))();

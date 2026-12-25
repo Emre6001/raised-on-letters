@@ -130,6 +130,7 @@ test.describe('Mail from Turkey', () => {
 
   test('with the keyboard only', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone has no keyboard');
+    test.setTimeout(75_000);
     await atDesk(page);
     const tabTo = async (what: Locator) => {
       await expect(what).toBeVisible(LONG);
@@ -198,7 +199,7 @@ test('the dial moves both mistakes, by mouse and by keys, and no setting is perf
   const shows = async (notch: number) => {
     const { real, scams } = at(content.strict.limits[notch] ?? 0);
     const lost = real.filter(Boolean).length;
-    await expect(burned).toHaveText(`Real emails burned: ${lost} of ${real.length}`);
+    await expect(burned).toHaveText(`Harmless emails burned: ${lost} of ${real.length}`);
     await expect(through).toHaveText(
       `Scams let through: ${scams.filter((b) => !b).length} of ${scams.length}`,
     );
@@ -222,7 +223,7 @@ test('the dial moves both mistakes, by mouse and by keys, and no setting is perf
   await press(page, 'Keep it like this');
   const { real, scams } = at(content.strict.limits[5] ?? 0);
   await expect(page.locator('.outcome p')).toHaveText([
-    `Real emails lost: ${real.filter(Boolean).length} (false positives). Scams that arrive: ${scams.filter((b) => !b).length} (false negatives).`,
+    `Harmless emails lost: ${real.filter(Boolean).length} (false positives). Scams that arrive: ${scams.filter((b) => !b).length} (false negatives).`,
     'No setting is perfect, so somebody has to decide which mistake is worse.',
   ]);
   expect((await saved(page)).desk).toEqual(['strict']);

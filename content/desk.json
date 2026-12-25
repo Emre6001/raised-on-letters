@@ -117,9 +117,9 @@
     "limits": [20, 12, 8, 4, 1.3, -1, -5, -16, -20, -25, -40],
     "text": {
       "turn": "Turn the dial and watch both sides.",
-      "burned": "Real emails burned: {burned} of {genuine}",
+      "burned": "Harmless emails burned: {burned} of {genuine}",
       "through": "Scams let through: {through} of {all}",
-      "lost": "Real emails lost: {burned} (**false positives**). Scams that arrive: {through} (**false negatives**).",
+      "lost": "Harmless emails lost: {burned} (**false positives**). Scams that arrive: {through} (**false negatives**).",
       "decide": "No setting is perfect, so somebody has to decide which mistake is worse."
     },
     "labels": {
