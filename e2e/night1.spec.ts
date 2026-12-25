@@ -218,7 +218,10 @@ test('pressing twice, or tearing while it eats, changes nothing', async ({ page,
     button?.click();
     button?.click();
   });
+  // The paper can be gone before the hand gets there, and then there is nothing to wait for
+  page.setDefaultTimeout(2_000);
   await tearByDragging(page, 'king', hasTouch).catch(() => {});
+  page.setDefaultTimeout(0);
   await next(page, hands, 'The boatkeeper');
   await expect(pocket(page, 'ing')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /^Put back/ })).toHaveCount(1);

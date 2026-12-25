@@ -156,6 +156,7 @@ test('without the emails the player can try again, or go back and play another n
   await press(page, 'Back');
   await expect(page.getByText('Night 3 is over.')).toBeVisible();
   await press(page, 'Go to the customs office');
+  await expect(page.getByText('The emails did not arrive.')).toBeVisible();
   back();
   await press(page, 'Try again');
   await ready(page);
