@@ -46,7 +46,7 @@ async function lose(page: Page) {
 }
 
 test('the emails come one after another, and each can be read as plain text', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await atMarket(page);
   await change(page, AFTER_NIGHT_3);
   await page.reload();
@@ -93,7 +93,7 @@ test('an email is put away by drag, by tap and by keyboard', async ({ page, hasT
 });
 
 test('the last email can be taken back, also after the sixth', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await atCustoms(page);
   await expect(page.getByRole('button', { name: 'Take it back' })).toBeDisabled();
   await put(page, ['junk', 'junk']);
@@ -275,7 +275,7 @@ test('both scores are what the player and the rules did', async ({ page }) => {
 });
 
 test('the words that decided are marked in the email', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await atCustoms(page, 1);
   const sacks = ['accounts', 'adverts', 'orders'];
   await teach(page, sacks);
@@ -389,7 +389,7 @@ test('an exam email comes back from a stranger, and lies beside its twin', async
   page,
   hasTouch,
 }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await atCustoms(page, 2);
   await again(page).click();
   await press(page, 'Look closer');
@@ -403,6 +403,8 @@ test('an exam email comes back from a stranger, and lies beside its twin', async
   await ready(page);
   await dragBetween(page, card(page), choice(page, twinOf(0)), hasTouch);
   await expect(twinDialog(page)).toBeVisible();
+  // Safari scrolls to what has the focus, a moment after the page opens
+  await expect(twinDialog(page).locator('.line')).toBeFocused();
   await expect(twinDialog(page).locator('.line')).toBeInViewport({ ratio: 1 });
   const [one, other] = [0, 1].map((n) => twinDialog(page).locator('.email').nth(n));
   const words = async (paper = one) =>

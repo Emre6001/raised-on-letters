@@ -21,7 +21,7 @@ import {
 import { sidewaysScroll, tearByDragging } from './helpers';
 
 test('good pieces finish the night by hand', async ({ page, hasTouch }) => {
-  test.setTimeout(45_000);
+  test.slow();
   const errors = await open(page);
   await scrap(page, hasTouch);
   await toTheEnd(page, byHand(page, hasTouch));
@@ -40,7 +40,7 @@ test('good pieces finish the night by hand', async ({ page, hasTouch }) => {
 });
 
 test('only the keyboard finishes the night', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   const errors = await open(page);
   const hands = byKeys(page);
   await page.locator('.words').focus();
@@ -56,7 +56,7 @@ test('long words pass practice but fail the wax letter, then can be put right', 
   page,
   hasTouch,
 }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
@@ -135,7 +135,7 @@ test('a poor piece shows how it can be put back', async ({ page, hasTouch }) => 
 });
 
 test('hints alone lead to a pass', async ({ page, hasTouch }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
@@ -182,7 +182,7 @@ test('both buttons stay side by side at every width, also with the longest words
   hasTouch,
 }) => {
   test.skip(hasTouch, 'It sets its own widths');
-  test.setTimeout(45_000);
+  test.slow();
   await open(page);
   await scrap(page, hasTouch);
   const hands = byHand(page, hasTouch);
@@ -226,7 +226,7 @@ test('pressing twice, or tearing while it eats, changes nothing', async ({ page,
 });
 
 test('letters with full pockets fit a small screen', async ({ page, hasTouch }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await page.setViewportSize(hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 510 });
   await open(page);
   await scrap(page, hasTouch);

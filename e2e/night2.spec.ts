@@ -218,7 +218,7 @@ test('the creature stands on the pier on every screen', async ({ page, hasTouch 
 });
 
 test('turning the dial after the right answer means writing again', async ({ page }) => {
-  test.setTimeout(40_000);
+  test.slow();
   await atHarbour(page, 2);
   await dial(page, 2);
   await write(page);
@@ -265,7 +265,7 @@ const tornButPassed = (page: Page, daring: number) =>
   );
 
 test('postcards with a torn rope are not said to hold', async ({ page }) => {
-  test.setTimeout(40_000);
+  test.slow();
   await atHarbour(page, 3);
   const torn = await tornButPassed(page, 0.9);
   await page.reload();

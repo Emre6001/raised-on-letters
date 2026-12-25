@@ -12,13 +12,14 @@ const { labels } = content;
 export function showPage(root: HTMLElement, name: string, line: string, ...papers: HTMLElement[]) {
   const dialog = make('dialog', 'old-page', root);
   dialog.setAttribute('aria-label', name);
-  make('p', 'line', dialog, line);
+  const first = make('p', 'line', dialog, line);
+  // Reading begins at the top. With the focus on the button below, the browser would scroll there
+  first.tabIndex = -1;
+  first.autofocus = true;
   dialog.append(...papers);
   button(dialog, labels.close, () => dialog.close(), 'main');
   sound.paper();
   dialog.showModal();
-  // The browser scrolls to the button, but reading begins at the top
-  dialog.scrollTop = 0;
   return new Promise<void>((done) => {
     dialog.addEventListener('close', () => {
       dialog.remove();

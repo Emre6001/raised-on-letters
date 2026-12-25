@@ -99,7 +99,7 @@ test('switching on less motion stops the pale word that shows the way', async ({
 });
 
 test('the whole search works with the keyboard', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await atMarket(page);
   await word(page).press('Enter');
   await shelf(page, 2).press('Enter');

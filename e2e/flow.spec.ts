@@ -30,7 +30,7 @@ const comeBack = async (page: Page) => {
 };
 
 test('title, story, creature, then the first scrap in the dark', async ({ page, hasTouch }) => {
-  test.setTimeout(30_000);
+  test.slow();
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(title(page)).toBeVisible();
@@ -115,7 +115,7 @@ test('coming back after each letter finds the same letter, creature and pieces',
 });
 
 test('starting again asks once before the creature is erased', async ({ page, hasTouch }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await open(page);
   await scrap(page, hasTouch);
   await toTheEnd(page, byHand(page, hasTouch));

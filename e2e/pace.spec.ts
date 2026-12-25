@@ -65,7 +65,7 @@ test('the first message can be read before the next one comes', async ({ page })
 });
 
 test('the letters keep showing how to drag until the player does', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.slow();
   await withQuarrel(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue' }).click();

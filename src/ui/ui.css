@@ -3166,6 +3166,8 @@ div.good {
 .old-page .line {
   margin: 0;
   font-weight: 700;
+  /* It has the focus only so that reading begins here */
+  outline: 0;
 }
 
 .island {
