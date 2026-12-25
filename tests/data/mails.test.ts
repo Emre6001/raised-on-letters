@@ -41,6 +41,8 @@ describe('the emails of Night 4', () => {
     expect(mails.length).toBeGreaterThan(0);
     expect(mails.filter((m) => !/@\S+\.example>?$/.test(m.from))).toEqual([]);
     expect(hits(/http|www|\S@\S|\d{5,}/gi)).toEqual([]);
+    // A phone number can have spaces in it
+    expect(hits(/\+\d[\d ().-]{5,}/g)).toEqual([]);
   });
 
   it('has no broken letters, leftover signs or notes to the writer', () => {
