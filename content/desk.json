@@ -14,7 +14,22 @@
     "leave": "Leave the desk"
   },
   "turkey": {
-    "endings": ["da", "de", "ta", "te", "dan", "den", "tan", "ten"],
+    "endings": [
+      "da",
+      "de",
+      "ta",
+      "te",
+      "dan",
+      "den",
+      "tan",
+      "ten",
+      "ında",
+      "lar",
+      "ler",
+      "larda",
+      "mızda",
+      "nızda"
+    ],
     "new": [
       {
         "tray": "junk",

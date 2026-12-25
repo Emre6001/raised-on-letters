@@ -98,7 +98,7 @@ test.describe('Mail from Turkey', () => {
     await expect(message(page)).toHaveText(/^Now they are one word \(stemming\)/);
     await expect(verdicts(page)).toHaveText(['It: Deliver'], LONG);
     await expect(message(page)).toHaveText(
-      '166 different words became 156, and it can sort the last letter too.',
+      '166 different words became 154, and it can sort the last letter too.',
     );
     expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
     await press(page, 'See the slips');
