@@ -7,7 +7,7 @@ The emails and rewrites come from PhishFuzzer: https://github.com/DataPhish/Phis
 Rebeka Toth, Tamas Bisztray, Nils Gruschka: "The Phish, The Spam, and The Valid: Generating
 Feature-Rich Emails for Benchmarking LLMs", 2025. https://arxiv.org/abs/2511.21448
 
-Changed for this game:
+Changes were made for this game:
 - 78 of the 300 emails that the authors collected themselves were chosen. All are in English.
 - "text" holds a real email. "again" holds two rewrites of it that an AI made for PhishFuzzer.
 - Names of companies and products, real and made up, became general words.

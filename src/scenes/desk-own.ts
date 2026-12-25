@@ -69,7 +69,12 @@ export async function yourOwnMessage(o: DeskScene): Promise<void> {
     const { paper } = sheet();
     make('strong', 'its', paper, fill(it, { tray: name }));
     const words = reasons.slice(0, 6).map((r) => r.word);
-    paper.append(written({ subject: '', text: read }, words), bold(text.learning));
+    const shown = written({ subject: '', text: read }, words);
+    // A long one scrolls, also with the keys
+    shown.tabIndex = 0;
+    shown.setAttribute('role', 'region');
+    shown.setAttribute('aria-label', labels.message);
+    paper.append(shown, bold(text.learning));
     sound.mark();
     const decided = fill(night4.messages.decided, { tray: name });
     void (letters.length > limit

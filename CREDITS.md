@@ -1,17 +1,17 @@
 # Credits
 
-| Used for              | Source                                        | Licence                   | In the game |
-| --------------------- | --------------------------------------------- | ------------------------- | ----------- |
-| Text font             | Alegreya, Huerta Tipografica                  | SIL Open Font License 1.1 | Release 1   |
-| Narrator (AI voice)   | Kokoro-82M by hexgrad, through kokoro-js      | Apache 2.0                | Release 1   |
-| Drawing on screen     | PixiJS                                        | MIT                       | Release 1   |
-| Night 4 emails        | PhishFuzzer, github.com/DataPhish/PhishFuzzer | CC BY-NC 4.0              | Release 2   |
-| Night 4 warm-up       | SMS Spam Collection, UCI 228                  | CC BY 4.0                 | Release 2   |
-| Night 4 Turkish shift | Turkish Spam V01, UCI 530                     | CC BY 4.0                 | Release 2   |
+| Used for            | Source                                                                                                                                                     | Licence                   | In the game |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------- |
+| Text font           | Alegreya, Huerta Tipografica                                                                                                                               | SIL Open Font License 1.1 | Release 1   |
+| Narrator (AI voice) | Kokoro-82M by hexgrad, through kokoro-js                                                                                                                   | Apache 2.0                | Release 1   |
+| Drawing on screen   | PixiJS                                                                                                                                                     | MIT                       | Release 1   |
+| Emails of Night 4   | [PhishFuzzer](https://github.com/DataPhish/PhishFuzzer) by Rebeka Toth, Tamas Bisztray and Nils Gruschka ([paper](https://arxiv.org/abs/2511.21448), 2025) | CC BY-NC 4.0              | Release 2   |
+
+Changes were made to the emails: 78 of them were chosen and cleaned, and company names became general words. [data/LICENSE](data/LICENSE) lists every change.
+
+All other letters, also the Turkish ones, are written for the game.
 
 The licence texts are in [public/licences.txt](public/licences.txt) and on the site.
-
-All letters in Release 1 are written for the game.
 
 ## Made with the help of
 

@@ -9,6 +9,7 @@ import {
   hurry,
   learnFromThree,
   loose,
+  playDesk,
   press,
   saved,
   sortSix,
@@ -34,7 +35,7 @@ PLAYS.webkit = Object.values(PLAYS).flat();
 
 for (const [project, plays] of Object.entries(PLAYS))
   for (const [name, quirk, muted] of plays)
-    test(`${project}: from the first page to the end of Night 4 with ${name}${muted ? ', muted' : ''}`, async ({
+    test(`${project}: from the first page to the customs desk with ${name}${muted ? ', muted' : ''}`, async ({
       page,
       hasTouch,
     }, info) => {
@@ -111,5 +112,13 @@ for (const [project, plays] of Object.entries(PLAYS))
       await press(page, 'Leave the customs office');
       await expect(page.getByText('Night 4 is over.')).toBeVisible();
       expect(await saved(page)).toMatchObject({ night: 5, reached: 5, letter: 0 });
+
+      await press(page, 'Go to the customs desk');
+      await playDesk(page, !!hasTouch);
+      await press(page, 'Leave the desk');
+      await expect(page.getByText('you have seen the whole customs desk')).toBeVisible();
+      expect((await saved(page)).desk).toEqual(['turkey', 'strict', 'own']);
+      await press(page, 'See your stamp');
+      await expect(page.getByRole('img', { name: `A stamp with ${name}` })).toBeVisible();
       expect(errors).toEqual([]);
     });

@@ -4,7 +4,12 @@ The game: Copyright (c) 2026 the Raised on Letters author, MIT licence.
 The narrator: an AI voice made with Kokoro-82M by hexgrad (Apache 2.0), through kokoro-js.
 The font: Alegreya by Huerta Tipografica, SIL Open Font License 1.1.
 The drawing on screen: PixiJS, MIT licence, and the small libraries it uses.
-The letters, creatures, music and sounds were made for this game.
+The emails of Night 4: 78 emails, each with two rewrites, from PhishFuzzer by Rebeka Toth, Tamas
+Bisztray and Nils Gruschka, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
+https://github.com/DataPhish/PhishFuzzer and https://arxiv.org/abs/2511.21448
+Changes were made: company names became general words, and links, addresses and numbers were taken
+out. The file "mail-sorter.json" that you can download is learned from them and has the same licence.
+All other letters, the creatures, music and sounds were made for this game.
 
 
 ## @fontsource/alegreya - 5.3.1 (OFL-1.1)

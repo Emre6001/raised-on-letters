@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import {
   AFTER_NIGHT_2,
   atCustoms,
+  atDesk,
   atHarbour,
   atMarket,
   byHand,
@@ -16,6 +17,7 @@ import {
   press,
   scrap,
   sortSix,
+  tearOff,
   tieTwins,
   toTheEnd,
   weather,
@@ -177,4 +179,43 @@ test('Night 4, the exam', async ({ page }) => {
   await clean(page, 'the second score');
   await press(page, 'Next');
   await clean(page, 'last page');
+});
+
+test('the customs desk and its mail from Turkey', async ({ page, hasTouch }) => {
+  test.setTimeout(90_000);
+  await atDesk(page, ['strict']);
+  await clean(page, 'three drawers');
+  await press(page, 'Mail from Turkey');
+  await page.getByRole('button', { name: 'Give it 24 letters' }).waitFor();
+  await clean(page, 'three Turkish letters');
+  await press(page, 'Give it 24 letters');
+  await press(page, 'See the endings');
+  await tearOff(page, 'hastanede', 'de', !!hasTouch);
+  await clean(page, 'two words with endings');
+  await tearOff(page, 'hastaneden', 'den', !!hasTouch);
+  await page.getByRole('button', { name: 'See the slips' }).waitFor();
+  await clean(page, 'all endings are off');
+  await press(page, 'See the slips');
+  await press(page, 'in');
+  await clean(page, 'two slips');
+  await press(page, 'the');
+  await page.getByRole('dialog').waitFor();
+  await clean(page, 'the old letter with five words');
+});
+
+test('the dial and your own message', async ({ page }) => {
+  test.setTimeout(60_000);
+  await atDesk(page);
+  await press(page, 'How strict should it be?');
+  await page.getByRole('slider').press('PageUp');
+  await clean(page, 'envelopes and flames');
+  await press(page, 'Keep it like this');
+  await clean(page, 'both mistakes');
+  await press(page, 'Back to the desk');
+  await press(page, 'Your own message');
+  await clean(page, 'an empty message');
+  await page.getByRole('textbox').fill('Click here to verify your account. '.repeat(60));
+  await press(page, 'Let it sort');
+  await page.locator('.own .its').waitFor();
+  await clean(page, 'a long message, sorted');
 });

@@ -377,3 +377,19 @@ export async function playTurkey(page: Page, touch: boolean) {
   await press(page, 'See the slips');
   await press(page, 'the');
 }
+
+/** Opens the three drawers, one after another. */
+export async function playDesk(page: Page, touch: boolean) {
+  await playTurkey(page, touch);
+  await press(page, 'Close');
+  await press(page, 'Back to the desk');
+  await press(page, 'How strict should it be?');
+  await page.getByRole('slider').press('End');
+  await press(page, 'Keep it like this');
+  await press(page, 'Back to the desk');
+  await press(page, 'Your own message');
+  await page.getByRole('textbox').fill('Click here to verify your account today');
+  await press(page, 'Let it sort');
+  await expect(page.locator('.own .its')).toBeVisible();
+  await press(page, 'Back to the desk');
+}
