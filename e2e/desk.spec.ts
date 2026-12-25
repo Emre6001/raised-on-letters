@@ -1,4 +1,8 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import content from '../content/desk.json' with { type: 'json' };
+import data from '../data/mails.json' with { type: 'json' };
+import { strictness } from '../src/rules/desk';
+import type { Mail } from '../src/rules/mail';
 import {
   AFTER_NIGHT_4,
   atDesk,
@@ -11,6 +15,7 @@ import {
 } from './hands';
 import { sidewaysScroll } from './helpers';
 
+const mails = data.mails as Mail[];
 /** A sentence that waits until the one before it was read. */
 const LONG = { timeout: 15_000 };
 const drawers = (page: Page) => page.locator('.drawer');
@@ -179,4 +184,48 @@ test.describe('Mail from Turkey', () => {
     await expect(page.getByRole('button', { name: 'Go to the customs desk' })).toBeVisible();
     expect(await saved(page)).toMatchObject({ desk: [], found: ['ombeen'] });
   });
+});
+
+test('the dial moves both mistakes, by mouse and by keys, and no setting is perfect', async ({
+  page,
+}) => {
+  const errors = await atDesk(page);
+  await drawer(page, 'How strict').click();
+  const dial = page.getByRole('slider', { name: 'How strict' });
+  const [burned, through] = [page.locator('.real p'), page.locator('.scams p')];
+  const at = strictness(mails);
+  const shows = async (notch: number) => {
+    const { real, scams } = at(content.strict.limits[notch] ?? 0);
+    const lost = real.filter(Boolean).length;
+    await expect(burned).toHaveText(`Real emails burned: ${lost} of ${real.length}`);
+    await expect(through).toHaveText(
+      `Scams let through: ${scams.filter((b) => !b).length} of ${scams.length}`,
+    );
+    await expect(page.locator('.real .burning')).toHaveCount(lost);
+  };
+  await expect(message(page)).toHaveText('Turn the dial and watch both sides.');
+  await expect(page.getByRole('button', { name: 'Keep it like this' })).toBeDisabled();
+  await shows(0);
+  await dial.focus();
+  await page.keyboard.press('ArrowRight');
+  await shows(1);
+  await page.keyboard.press('End');
+  await shows(10);
+  await expect(through).toContainText('through: 0 of');
+  const box = await dial.boundingBox();
+  await dial.click({ position: { x: (box?.width ?? 0) / 2, y: (box?.height ?? 0) / 2 } });
+  await shows(5);
+  await expect(dial).toHaveAttribute('aria-valuetext', '5 of 10');
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  expect((await saved(page)).desk).toEqual([]);
+  await press(page, 'Keep it like this');
+  const { real, scams } = at(content.strict.limits[5] ?? 0);
+  await expect(page.locator('.outcome p')).toHaveText([
+    `Real emails lost: ${real.filter(Boolean).length} (false positives). Scams that arrive: ${scams.filter((b) => !b).length} (false negatives).`,
+    'No setting is perfect, so somebody has to decide which mistake is worse.',
+  ]);
+  expect((await saved(page)).desk).toEqual(['strict']);
+  await press(page, 'Back to the desk');
+  await expect(drawer(page, 'How strict').locator('.postmark')).toBeVisible();
+  expect(errors).toEqual([]);
 });

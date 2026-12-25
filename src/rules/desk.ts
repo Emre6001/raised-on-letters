@@ -1,6 +1,6 @@
 import content from '../../content/desk.json' with { type: 'json' };
 import { bag, type Sorted, sort, train } from '../nlp/classifier';
-import { bagOf, copiesOf, type Mail, textOf } from './mail';
+import { bagOf, copiesOf, learn, type Mail, split, textOf } from './mail';
 
 /** What waits at the customs desk after Night 4. */
 export const DESK_ITEMS = ['turkey', 'strict', 'own'] as const;
@@ -69,3 +69,25 @@ export const slipSays = (slip: number, word: string): string =>
   );
 export const fits = (word: string): boolean =>
   turkey.slips.every(({ note }, i) => slipSays(i, word) === note);
+
+/** For every email of the exam, whether it burns: the real ones and the scams. */
+export type Burning = { real: boolean[]; scams: boolean[] };
+
+/**
+ * The exam without twins from Night 4. An email burns when "danger" beats its best other tray by
+ * more than the limit.
+ */
+export function strictness(mails: readonly Mail[]): (limit: number) => Burning {
+  const { practice, exam } = split(mails, true);
+  const model = learn(practice);
+  const danger = model.trays.indexOf('danger');
+  const lead = (scam: boolean) =>
+    exam
+      .filter((c) => (c.mail.tray === 'danger') === scam)
+      .map((c) => {
+        const { scores } = sort(model, bagOf(textOf(c)));
+        return (scores[danger] ?? 0) - Math.max(...scores.filter((_, t) => t !== danger));
+      });
+  const [real, scams] = [lead(false), lead(true)];
+  return (limit) => ({ real: real.map((by) => by > limit), scams: scams.map((by) => by > limit) });
+}

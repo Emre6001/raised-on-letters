@@ -2958,6 +2958,122 @@ div.good {
   color: var(--paper);
 }
 
+/* How strict should it be? Every email is an envelope or a flame, and the mistakes are red */
+
+.strict {
+  grid-template-columns: 1.9fr 1fr;
+}
+
+.side {
+  align-self: stretch;
+  width: 100%;
+  padding: 12px 18px 18px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 -1px var(--shadow);
+}
+
+.side p {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.envelopes {
+  --size: 38px;
+  --line: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+}
+
+.envelopes i {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 0.8);
+}
+
+.envelopes i::before {
+  content: "";
+  width: 100%;
+  height: calc(var(--size) * 0.66);
+  border: 2px solid var(--line);
+  background:
+    linear-gradient(to top right, transparent 47%, var(--line) 47% 53%, transparent 53%) 0 0 / 50%
+    62% no-repeat,
+    linear-gradient(to top left, transparent 47%, var(--line) 47% 53%, transparent 53%) 100% 0 / 50%
+    62% no-repeat;
+}
+
+.envelopes i.burning::before {
+  width: calc(var(--size) * 0.62);
+  height: 100%;
+  border: 0;
+  background: var(--line);
+  clip-path: polygon(
+    52% 0,
+    64% 20%,
+    84% 36%,
+    94% 62%,
+    80% 90%,
+    50% 100%,
+    20% 90%,
+    6% 64%,
+    18% 42%,
+    32% 54%,
+    38% 24%
+  );
+  animation: catch-fire 0.3s ease-out;
+}
+
+.real .burning,
+.scams i:not(.burning) {
+  --line: var(--accent);
+}
+
+.scams .burning {
+  --line: var(--faint);
+}
+
+@keyframes catch-fire {
+  from {
+    scale: 1.5 0.2;
+  }
+}
+
+.calm .envelopes i::before {
+  animation: none;
+}
+
+.extras .dial {
+  flex: 0 1 380px;
+  padding: 6px 16px 8px;
+  background: var(--paper);
+}
+
+@media (max-width: 800px) {
+  .strict {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .side {
+    padding: 8px 12px 12px;
+  }
+
+  .side p {
+    margin-bottom: 6px;
+  }
+
+  .envelopes {
+    --size: 26px;
+  }
+
+  .extras .dial {
+    flex: 1 1 100%;
+    order: -1;
+  }
+}
+
 /* The old letter: a small envelope in the top row, and the letter itself */
 
 .goal {

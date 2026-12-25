@@ -11,10 +11,11 @@ import {
   readTurkish,
   rightTear,
   slipSays,
+  strictness,
   turkishWords,
   untail,
 } from '../../src/rules/desk';
-import type { Mail } from '../../src/rules/mail';
+import { type Mail, split } from '../../src/rules/mail';
 
 const mails = data.mails as Mail[];
 
@@ -130,4 +131,41 @@ test('only "the" fits both slips', () => {
   expect(slipSays(0, 'the')).toBe('The sister washes the lamp.');
   expect(slipSays(1, 'from')).toBe('From night washes from window.');
   expect(content.turkey.tries.filter(fits)).toEqual(['the']);
+});
+
+const at = strictness(mails);
+const mistakes = (limit: number) => {
+  const { real, scams } = at(limit);
+  return [real.filter(Boolean).length, scams.filter((burning) => !burning).length] as const;
+};
+
+test('the dial shows the emails of the exam without twins', () => {
+  const { exam } = split(mails, true);
+  const { real, scams } = at(0);
+  expect(scams).toHaveLength(exam.filter((c) => c.mail.tray === 'danger').length);
+  expect(real).toHaveLength(exam.length - scams.length);
+});
+
+test('stricter never burns less and never lets more through', () => {
+  const { limits } = content.strict;
+  expect(limits).toHaveLength(11);
+  expect(limits).toEqual([...new Set(limits)].sort((a, b) => b - a));
+  const all = limits.map(mistakes);
+  for (const [i, [burned, through]] of all.slice(1).entries()) {
+    const [before, open] = all[i] ?? [0, 0];
+    expect(burned).toBeGreaterThanOrEqual(before);
+    expect(through).toBeLessThanOrEqual(open);
+    // Every notch shows something
+    expect([burned, through]).not.toEqual([before, open]);
+  }
+  expect(all[0]?.[0]).toBe(0);
+  expect(all.at(-1)?.[1]).toBe(0);
+});
+
+test('no limit at all is perfect', () => {
+  // A change can only come where a scam stops burning, so these limits are all there is to try
+  const limits = Array.from({ length: 4001 }, (_, i) => 200 - i / 10);
+  for (const limit of limits) expect(mistakes(limit), String(limit)).not.toEqual([0, 0]);
+  const [first, last] = [mistakes(200), mistakes(-200)];
+  expect([first[0], last[1]]).toEqual([0, 0]);
 });

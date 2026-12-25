@@ -7,6 +7,7 @@ import { button, make } from '../ui/element';
 import type { OldLetter } from '../ui/old-letter';
 import { postmark } from '../ui/postmark';
 import type { Room } from '../ui/room';
+import { howStrict } from './desk-strict';
 import { mailFromTurkey } from './desk-turkey';
 import type { Actor } from './night1';
 import { createScene } from './scene';
@@ -42,6 +43,7 @@ export type DeskScene = Pick<Desk, 'room' | 'actor' | 'mails' | 'oldLetter' | 'f
 /** Each one resolves when the player goes on from its last page. */
 const ITEMS: Partial<Record<DeskItem, (o: DeskScene) => Promise<void>>> = {
   turkey: mailFromTurkey,
+  strict: howStrict,
 };
 
 /** The customs desk: three drawers, in any order and as often as the player likes. */
