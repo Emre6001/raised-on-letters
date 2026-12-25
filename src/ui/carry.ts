@@ -16,9 +16,11 @@ export function createCarry(o: {
   item: HTMLButtonElement;
   targets: readonly HTMLButtonElement[];
   spots: readonly HTMLElement[];
+  /** Its size there. */
+  small?: number;
   drop(target: number): void;
 }) {
-  const { item, targets, spots } = o;
+  const { item, targets, spots, small = 0.74 } = o;
   let enabled = false;
   let pressedAt: Point | null = null;
   let dragged = false;
@@ -26,9 +28,9 @@ export function createCarry(o: {
   let away: Point = [0, 0];
   let ghosts = 0;
 
-  function move(to: Point, small = false) {
+  function move(to: Point, size = 1) {
     away = to;
-    item.style.transform = `translate(${to[0]}px, ${to[1]}px)${small ? ' scale(.74)' : ''}`;
+    item.style.transform = `translate(${to[0]}px, ${to[1]}px)${size < 1 ? ` scale(${size})` : ''}`;
   }
   const hold = (on: boolean) => item.setAttribute('aria-pressed', String(on));
   const aim = (target: number) => {
@@ -62,7 +64,7 @@ export function createCarry(o: {
     aim(-1);
     const [from, to] = [middle(item), middle(spot)];
     item.classList.add('gliding');
-    move([away[0] + to[0] - from[0], away[1] + to[1] - from[1]], true);
+    move([away[0] + to[0] - from[0], away[1] + to[1] - from[1]], small);
     o.drop(target);
   }
 
@@ -128,7 +130,7 @@ export function createCarry(o: {
         ghost.tabIndex = -1;
         item.after(ghost);
         const [from, to] = [middle(item), middle(spot)];
-        const there = `translate(${to[0] - from[0]}px, ${to[1] - from[1]}px) scale(.74)`;
+        const there = `translate(${to[0] - from[0]}px, ${to[1] - from[1]}px) scale(${small})`;
         const moving = ghost.animate(
           [
             { transform: 'none', opacity: 0 },

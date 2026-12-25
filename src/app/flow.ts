@@ -12,6 +12,7 @@ import { babble } from '../creature/speech';
 import { INKS, type Place } from '../engraving/inks';
 import type { FigureShape } from '../engraving/stage';
 import { makeRng } from '../nlp/rng';
+import type { Mail } from '../rules/mail';
 import { LETTERS } from '../rules/night1';
 import { resolveCard } from '../rules/quirks';
 import { paintCounter } from '../scenes/counter';
@@ -22,6 +23,7 @@ import { openMarket } from '../scenes/market';
 import { type Actor, runNight1 } from '../scenes/night1';
 import { runNight2 } from '../scenes/night2';
 import { runNight3 } from '../scenes/night3';
+import { runNight4 } from '../scenes/night4';
 import type { Still } from '../scenes/still';
 import { fill } from '../ui/fill';
 import { pictureOf } from '../ui/mail';
@@ -30,6 +32,7 @@ import { type BookNight, openNotebook } from '../ui/notebook';
 import { createOldLetter } from '../ui/old-letter';
 import { createRoom } from '../ui/room';
 import { createSettings } from '../ui/settings';
+import { loadMails } from './mails';
 import { choose, darken, showStart } from './opening';
 import { fresh, load, type Night, type Save, store } from './save';
 import { showStamp } from './stamp';
@@ -133,7 +136,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     room.onPoke(() => room.speak(babble(save.pieces, save.eaten, rng), voice, puppet));
     const look = (e: PointerEvent) => puppet.lookAt(e.clientX, e.clientY);
     addEventListener('pointermove', look);
-    const over = ([1, 2, 3] as const).filter((n) => n < save.reached);
+    const over = ([1, 2, 3, 4] as const).filter((n) => n < save.reached);
     let answer: 'go' | 'leave' | 'erased' | Night | undefined;
     while (answer === undefined) {
       const pressed = await choose(
@@ -183,7 +186,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
   }
 
   /** The night counts, and the way goes on from the furthest one. */
-  function finish(night: 1 | 2 | 3, change: Partial<Save> = {}) {
+  function finish(night: 1 | 2 | 3 | 4, change: Partial<Save> = {}) {
     const reached = Math.max(save.reached, night + 1) as Night;
     keep({ ...change, night: reached, reached, letter: 0 });
     goal.refresh();
@@ -253,9 +256,41 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     actor.puppet.destroy();
   }
 
+  /** Null when the emails did not arrive and the player goes back. */
+  async function emails(): Promise<readonly Mail[] | null> {
+    for (;;) {
+      try {
+        return await loadMails();
+      } catch {
+        const next = await choose(room, content.lost, [
+          ['again', content.tryAgain],
+          ['back', content.back],
+        ]);
+        if (next === 'back') return null;
+      }
+    }
+  }
+
+  async function night4(c: Creature, mails: readonly Mail[]) {
+    const actor = actorOf(c);
+    await runNight4({
+      room,
+      actor,
+      seed: save.seed,
+      mails,
+      step: save.letter,
+      save: (letter) => keep({ letter }),
+      oldLetter: () => goal.page(),
+      finish: () => finish(4),
+    });
+    actor.puppet.destroy();
+  }
+
   let returning = !!creature;
   /** The player chose a night on the page between nights, so it begins at once. */
   let begun = false;
+  /** The emails did not arrive, so the way leads over the page between nights. */
+  let stuck = false;
   let place: Place = 'counter';
   let sea: Sea | null = null;
   let still: Still | null = null;
@@ -271,12 +306,17 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
     }
     sound.night(save.night);
     if (!creature) await begin();
-    else if (begun || save.letter || save.night === 1 || save.night < save.reached) {
+    else if (!stuck && (begun || save.letter || save.night === 1 || save.night < save.reached)) {
       const answer = returning ? await meet(content.waiting, 'Continue') : 'go';
       returning = begun = false;
       if (answer === 'leave') keep({ night: save.reached, letter: 0 });
       if (answer !== 'go') continue;
-      if (place === 'market') await night3(creature);
+      if (place === 'customs') {
+        const mails = await emails();
+        if (mails) await night4(creature, mails);
+        else if (save.night < save.reached) keep({ night: save.reached, letter: 0 });
+        else stuck = true;
+      } else if (place === 'market') await night3(creature);
       else if (sea) await night2(creature, sea);
       else await night1(creature);
     } else {
@@ -284,7 +324,7 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       betweenNights = true;
       const next = String(save.night) as keyof typeof content.between;
       const answer = await meet(content.between[next], content.go[next as keyof typeof content.go]);
-      betweenNights = returning = false;
+      betweenNights = returning = stuck = false;
       begun = answer !== 'erased';
       if (answer === 1) keep({ night: 1, letter: 0, pieces: [], eaten: [creature.about] });
       else if (typeof answer === 'number') keep({ night: answer, letter: 0 });

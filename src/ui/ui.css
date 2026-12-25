@@ -1669,13 +1669,13 @@ button.gap {
   height: 42px;
 }
 
-.night3 .foot {
+:is(.night3, .night4) .foot {
   justify-content: flex-end;
   background: none;
   padding: 0;
 }
 
-.night3 .foot .row {
+:is(.night3, .night4) .foot .row {
   flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
@@ -1942,15 +1942,15 @@ div.good {
     padding: 2px 2px 3px;
   }
 
-  .night3 .corner {
+  :is(.night3, .night4) .corner {
     height: 164px;
   }
 
-  .night3 .foot .row {
+  :is(.night3, .night4) .foot .row {
     gap: 6px;
   }
 
-  .night3 .row button {
+  :is(.night3, .night4) .row button {
     padding-inline: 11px;
   }
 
@@ -1992,7 +1992,7 @@ div.good {
     font-size: 22px;
   }
 
-  .night3 .top {
+  :is(.night3, .night4) .top {
     position: sticky;
     top: 8px;
     z-index: 5;
@@ -2014,12 +2014,12 @@ div.good {
     gap: 6px;
   }
 
-  .night3 .corner {
+  :is(.night3, .night4) .corner {
     height: 112px;
   }
 
   /* It grows upwards, so it does not hide the face */
-  .night3 .says {
+  :is(.night3, .night4) .says {
     top: auto;
     bottom: calc(100% - 6px);
     z-index: 6;
@@ -2048,6 +2048,205 @@ div.good {
 .calm .pan,
 .calm .carried.gliding {
   transition: none;
+}
+
+/* The customs office: an email at a time, and the trays it goes into */
+
+.letters {
+  grid-area: 2 / 2;
+  align-self: center;
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+}
+
+.mail {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 18px 24px 20px;
+  border: 9px solid;
+  /* The edge of an airmail envelope */
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--accent) 0 14px,
+      var(--paper) 14px 22px,
+      var(--ink) 22px 36px,
+      var(--paper) 36px 44px
+    )
+    9;
+  box-shadow: 0 8px 0 -1px var(--shadow);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  z-index: 4;
+}
+
+.mail:disabled {
+  opacity: 1;
+}
+
+.mail[aria-pressed="true"] {
+  cursor: grabbing;
+  outline: 4px solid var(--accent);
+}
+
+.mail.gliding {
+  transition: transform 0.32s cubic-bezier(0.3, 0.1, 0.25, 1);
+}
+
+.mail.ghost {
+  position: absolute;
+  inset: 0 0 auto;
+  animation: none;
+  pointer-events: none;
+}
+
+.from {
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.subject {
+  font-size: 1.24em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.first {
+  margin-top: 5px;
+  text-wrap: pretty;
+}
+
+.email {
+  margin: 14px 0 20px;
+  padding: 16px 20px;
+  background: var(--old-paper);
+  font-size: 19px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.cut-out {
+  color: color-mix(in srgb, var(--ink) 72%, var(--old-paper));
+}
+
+.trays {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* A wooden box that is open at the top. What lies in it looks out. */
+.tray {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0 10px 9px;
+  border: 0;
+  background:
+    linear-gradient(var(--paper), var(--paper)) 50% 100% / calc(100% - 16px) calc(100% - 44px)
+    no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 50% 100% / 100% calc(100% - 36px) no-repeat;
+  box-shadow: 0 6px 0 var(--shadow);
+  line-height: 1.2;
+}
+
+.tray:disabled {
+  opacity: 1;
+}
+
+.tray.aimed,
+.tray:hover:enabled {
+  background:
+    linear-gradient(var(--paper), var(--paper)) 50% 100% / calc(100% - 16px) calc(100% - 44px)
+    no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 50% 100% / 100% calc(100% - 36px) no-repeat;
+}
+
+.tray strong {
+  margin-top: 8px;
+  font-size: 25px;
+}
+
+.tray .kind {
+  font-weight: 400;
+}
+
+.tray .count {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  padding: 1px 10px;
+  background: var(--paper);
+}
+
+.tray .count:empty {
+  display: none;
+}
+
+/* One sheet for every email in the tray, and their number beside them */
+.heap {
+  width: 74%;
+  height: 36px;
+  display: grid;
+  align-items: end;
+  background:
+    repeating-linear-gradient(0deg, var(--paper) 0 5px, var(--ink) 5px 7px) 50% 100% / 100%
+    calc(var(--there, 0) * 7px) no-repeat;
+}
+
+@media (max-width: 800px) {
+  .letters {
+    grid-area: 3 / 1;
+    align-self: start;
+    gap: 8px;
+  }
+
+  .mail {
+    padding: 8px 12px 10px;
+    border-width: 7px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .trays {
+    gap: 8px;
+  }
+
+  .tray {
+    padding-inline: 2px;
+  }
+
+  .tray strong {
+    font-size: 20px;
+  }
+}
+
+@media (max-height: 760px) and (max-width: 800px), (max-height: 640px) {
+  .first {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .heap {
+    height: 26px;
+  }
+}
+
+/* The trays are higher than a letter, so it comes forward to stand on the floor */
+@media (min-width: 801px) {
+  .night4 .corner {
+    margin-bottom: -44px;
+  }
 }
 
 /* The old letter: a small envelope in the top row, and the letter itself */

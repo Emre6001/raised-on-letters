@@ -6,9 +6,15 @@
   "between": {
     "2": "Night 1 is over. The harbour has letters too.",
     "3": "Night 2 is over. The market has letters too.",
-    "4": "Night 3 is over. The customs office is still being built."
+    "4": "Night 3 is over. The customs office has mail too."
   },
-  "go": { "2": "Go to the harbour", "3": "Go to the market" },
+  "go": {
+    "2": "Go to the harbour",
+    "3": "Go to the market",
+    "4": "Go to the customs office"
+  },
+  "lost": "The emails did not arrive.",
+  "tryAgain": "Try again",
   "replay": "Play a night again",
   "which": "Which night?",
   "night": "Night {n}",

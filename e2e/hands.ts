@@ -224,6 +224,15 @@ export async function atMarket(page: Page, step = 0, found: string[] = step > 1 
   return errors;
 }
 
+/** Starts Night 4 with Quarrel, at a step: 0 six emails, 1 three sacks, 2 the exam. */
+export async function atCustoms(page: Page, step = 0) {
+  const errors = watchErrors(page);
+  await startFrom(page, { ...AFTER_NIGHT_3, letter: step });
+  await press(page, step ? 'Continue' : 'Go to the customs office');
+  await expect(page.locator('.night4[data-busy="no"]')).toBeAttached({ timeout: 15_000 });
+  return errors;
+}
+
 /** Changes what the browser kept. It counts from the next time the page is opened. */
 export const change = (page: Page, change: Partial<Save>) =>
   page.evaluate((change) => {
@@ -237,6 +246,14 @@ export const AFTER_NIGHT_2 = {
   letter: 0,
   bestLine: 'the boat is late',
 } as const;
+
+/** The page after Night 3. */
+export const AFTER_NIGHT_3: Partial<Save> = {
+  ...AFTER_NIGHT_2,
+  night: 4,
+  reached: 4,
+  found: ['ombeen'],
+};
 
 export const press = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).click();

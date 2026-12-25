@@ -13,5 +13,21 @@
   "pairs": [
     { "exam": "3272.0", "choices": ["273.2", "3060.0", "3272.1", "12.0"] },
     { "exam": "18.0", "choices": ["5.0", "247.0", "264.0", "18.1"] }
-  ]
+  ],
+  "messages": {
+    "arrive": "These six emails are real, but the people, companies and links in them are not.",
+    "sort": "Put each email into a tray.",
+    "last": "That was the last one, so press Done when you are sure.",
+    "hintSort1": "Ask who wrote it, and what they want from you.",
+    "hintSort2": "Look closely at the address of the sender.",
+    "hintSort3": "A scam often wants you to hurry."
+  },
+  "labels": {
+    "trays": { "deliver": "Deliver", "junk": "Junk", "danger": "Danger" },
+    "kinds": { "deliver": "real mail", "junk": "adverts", "danger": "scams" },
+    "read": "Read it all",
+    "back": "Take it back",
+    "done": "Done",
+    "hint": "Hint"
+  }
 }
