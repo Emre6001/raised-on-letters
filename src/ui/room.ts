@@ -2,6 +2,7 @@ import { sound, type Voice } from '../audio/sound';
 import type { Puppet } from '../creature/puppet';
 import type { Place } from '../engraving/inks';
 import { createStage, type Stage } from '../engraving/stage';
+import { bold } from './bold';
 import { make } from './element';
 import { wait } from './motion';
 import { readingTime } from './reading';
@@ -16,6 +17,7 @@ export type Room = {
   stage: Stage;
   /** Moves to another place: its picture, and its two inks for the page. */
   goTo(place: Place, backdrop: HTMLCanvasElement): void;
+  /** One sentence at the top. Words between ** are bold. */
   message(text: string): void;
   /** Resolves once the message has been up long enough to read. */
   read(): Promise<void>;
@@ -86,7 +88,7 @@ export async function createRoom(root: HTMLElement, backdrop: HTMLCanvasElement)
     message(text) {
       if (text !== shown) shownAt = performance.now();
       shown = text;
-      message.textContent = text;
+      message.replaceChildren(...bold(text).childNodes);
     },
     speak(text, voice, puppet) {
       bubble(text, sound.speak(text, voice, (open) => puppet.chew(open)) + 1500);

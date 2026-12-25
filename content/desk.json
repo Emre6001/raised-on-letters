@@ -80,7 +80,7 @@
         "note": "The night washes the window."
       }
     ],
-    "tries": ["the", "in", "from"],
+    "tries": ["in", "the", "from"],
     "text": {
       "arrive": "Three letters came from Turkey, with notes in pencil.",
       "shrug": "It has only read English, so this says nothing to it.",
@@ -97,7 +97,20 @@
       "clash": "The pencil says something else.",
       "fits": "Only **the** fits both slips, and five words of your old letter end in **-en** too.",
       "hintTear": "Mark everything after **hastane**.",
-      "hintEnding": "Compare the slip with the pencil, word by word."
+      "hintEnding": "Compare the slip with the pencil, word by word.",
+      "reveal": "You know the ending -en, so all these words can be read."
+    },
+    "root": {
+      "word": "hastane",
+      "note": "hospital"
+    },
+    "labels": {
+      "pile": "Give it {n} letters",
+      "nothing": "It shrugs",
+      "look": "See the endings",
+      "slips": "See the slips",
+      "tried": "“{line}”",
+      "hint": "Hint"
     }
   }
 }

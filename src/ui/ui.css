@@ -1016,6 +1016,10 @@ button:disabled {
   font-size: 21px;
 }
 
+.message b {
+  color: var(--accent);
+}
+
 .message:empty {
   visibility: hidden;
 }
@@ -2136,7 +2140,7 @@ div.good {
   margin: 8px 0 0;
 }
 
-.email mark {
+:is(.email, .turkish) mark {
   padding: 0 0.22em;
   background: var(--accent);
   color: var(--paper);
@@ -2798,6 +2802,160 @@ div.good {
     width: 62px;
     margin-top: -31px;
   }
+}
+
+/* Mail from Turkey: letters with notes in pencil, and two slips from the island */
+
+.turkish,
+.slip {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  padding: 13px 20px 15px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 -1px var(--shadow);
+}
+
+:is(.turkish, .slip) p {
+  max-width: none;
+  margin: 0;
+}
+
+.pencil {
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+  font-size: 0.88em;
+  font-style: italic;
+}
+
+.turkish .its {
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.pile-tr {
+  box-shadow:
+    4px 4px 0 var(--paper),
+    6px 6px 0 var(--ink),
+    10px 10px 0 var(--paper),
+    12px 12px 0 var(--ink);
+}
+
+.letters .sheet {
+  grid-area: auto;
+  width: 100%;
+}
+
+.forms .words {
+  font-size: 1.3em;
+}
+
+.forms .pencil {
+  margin: 0;
+}
+
+.same {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding-block: 12px;
+}
+
+.same strong {
+  font-size: 1.3em;
+}
+
+.endings {
+  max-width: none;
+  margin: 0;
+  padding: 10px 20px 12px;
+  background: var(--old-paper);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.endings span {
+  display: inline-block;
+  margin-right: 0.5em;
+}
+
+.endings s {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.off s {
+  opacity: 0;
+  transform: translateY(16px) rotate(24deg);
+  transition:
+    opacity 0.4s calc(var(--i) * 55ms) ease-in,
+    transform 0.4s calc(var(--i) * 55ms) ease-in;
+}
+
+.calm .off s {
+  transition: none;
+}
+
+.strange {
+  font-size: 1.15em;
+  font-style: italic;
+}
+
+@media (max-width: 800px) {
+  .post {
+    gap: 10px;
+  }
+
+  .turkish,
+  .slip {
+    padding: 8px 14px 10px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .turkish .its {
+    font-size: 16px;
+  }
+
+  .endings {
+    padding: 6px 14px 8px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
+.slip {
+  font-size: 1.1em;
+}
+
+.tail {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* The place of the sentence stays free until a word is tried */
+.says-so:empty::before {
+  content: "\a0";
+}
+
+.says-so.fits {
+  font-weight: 700;
+}
+
+.en-words {
+  display: flex;
+  gap: 12px;
+}
+
+.en-words button {
+  font-size: 24px;
+}
+
+.en-words [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* The old letter: a small envelope in the top row, and the letter itself */

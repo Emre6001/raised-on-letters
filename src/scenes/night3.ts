@@ -281,7 +281,7 @@ export async function runNight3(o: Night3): Promise<void> {
     row.remove();
     await goOn(labels.look);
     o.found(first.island);
-    await o.oldLetter.reveal(first.island, text.reveal);
+    await o.oldLetter.reveal([first.island], text.reveal);
     puppet.setMood('awake');
   }
 

@@ -78,7 +78,9 @@ function fromOlder(s: Older): Save {
 }
 
 const islandWords: readonly string[] =
-  LETTERS.find((l) => l.id === 'island')?.text.match(/\p{L}+/gu) ?? [];
+  LETTERS.find((l) => l.id === 'island')
+    ?.text.toLowerCase()
+    .match(/\p{L}+/gu) ?? [];
 
 /** A save is believed only when every part of it makes sense. */
 function check(saved: unknown): Save | null {

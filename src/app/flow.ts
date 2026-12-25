@@ -301,8 +301,10 @@ export async function play(root: HTMLElement, storage: Storage | null): Promise<
       opened: () => save.desk,
       open: (item) => keep({ desk: [...new Set([...save.desk, item])] }),
       found(words) {
+        const fresh = words.filter((w) => !save.found.includes(w));
         keep({ found: [...new Set([...save.found, ...words])] });
         goal.refresh();
+        return fresh;
       },
     });
     actor.puppet.destroy();

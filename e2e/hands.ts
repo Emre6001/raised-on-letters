@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import night4 from '../content/night4.json' with { type: 'json' };
 import type { Save } from '../src/app/save';
 import type { SavedCreature } from '../src/creature/creature';
-import { drag, tearByDragging, watchErrors } from './helpers';
+import { drag, middle, tearByDragging, watchErrors } from './helpers';
 
 /** It knows "ing" from the king letter. These three come from the boat letter. */
 export const GOOD = ['boat', 'house', 'keep'];
@@ -354,4 +354,26 @@ export async function tieTwins(page: Page) {
   await page.locator('.pile-of-mail').click();
   await press(page, 'Start the exam');
   await page.getByRole('button', { name: 'Next' }).waitFor();
+}
+
+/** Marks letters of a word at the desk and lets go. */
+export async function tearOff(page: Page, word: string, piece: string, touch: boolean) {
+  const letters = page
+    .locator('.forms .sheet')
+    .filter({ has: page.getByText(word, { exact: true }) })
+    .locator('.ch');
+  const start = word.lastIndexOf(piece);
+  const ends = [letters.nth(start), letters.nth(start + piece.length - 1)] as const;
+  await (await drag(page, await middle(ends[0]), await middle(ends[1]), touch))();
+}
+
+/** Plays "Mail from Turkey" from its drawer until the old letter opens. */
+export async function playTurkey(page: Page, touch: boolean) {
+  await page.getByRole('button', { name: /^Mail from Turkey/ }).click();
+  await press(page, 'Give it 24 letters');
+  await press(page, 'See the endings');
+  await tearOff(page, 'hastanede', 'de', touch);
+  await tearOff(page, 'hastaneden', 'den', touch);
+  await press(page, 'See the slips');
+  await press(page, 'the');
 }

@@ -1,7 +1,18 @@
-import { expect, type Page, test } from '@playwright/test';
-import { AFTER_NIGHT_4, atDesk, press, saved, startFrom } from './hands';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import {
+  AFTER_NIGHT_4,
+  atDesk,
+  message,
+  playTurkey,
+  press,
+  saved,
+  startFrom,
+  tearOff,
+} from './hands';
 import { sidewaysScroll } from './helpers';
 
+/** A sentence that waits until the one before it was read. */
+const LONG = { timeout: 15_000 };
 const drawers = (page: Page) => page.locator('.drawer');
 
 test('the page between nights names what is waiting, and every night can be played again', async ({
@@ -48,3 +59,124 @@ for (const way of ['Escape', 'the button', 'a reload'])
     await press(page, 'Go to the customs desk');
     await expect(drawers(page)).toHaveCount(3);
   });
+
+const drawer = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^${name}`) });
+const verdicts = (page: Page) => page.locator('.turkish .its');
+const oldLetter = (page: Page) => page.getByRole('dialog', { name: 'The old letter' });
+
+test.describe('Mail from Turkey', () => {
+  test.setTimeout(75_000);
+
+  test('from three strange letters to five words of the old letter', async ({ page, hasTouch }) => {
+    const errors = await atDesk(page);
+    await drawer(page, 'Mail from Turkey').click();
+    await expect(verdicts(page)).toHaveText(['It shrugs', 'It: Deliver', 'It shrugs'], LONG);
+    await expect(page.locator('.turkish [lang="tr"]')).toHaveCount(3);
+    await expect(message(page)).toHaveText(/in Turkish that means ten/, LONG);
+    await expect(message(page)).toHaveText('Give it Turkish letters to learn from.', LONG);
+    await press(page, 'Give it 24 letters');
+    await expect(verdicts(page)).toHaveText(['It: Junk', 'It: Deliver', 'It shrugs'], LONG);
+    await expect(message(page)).toHaveText(/^It knows hastanede and pazardan/, LONG);
+    await press(page, 'See the endings');
+
+    // A piece that is not the whole ending costs nothing
+    await tearOff(page, 'hastaneden', 'en', hasTouch);
+    await expect(message(page)).toHaveText('That is not the whole ending.');
+    await expect(page.locator('.forms .hole')).toHaveCount(0);
+    await press(page, 'Hint');
+    await expect(message(page)).toHaveText('Mark everything after hastane.');
+    await tearOff(page, 'hastanede', 'de', hasTouch);
+    await expect(page.locator('.forms .hole')).toHaveText('de');
+    await tearOff(page, 'hastaneden', 'den', hasTouch);
+    await expect(message(page)).toHaveText(/^Now they are one word \(stemming\)/);
+    await expect(verdicts(page)).toHaveText(['It: Deliver'], LONG);
+    await expect(message(page)).toHaveText(
+      '166 different words became 156, and it can sort the last letter too.',
+    );
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await press(page, 'See the slips');
+
+    await expect(message(page)).toHaveText('Which English word is the ending -en?', LONG);
+    await press(page, 'in');
+    await expect(message(page)).toHaveText('The pencil says something else.');
+    await expect(page.locator('.says-so').first()).toHaveText('“In sister washes in lamp.”');
+    expect(await saved(page)).toMatchObject({ desk: [], found: ['ombeen'] });
+    await press(page, 'the');
+    await expect(page.locator('.says-so').first()).toHaveText('“The sister washes the lamp.”');
+    await expect(message(page)).toHaveText(/^Only the fits both slips/);
+    const after = await saved(page);
+    expect(after.desk).toEqual(['turkey']);
+    expect([...after.found].sort()).toEqual(['lampen', 'nikten', 'ombeen', 'sisteren', 'vindoven']);
+    await expect(oldLetter(page)).toContainText('The night old, the sea hosk.', LONG);
+    await expect(oldLetter(page).locator('.found')).toHaveCount(5);
+    await expect(oldLetter(page).locator('.open')).toHaveCount(0);
+    await press(page, 'Close');
+    await expect(page.getByRole('button', { name: 'Old letter: 5 of 12 words' })).toBeVisible();
+    await press(page, 'Back to the desk');
+    await expect(drawer(page, 'Mail from Turkey').locator('.postmark')).toBeVisible();
+    // The save has to make sense on the next visit too
+    await page.reload();
+    await expect(page.locator('.title')).toContainText('“How strict should it be?”');
+    expect(await saved(page)).toEqual(after);
+    expect(errors).toEqual([]);
+  });
+
+  test('with the keyboard only', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+    await atDesk(page);
+    const tabTo = async (what: Locator) => {
+      await expect(what).toBeVisible(LONG);
+      for (let i = 0; i < 24; i++) {
+        if (await what.evaluate((e) => e === document.activeElement)) return;
+        await page.keyboard.press('Tab');
+      }
+      throw new Error('Cannot be reached with Tab');
+    };
+    const enter = async (what: Locator) => {
+      await tabTo(what);
+      await page.keyboard.press('Enter');
+    };
+    const named = (name: string) => page.getByRole('button', { name, exact: true });
+    await enter(named('Mail from Turkey'));
+    await enter(named('Give it 24 letters'));
+    await enter(named('See the endings'));
+    for (const [i, ending] of ['de', 'den'].entries()) {
+      await tabTo(page.locator('.forms .words').nth(i));
+      for (let k = 0; k < 'hastane'.length; k++) await page.keyboard.press('ArrowRight');
+      for (let k = 1; k < ending.length; k++) await page.keyboard.press('Shift+ArrowRight');
+      await page.keyboard.press('Enter');
+    }
+    await enter(named('See the slips'));
+    await enter(named('the'));
+    await expect(oldLetter(page)).toBeVisible(LONG);
+    await page.keyboard.press('Escape');
+    // Escape closed the letter, not the desk
+    await enter(named('Back to the desk'));
+    await expect(named('Mail from Turkey (opened)')).toBeFocused();
+  });
+
+  test('played again, nothing counts twice', async ({ page, hasTouch }) => {
+    const found = ['ombeen', 'nikten', 'lampen', 'vindoven', 'sisteren'];
+    await startFrom(page, { ...AFTER_NIGHT_4, desk: ['turkey'], found });
+    await press(page, 'Go to the customs desk');
+    await playTurkey(page, hasTouch);
+    await expect(oldLetter(page)).toBeVisible(LONG);
+    expect(await saved(page)).toMatchObject({ desk: ['turkey'], found });
+  });
+
+  test('it can be left in the middle, and no late sentence follows', async ({ page }) => {
+    await atDesk(page);
+    await drawer(page, 'Mail from Turkey').click();
+    await expect(page.getByRole('button', { name: 'Give it 24 letters' })).toBeVisible(LONG);
+    await page.keyboard.press('Escape');
+    await expect(drawer(page, 'Mail from Turkey')).toBeVisible();
+    await page.waitForTimeout(4500);
+    await expect(message(page)).toHaveText('Open them in any order.');
+    await drawer(page, 'Mail from Turkey').click();
+    await expect(verdicts(page)).toHaveCount(3, LONG);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Go to the customs desk' })).toBeVisible();
+    expect(await saved(page)).toMatchObject({ desk: [], found: ['ombeen'] });
+  });
+});

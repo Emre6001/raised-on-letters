@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { fresh, load, type Save, store } from '../../src/app/save';
+import { ENDING_WORDS } from '../../src/rules/old-letter';
 
 const memory = (first?: string) => {
   const kept = new Map(first === undefined ? [] : [['raised-on-letters', first]]);
@@ -117,6 +118,11 @@ test('a game that finished Night 3 continues at the customs office', () => {
   const { desk: _, ...rest } = full;
   const old = { ...rest, version: 3, night: 4, reached: 4, letter: 0, found: ['ombeen'] };
   expect(load(memory(JSON.stringify(old)))).toEqual({ ...old, version: 4, desk: [] });
+});
+
+test('all words that the customs desk finds are kept', () => {
+  const later: Save = { ...full, night: 5, reached: 5, letter: 0, found: [...ENDING_WORDS] };
+  expect(load(memory(JSON.stringify(later)))).toEqual(later);
 });
 
 test('found words of the old letter are kept', () => {

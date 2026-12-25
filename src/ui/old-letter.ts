@@ -52,7 +52,7 @@ export function createOldLetter(room: Room, read: () => Shown) {
   }
 
   /** The letter, with what is found so far. */
-  function page(found = read().found, wanted = ''): HTMLElement {
+  function page(found = read().found, wanted: readonly string[] = []): HTMLElement {
     const letter = document.createElement('p');
     letter.className = 'island';
     for (const part of partsOf(found)) {
@@ -61,10 +61,11 @@ export function createOldLetter(room: Room, read: () => Shown) {
         const word = make('span', 'meaning', letter);
         make('mark', 'found', word, part.meaning);
         if (part.open) make('span', 'open', word, `-${part.open}`);
-      } else if (wanted && part.island.startsWith(wanted)) {
-        make('strong', 'wanted', letter, wanted);
-        letter.append(part.island.slice(wanted.length));
-      } else letter.append(part.island);
+      } else {
+        const start = wanted.find((w) => part.island.toLowerCase().startsWith(w))?.length ?? 0;
+        if (start) make('strong', 'wanted', letter, part.island.slice(0, start));
+        letter.append(part.island.slice(start));
+      }
     }
     return letter;
   }
@@ -73,15 +74,15 @@ export function createOldLetter(room: Room, read: () => Shown) {
   function open(o: { line?: string; wanted?: string } = {}): Promise<void> {
     const { found } = read();
     const line = o.line ?? (countOf(found).found ? labels.some : labels.closed);
-    return showPage(room.root, labels.name, line, page(found, o.wanted));
+    return showPage(room.root, labels.name, line, page(found, o.wanted ? [o.wanted] : []));
   }
 
-  /** A word was just found: the letter opens and the word turns over. Resolves when it is closed. */
-  async function reveal(word: string, line: string): Promise<void> {
+  /** Words were just found: the letter opens and they turn over. Resolves when it is closed. */
+  async function reveal(words: readonly string[], line: string): Promise<void> {
     const { found } = read();
     const before = page(
-      found.filter((w) => w !== word),
-      word,
+      found.filter((w) => !words.includes(w)),
+      words,
     );
     const closed = showPage(room.root, labels.name, line, before);
     if (!isCalm()) await Promise.race([wait(900), closed]);

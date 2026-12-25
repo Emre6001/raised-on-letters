@@ -2,10 +2,12 @@ import content from '../../content/desk.json';
 import { sound } from '../audio/sound';
 import { DESK_ITEMS, type DeskItem } from '../rules/desk';
 import type { Mail } from '../rules/mail';
+import { bold } from '../ui/bold';
 import { button, make } from '../ui/element';
 import type { OldLetter } from '../ui/old-letter';
 import { postmark } from '../ui/postmark';
 import type { Room } from '../ui/room';
+import { mailFromTurkey } from './desk-turkey';
 import type { Actor } from './night1';
 import { createScene } from './scene';
 
@@ -20,8 +22,8 @@ export type Desk = {
   babble(): string;
   opened(): readonly DeskItem[];
   open(item: DeskItem): void;
-  /** Words of the old letter that can be read now. */
-  found(words: readonly string[]): void;
+  /** Words of the old letter that can be read now. Gives back the ones that are new. */
+  found(words: readonly string[]): string[];
 };
 
 /** What an item of the desk works with. */
@@ -29,12 +31,18 @@ export type DeskScene = Pick<Desk, 'room' | 'actor' | 'mails' | 'oldLetter' | 'f
   scene: ReturnType<typeof createScene>;
   /** Clears the page for the next step, and gives the row for its buttons. */
   step(): HTMLElement;
+  /** Shows sentences, each after the reading time of the one before. Newer ones take over. */
+  tell(...lines: string[]): Promise<void>;
   /** Its last sentence is on the page, so the item counts as opened. */
   opened(): void;
+  /** The end of an item, with its last sentences on a paper. Resolves when the player goes on. */
+  end(...lines: string[]): Promise<void>;
 };
 
 /** Each one resolves when the player goes on from its last page. */
-const ITEMS: Partial<Record<DeskItem, (o: DeskScene) => Promise<void>>> = {};
+const ITEMS: Partial<Record<DeskItem, (o: DeskScene) => Promise<void>>> = {
+  turkey: mailFromTurkey,
+};
 
 /** The customs desk: three drawers, in any order and as often as the player likes. */
 export async function runDesk(o: Desk): Promise<void> {
@@ -57,8 +65,22 @@ export async function runDesk(o: Desk): Promise<void> {
   };
   addEventListener('keydown', onKey);
 
+  let turn = 0;
+  async function tell(...lines: string[]) {
+    const mine = ++turn;
+    for (const [i, line] of lines.entries()) {
+      if (i) await room.read();
+      if (turn !== mine) return;
+      room.message(line);
+    }
+  }
+
   function step(label: string): HTMLElement {
+    // Sentences that are still waiting belong to the last step
+    turn++;
     scene.clear('.letters');
+    // A letter that can be torn keeps its label outside the page
+    for (const tag of document.querySelectorAll('body > .tag')) tag.remove();
     const row = make('div', 'row', foot);
     button(row, label, goBack, 'back');
     return row;
@@ -94,7 +116,7 @@ export async function runDesk(o: Desk): Promise<void> {
       }
     });
     if (isNew) sound.mark();
-    room.message(content.any);
+    void tell(content.any);
     setBusy(false);
     return chosen;
   }
@@ -105,7 +127,25 @@ export async function runDesk(o: Desk): Promise<void> {
     const now = item;
     const known = o.opened().includes(now);
     await Promise.race([
-      ITEMS[now]?.({ ...o, scene, step: () => step(labels.back), opened: () => o.open(now) }),
+      ITEMS[now]?.({
+        ...o,
+        scene,
+        tell,
+        step: () => step(labels.back),
+        opened: () => o.open(now),
+        async end(...lines) {
+          step(labels.back).remove();
+          if (lines.length) {
+            const host = make('div', 'letters', room.desk);
+            foot.before(host);
+            make('div', 'sheet unfold outcome', host).append(...lines.map(bold));
+            room.message('');
+          }
+          o.open(now);
+          setBusy(false);
+          await scene.goOn(labels.back);
+        },
+      }),
       new Promise<void>((done) => {
         back = done;
       }),
