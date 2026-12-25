@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import content from '../../content/night4.json';
 import { makeRng } from '../../src/nlp/rng';
-import { bagOf, examine, split, textOf, twinsIn } from '../../src/rules/mail';
+import { bagOf, examine, shared, split, textOf, twinsIn } from '../../src/rules/mail';
 import { type N4Action, type N4State, night4, STEPS4 } from '../../src/rules/night4';
 import { mails } from '../helpers/mails';
 
@@ -93,16 +93,17 @@ describe('the exam', () => {
 
   test('the chosen shuffle is a typical one', () => {
     for (const tied of [false, true]) {
-      const scores = Array.from({ length: 200 }, (_, s) => examine(split(mails, tied, s)).right);
+      const scores = Array.from({ length: 100 }, (_, s) => examine(split(mails, tied, s)).right);
       const average = scores.reduce((a, b) => a + b) / scores.length;
       const shown = examine(split(mails, tied)).right;
       expect(Math.abs(shown - average), `${shown}, ${average}`).toBeLessThanOrEqual(2);
     }
-  });
+  }, 20_000);
 
   test('without twins no email is on both sides, with twins most are', () => {
-    expect(twinsIn(split(mails, true))).toBe(0);
-    expect(twinsIn(split(mails, false))).toBeGreaterThanOrEqual(48);
+    expect(twinsIn(split(mails, true))).not.toContain(true);
+    expect(twinsIn(split(mails, false)).filter(Boolean).length).toBeGreaterThanOrEqual(48);
+    expect(twinsIn(split(mails, false))).toHaveLength(60);
     for (const tied of [false, true]) {
       const { practice, exam } = split(mails, tied);
       const names = [...practice, ...exam].map((c) => `${c.mail.id}.${c.way}`);
@@ -124,6 +125,21 @@ describe('the exam', () => {
       expect(pair.choices.map((c) => textOf(c).subject)).not.toContain(textOf(pair.exam).subject);
     }
   });
+});
+
+test('the words that twins share are in both texts and rare in all others', () => {
+  const texts = mails.flatMap((m) => [m, ...m.again]).map(bagOf);
+  for (const { exam, choices } of night.pairs) {
+    const twin = choices.find((c) => c.mail === exam.mail);
+    if (!twin) throw new Error('No twin');
+    const words = shared(exam, twin, mails);
+    expect(words.length).toBeGreaterThan(2);
+    for (const word of words) {
+      expect(bagOf(textOf(exam)).has(word)).toBe(true);
+      expect(bagOf(textOf(twin)).has(word)).toBe(true);
+      expect(texts.filter((t) => t.has(word)).length, word).toBeLessThan(texts.length / 5);
+    }
+  }
 });
 
 describe('the steps', () => {

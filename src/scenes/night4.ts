@@ -1,7 +1,7 @@
 import content from '../../content/night4.json';
 import { sound } from '../audio/sound';
 import { makeRng, pick } from '../nlp/rng';
-import { type Mail, TRAYS, type Tray } from '../rules/mail';
+import { type Mail, shared, TRAYS, type Tray, textOf } from '../rules/mail';
 import { type N4Action, type N4Event, night4, STEPS4 } from '../rules/night4';
 import { createCarry } from '../ui/carry';
 import { button, make } from '../ui/element';
@@ -294,8 +294,173 @@ export async function runNight4(o: Night4): Promise<void> {
     puppet.setMood('awake');
   }
 
+  // The exam is too good to be true, and the player finds out why
+
   async function twins() {
     newStep();
+    const of = content.exam;
+    const sheet = make('div', 'letters exam', desk);
+    foot.before(sheet);
+    const pile = button(sheet, '', () => {}, 'pile-of-mail');
+    pile.disabled = true;
+    pile.setAttribute('aria-label', fill(labels.pile, { of }));
+    const letters = Array.from({ length: of }, () => make('span', 'letter', pile));
+    const scores = make('div', 'scores', sheet);
+
+    /** It ticks its way through the exam, and the score stays under the pile. */
+    async function takeExam(name: string): Promise<number> {
+      setBusy(true);
+      send({ type: 'exam' });
+      const score = state.low ?? state.high;
+      if (!score) return 0;
+      for (const letter of letters) letter.className = 'letter';
+      sound.ticks();
+      for (const [i, letter] of letters.entries()) {
+        letter.classList.add(score.marks[i] ? 'good-one' : 'bad-one');
+        if (i % 5 === 4) await wait(90);
+      }
+      const line = make('p', 'result-line', scores, `${name} `);
+      line.style.setProperty('--part', String(score.right / score.of));
+      make('strong', '', line, fill(labels.score, { right: score.right, of }));
+      await wait(300);
+      return score.right;
+    }
+
+    /** One exam email, and four from practice. One of them says the same thing. */
+    async function match(pair: (typeof rules.pairs)[number]) {
+      asked = 0;
+      const place = make('div', 'letters', desk);
+      foot.before(place);
+      const item = button(place, '', () => {}, 'mail unfold');
+      make('span', 'from', item, labels.inExam);
+      const exam = textOf(pair.exam);
+      make('strong', 'subject', item, exam.subject);
+      make('span', 'first', item, beginning(exam.text));
+      const host = make('div', 'choices', foot);
+      const choices = pair.choices.map((copy) => {
+        const choice = button(host, '', () => {}, 'choice');
+        const mail = textOf(copy);
+        make('span', 'from', choice, labels.inPractice);
+        make('strong', '', choice, mail.subject);
+        make('span', 'first', choice, beginning(mail.text, 90));
+        return choice;
+      });
+      const hintButton = button(make('div', 'row', foot), labels.hint, () => {
+        const { level, choice = 0 } = rules.hint(state, asked++);
+        const line = [text.hintTwins1, text.hintTwins2, text.hintTwins3][level - 1] as string;
+        const twin = pair.choices[choice];
+        room.message(fill(line, { subject: twin ? textOf(twin).subject : '' }));
+        if (level > 2) wiggle(choices[choice] as HTMLElement);
+      });
+      let finished = () => {};
+      const found = new Promise<void>((done) => {
+        finished = done;
+      });
+      const carry = createCarry({
+        item,
+        targets: choices,
+        spots: choices,
+        small: 0.36,
+        async drop(target) {
+          setBusy(true);
+          see(choices[target] as HTMLElement);
+          const [event] = send({ type: 'match', choice: target });
+          await wait(420);
+          if (event?.type === 'twin') {
+            finished();
+            return;
+          }
+          puppet.setMood('confused');
+          room.message(text.other);
+          await wait(500);
+          await carry.home();
+          puppet.setMood('awake');
+          setBusy(false);
+          room.offerFocus(item);
+        },
+      });
+      scene.controls = (on) => {
+        carry.enable(on);
+        hintButton.disabled = !on;
+      };
+      room.message(text.doubt);
+      setBusy(false);
+      await found;
+
+      const twin = pair.choices.find((c) => c.mail === pair.exam.mail);
+      if (twin) {
+        sound.pair();
+        const both = document.createElement('div');
+        both.className = 'pair';
+        const same = shared(pair.exam, twin, o.mails);
+        both.append(written(exam, same), written(textOf(twin), same));
+        await showPage(room.root, text.twin, text.twin, both);
+      }
+      scene.controls = () => {};
+      place.remove();
+      foot.replaceChildren();
+    }
+
+    /** String over the pile: an email and its rewrites stay on the same side now. */
+    async function tie() {
+      const string = button(foot, labels.string, () => {}, 'string');
+      await new Promise<void>((done) => {
+        const carry = createCarry({
+          item: string,
+          targets: [pile],
+          spots: [pile],
+          async drop() {
+            setBusy(true);
+            see(pile);
+            await wait(320);
+            send({ type: 'tie' });
+            sound.twine();
+            string.remove();
+            for (const letter of letters) letter.className = 'letter';
+            sheet.classList.add('tied');
+            await wait(700);
+            done();
+          },
+        });
+        scene.controls = carry.enable;
+        setBusy(false);
+        carry.demonstrate();
+        void room.read().then(() => {
+          if (!state.tied) room.message(text.tie);
+        });
+      });
+      scene.controls = () => {};
+    }
+
+    room.message(fill(text.again, { all: o.mails.length * 3 }));
+    setBusy(false);
+    void room.read().then(() => {
+      if (!state.high) room.message(fill(text.exam, { of }));
+    });
+    await scene.goOn(labels.start);
+    const high = await takeExam(labels.first);
+    puppet.setMood('proud');
+    sound.tune(3);
+    room.message(fill(text.high, { right: high, of }));
+    setBusy(false);
+    await scene.goOn(labels.closer);
+    puppet.setMood('awake');
+    sheet.hidden = true;
+    for (const pair of rules.pairs) await match(pair);
+    sheet.hidden = false;
+    rules.twins.forEach((has, i) => {
+      letters[i]?.classList.toggle('twin', has);
+    });
+    room.message(fill(text.seen, { twins: rules.twins.filter(Boolean).length, of }));
+    await tie();
+    room.message(text.tied);
+    setBusy(false);
+    await scene.goOn(labels.start);
+    const low = await takeExam(labels.second);
+    room.message(fill(text.low, { right: low, of }));
+    setBusy(false);
+    await scene.goOn(labels.next);
+    send({ type: 'continue' });
   }
 
   await puppet.setPlace('floor');

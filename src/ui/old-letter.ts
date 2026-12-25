@@ -17,6 +17,8 @@ export function showPage(root: HTMLElement, name: string, line: string, ...paper
   button(dialog, labels.close, () => dialog.close(), 'main');
   sound.paper();
   dialog.showModal();
+  // The browser scrolls to the button, but reading begins at the top
+  dialog.scrollTop = 0;
   return new Promise<void>((done) => {
     dialog.addEventListener('close', () => {
       dialog.remove();

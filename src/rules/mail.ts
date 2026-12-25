@@ -27,6 +27,9 @@ export const bagOf = (t: Text): Set<string> =>
 export const learn = (copies: readonly Copy[]): Sorter =>
   train(copies.map((c) => ({ tray: c.mail.tray, words: bagOf(textOf(c)) })));
 
+const copiesOf = (mails: readonly Mail[]): Copy[] =>
+  mails.flatMap((mail) => WAYS.map((way) => ({ mail, way })));
+
 export type Exam = { practice: Copy[]; exam: Copy[] };
 
 function shuffled<T>(list: readonly T[], seed: number): T[] {
@@ -41,9 +44,7 @@ function shuffled<T>(list: readonly T[], seed: number): T[] {
 
 /** Draws the exam from one mixed pile. `tied` keeps an email and its rewrites on the same side. */
 export function split(mails: readonly Mail[], tied: boolean, seed = content.seed): Exam {
-  const copies = (some: readonly Mail[]): Copy[] =>
-    some.flatMap((mail) => WAYS.map((way) => ({ mail, way })));
-  const all = tied ? copies(shuffled(mails, seed)) : shuffled(copies(mails), seed);
+  const all = tied ? copiesOf(shuffled(mails, seed)) : shuffled(copiesOf(mails), seed);
   return { exam: all.slice(0, content.exam), practice: all.slice(content.exam) };
 }
 
@@ -54,6 +55,14 @@ export function examine({ practice, exam }: Exam): Score {
   return { right: marks.filter(Boolean).length, of: exam.length, marks };
 }
 
-/** How many exam texts have another copy in practice. */
-export const twinsIn = ({ practice, exam }: Exam): number =>
-  exam.filter((c) => practice.some((other) => other.mail === c.mail)).length;
+/** For every exam text, whether another copy of the same email is in practice. */
+export const twinsIn = ({ practice, exam }: Exam): boolean[] =>
+  exam.map((c) => practice.some((other) => other.mail === c.mail));
+
+/** The words of both texts that fewer than a fifth of all texts have. */
+export function shared(a: Copy, b: Copy, mails: readonly Mail[]): string[] {
+  const texts = copiesOf(mails).map((c) => bagOf(textOf(c)));
+  const other = bagOf(textOf(b));
+  const rare = (word: string) => texts.filter((t) => t.has(word)).length < texts.length / 5;
+  return [...bagOf(textOf(a))].filter((word) => other.has(word) && rare(word));
+}

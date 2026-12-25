@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import content from '../content/night4.json' with { type: 'json' };
-import type { Tray } from '../src/rules/mail';
+import { type Copy, examine, split, type Tray, textOf } from '../src/rules/mail';
 import { night4 } from '../src/rules/night4';
 import { mails } from '../tests/helpers/mails';
 import {
@@ -334,4 +334,160 @@ test('the sacks and the results fit a small screen', async ({ page, hasTouch }) 
   await teach(page, ['accounts', 'adverts', 'orders']);
   await page.getByRole('button', { name: 'Next' }).waitFor({ timeout: 12_000 });
   await fits('Next');
+});
+
+const again = (page: Page) => page.getByRole('button', { name: 'Start the exam' });
+const scoreLines = (page: Page) => page.locator('.scores strong');
+const choice = (page: Page, n: number) => page.locator('.choice').nth(n);
+const twinDialog = (page: Page) =>
+  page.getByRole('dialog', { name: 'Twins: the same email in other words.' });
+const twinOf = (pair: number) => {
+  const p = rules.pairs[pair];
+  return p?.choices.findIndex((c) => c.mail === p.exam.mail) ?? -1;
+};
+const high = examine(split(mails, false)).right;
+const low = examine(split(mails, true)).right;
+async function findBoth(page: Page) {
+  for (const pair of [0, 1]) {
+    await card(page).click();
+    await choice(page, twinOf(pair)).click();
+    await expect(twinDialog(page)).toBeVisible();
+    await press(page, 'Close');
+    if (!pair) await expect(card(page)).toContainText(textOf(rules.pairs[1]?.exam as Copy).subject);
+  }
+}
+/** Up to the string, with both twins found. */
+async function untilString(page: Page) {
+  const errors = await atCustoms(page, 2);
+  await again(page).click();
+  await page.getByRole('button', { name: 'Look closer' }).click();
+  await findBoth(page);
+  await ready(page);
+  return errors;
+}
+
+test('the first exam is almost perfect, and two fast presses take it once', async ({ page }) => {
+  const errors = await atCustoms(page, 2);
+  await expect(message(page)).toHaveText(
+    'An AI wrote every email again in two other ways, so now there are 234.',
+  );
+  await again(page).evaluate((b: HTMLButtonElement) => {
+    b.click();
+    b.click();
+  });
+  await expect(message(page)).toHaveText(`${high} of 60 right, which is almost perfect.`);
+  await expect(page.locator('.letter')).toHaveCount(60);
+  await expect(page.locator('.letter.good-one')).toHaveCount(high);
+  await expect(page.locator('.letter.bad-one')).toHaveCount(60 - high);
+  await expect(scoreLines(page)).toHaveText([`${high} of 60`]);
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('an exam email comes back from a stranger, and lies beside its twin', async ({
+  page,
+  hasTouch,
+}) => {
+  test.setTimeout(45_000);
+  await atCustoms(page, 2);
+  await again(page).click();
+  await press(page, 'Look closer');
+  await expect(message(page)).toHaveText(
+    'Too good? Find the practice email that says the same thing.',
+  );
+  await ready(page);
+  const stranger = (twinOf(0) + 1) % 4;
+  await dragBetween(page, card(page), choice(page, stranger), hasTouch);
+  await expect(message(page)).toHaveText('These two are about different things.');
+  await ready(page);
+  await dragBetween(page, card(page), choice(page, twinOf(0)), hasTouch);
+  await expect(twinDialog(page)).toBeVisible();
+  await expect(twinDialog(page).locator('.line')).toBeInViewport({ ratio: 1 });
+  const [one, other] = [0, 1].map((n) => twinDialog(page).locator('.email').nth(n));
+  const words = async (paper = one) =>
+    (await paper?.locator('mark').allTextContents())?.map((w) => w.toLowerCase()).sort();
+  expect((await words())?.length).toBeGreaterThan(2);
+  expect(await words()).toEqual(await words(other));
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await press(page, 'Close');
+  await expect(card(page)).toContainText(textOf(rules.pairs[1]?.exam as Copy).subject);
+});
+
+for (const way of ['drag', 'tap', 'keyboard'])
+  test(`the twins are tied together by ${way}, and the score falls`, async ({ page, hasTouch }) => {
+    test.setTimeout(60_000);
+    const errors = await untilString(page);
+    await expect(again(page)).toHaveCount(0);
+    const twins = rules.twins.filter(Boolean).length;
+    await expect(message(page)).toHaveText(
+      `${twins} of the 60 exam emails had a twin in practice.`,
+    );
+    await expect(page.locator('.letter.twin')).toHaveCount(twins);
+    await expect(message(page)).toHaveText(
+      'Tie the twins together, so that they stay on the same side.',
+      { timeout: 12_000 },
+    );
+    const string = page.locator('.string:not(.ghost)');
+    const pile = page.getByRole('button', { name: 'The 60 exam emails' });
+    if (way === 'drag') await dragBetween(page, string, pile, hasTouch);
+    else if (way === 'tap') {
+      await string.click();
+      await pile.click();
+    } else {
+      await string.press('Enter');
+      await pile.press('Enter');
+    }
+    await again(page).click();
+    await expect(message(page)).toHaveText(`Without twins it gets ${low} of 60 right.`);
+    await expect(scoreLines(page)).toHaveText([`${high} of 60`, `${low} of 60`]);
+    for (const line of await scoreLines(page).all()) await expect(line).toBeInViewport();
+    await expect(page.locator('.letter.good-one')).toHaveCount(low);
+    await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+test('closing the page begins the exam again', async ({ page }) => {
+  await atCustoms(page, 2);
+  await again(page).click();
+  await press(page, 'Look closer');
+  await page.reload();
+  await press(page, 'Continue');
+  await expect(again(page)).toBeVisible({ timeout: 10_000 });
+  expect((await saved(page)).letter).toBe(2);
+});
+
+test('the hints find the twin', async ({ page }) => {
+  await atCustoms(page, 2);
+  await again(page).click();
+  await press(page, 'Look closer');
+  await ready(page);
+  const twin = rules.pairs[0]?.choices[twinOf(0)] as Copy;
+  for (const line of [
+    'Look for the same story, not the same words.',
+    `It is about “${textOf(twin).subject}”.`,
+    'It is this one.',
+  ]) {
+    await press(page, 'Hint');
+    await expect(message(page)).toHaveText(line);
+  }
+  await expect(page.locator('.choice.wiggle')).toHaveCount(1);
+  await expect(choice(page, twinOf(0))).toHaveClass(/wiggle/);
+});
+
+test('the exam and the twins fit a small screen', async ({ page, hasTouch }) => {
+  await page.setViewportSize(hasTouch ? { width: 375, height: 667 } : { width: 1000, height: 560 });
+  await atCustoms(page, 2);
+  const fits = async (button: string) => {
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+  };
+  await fits('Start the exam');
+  await again(page).click();
+  await page.getByRole('button', { name: 'Look closer' }).waitFor();
+  await fits('Look closer');
+  await press(page, 'Look closer');
+  await ready(page);
+  await fits('Hint');
+  await expect(card(page)).toBeInViewport({ ratio: 1 });
+  for (const c of await page.locator('.choice').all()) await expect(c).toBeInViewport({ ratio: 1 });
 });

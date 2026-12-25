@@ -2335,6 +2335,184 @@ div.good {
   font-size: 21px;
 }
 
+/* The exam: sixty small envelopes, and the score under them */
+
+.exam {
+  gap: 0;
+  padding: 18px 22px;
+  background: var(--paper);
+  box-shadow: 0 9px 0 -2px var(--shadow);
+}
+
+.exam[hidden] {
+  display: none;
+}
+
+.pile-of-mail {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px 14px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+}
+
+.pile-of-mail:disabled {
+  opacity: 1;
+}
+
+.pile-of-mail.aimed {
+  outline: 4px solid var(--accent);
+}
+
+.letter {
+  position: relative;
+  aspect-ratio: 7 / 5;
+  --line: var(--ink);
+  --fill: var(--paper);
+  border: 2px solid var(--line);
+  /* The flap */
+  background:
+    linear-gradient(to top right, transparent 47%, var(--line) 48% 54%, transparent 55%) 100% 0 /
+    50% 62% no-repeat,
+    linear-gradient(to top left, transparent 47%, var(--line) 48% 54%, transparent 55%) 0 0 / 50%
+    62% no-repeat,
+    var(--fill);
+}
+
+.good-one {
+  --fill: var(--ink);
+  --line: var(--paper);
+  outline: 2px solid var(--ink);
+}
+
+.bad-one {
+  --line: var(--accent);
+}
+
+.bad-one::after {
+  content: "";
+  position: absolute;
+  inset: -7px -5px;
+  background:
+    linear-gradient(to top right, transparent 46%, var(--accent) 47% 53%, transparent 54%),
+    linear-gradient(to top left, transparent 46%, var(--accent) 47% 53%, transparent 54%);
+}
+
+/* The other copy, which was in practice, looks out from behind */
+.twin {
+  box-shadow:
+    5px -5px 0 -2px var(--old-paper),
+    5px -5px 0 0 var(--accent);
+}
+
+/* Tied in threes: an email and its two rewrites */
+.tied .letter:nth-child(3n + 1)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: -6px;
+  width: calc(300% + 28px + 18px);
+  height: 5px;
+  background: repeating-linear-gradient(115deg, var(--accent) 0 5px, var(--paper) 5px 7px);
+}
+
+.scores {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  align-content: start;
+  min-height: 74px;
+  margin-top: 10px;
+}
+
+.result-line {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 2px 8px;
+  background:
+    linear-gradient(var(--old-paper), var(--old-paper)) 0 0 / calc(var(--part) * 100%) 100%
+    no-repeat;
+  font-size: 21px;
+}
+
+.choices {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.choice {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 0;
+  box-shadow: 0 7px 0 -1px var(--shadow);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.choice:disabled {
+  opacity: 1;
+}
+
+.choice.aimed,
+.choice:hover:enabled {
+  outline: 4px solid var(--accent);
+}
+
+.choice strong {
+  font-size: 19px;
+  line-height: 1.18;
+}
+
+/* A ball of string */
+.string {
+  z-index: 4;
+  width: 104px;
+  height: 104px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(62deg, transparent 0 7px, var(--paper) 7px 9px) 0 0 / 100% 52%
+    no-repeat,
+    repeating-linear-gradient(-48deg, var(--accent) 0 7px, var(--paper) 7px 9px);
+  box-shadow: 0 6px 0 -1px var(--shadow);
+  color: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.string:disabled {
+  opacity: 1;
+}
+
+.string[aria-pressed="true"] {
+  outline: 4px solid var(--accent);
+  cursor: grabbing;
+}
+
+.string.gliding {
+  transition: transform 0.32s cubic-bezier(0.3, 0.1, 0.25, 1);
+}
+
+.string.ghost {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
 @media (max-width: 800px) {
   .letters {
     grid-area: 3 / 1;
@@ -2374,6 +2552,73 @@ div.good {
   .yours,
   .its {
     padding: 0 5px 1px;
+  }
+
+  .exam {
+    padding: 8px 8px 10px;
+  }
+
+  .pile-of-mail {
+    gap: 9px 8px;
+    padding: 6px 4px;
+  }
+
+  .letter,
+  .good-one {
+    border-width: 1.5px;
+    outline-width: 1.5px;
+  }
+
+  .tied .letter:nth-child(3n + 1)::before {
+    width: calc(300% + 16px + 12px);
+    height: 4px;
+  }
+
+  .scores {
+    min-height: 58px;
+  }
+
+  .result-line {
+    font-size: 18px;
+  }
+
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .choice {
+    gap: 1px;
+    padding: 6px 9px 8px;
+    font-size: 15px;
+    line-height: 1.18;
+  }
+
+  .choice strong {
+    font-size: 16px;
+  }
+
+  .choice :is(strong, .first) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .bad-one::after {
+    inset: -4px;
+  }
+
+  .foot .string {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    margin-left: auto;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .sacks {
@@ -2431,8 +2676,13 @@ div.good {
     padding-block: 6px 4px;
   }
 
+  .choice .first {
+    -webkit-line-clamp: 1;
+  }
+
   .its:empty,
   .sacks.gone,
+  .choice .from,
   .sack .kind {
     display: none;
   }
@@ -2476,6 +2726,11 @@ div.good {
   box-shadow: 0 9px 0 -2px var(--shadow);
   color: var(--ink);
   font-size: 21px;
+}
+
+/* Two emails side by side */
+.old-page:has(.pair) {
+  width: min(1080px, 100vw - 24px);
 }
 
 .old-page .line {

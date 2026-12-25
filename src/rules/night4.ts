@@ -169,7 +169,7 @@ export function night4(mails: readonly Mail[]) {
     return { level, choice: pair.choices.findIndex((c) => c.mail === pair.exam.mail) };
   }
 
-  /** How many emails of the first exam have a twin in practice. */
+  /** Which emails of the first exam have a twin in practice. */
   const twins = twinsIn(split(mails, false));
   return { six, sacks, pairs, twins, start, act, hint, right };
 }
