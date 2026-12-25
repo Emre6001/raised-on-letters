@@ -29,7 +29,19 @@ export async function drag(page: Page, from: Point, to: Point, touch: boolean, s
   return () => send('touchEnd', []);
 }
 
+/** Until nothing around it moves any more. On a slow computer a letter can still be unfolding. */
+export const landed = (target: Locator) =>
+  target.evaluate(async (e) => {
+    const moving: Promise<unknown>[] = [];
+    for (let at: Element | null = e; at; at = at.parentElement)
+      for (const a of at.getAnimations())
+        if (a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+          moving.push(a.finished);
+    await Promise.race([Promise.allSettled(moving), new Promise((r) => setTimeout(r, 3000))]);
+  });
+
 export async function middle(target: Locator): Promise<Point> {
+  await landed(target);
   await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
   if (!box) throw new Error('Not on the page');

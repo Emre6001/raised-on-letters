@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import night4 from '../content/night4.json' with { type: 'json' };
 import type { Save } from '../src/app/save';
 import type { SavedCreature } from '../src/creature/creature';
-import { drag, middle, tearByDragging, watchErrors } from './helpers';
+import { drag, landed, middle, tearByDragging, watchErrors } from './helpers';
 
 /** It knows "ing" from the king letter. These three come from the boat letter. */
 export const GOOD = ['boat', 'house', 'keep'];
@@ -282,6 +282,7 @@ export async function dragBetween(page: Page, from: Locator, to: Locator, touch:
 /** Where something is right now. Words in the water never hold still, so nothing waits for that. */
 export async function spot(target: Locator) {
   await target.waitFor();
+  await landed(target);
   return target.evaluate((e) => {
     e.scrollIntoView({ block: 'nearest' });
     const { left, top, width, height } = e.getBoundingClientRect();
@@ -358,12 +359,10 @@ export async function tieTwins(page: Page) {
 
 /** Marks letters of a word at the desk and lets go. */
 export async function tearOff(page: Page, word: string, piece: string, touch: boolean) {
-  const sheet = page
+  const letters = page
     .locator('.forms .sheet')
-    .filter({ has: page.getByText(word, { exact: true }) });
-  // While the paper unfolds, its letters are not where they will be
-  await sheet.evaluate((s) => Promise.all(s.getAnimations().map((a) => a.finished)));
-  const letters = sheet.locator('.ch');
+    .filter({ has: page.getByText(word, { exact: true }) })
+    .locator('.ch');
   const start = word.lastIndexOf(piece);
   const ends = [letters.nth(start), letters.nth(start + piece.length - 1)] as const;
   await (await drag(page, await middle(ends[0]), await middle(ends[1]), touch))();
