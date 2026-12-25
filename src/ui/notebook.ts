@@ -2,6 +2,7 @@ import text from '../../content/notebook.json';
 import code1 from '../../training/notebook_snippets/night1.py?raw';
 import code2 from '../../training/notebook_snippets/night2.py?raw';
 import code3 from '../../training/notebook_snippets/night3.py?raw';
+import code4 from '../../training/notebook_snippets/night4.py?raw';
 import { sound } from '../audio/sound';
 import { bold } from './bold';
 import { button, make } from './element';
@@ -17,13 +18,14 @@ export type Page = {
   paper: { title: string; authors: string; year: number; url: string };
 };
 /** The nights that have a page. */
-export type BookNight = 1 | 2 | 3;
+export type BookNight = 1 | 2 | 3 | 4;
 
 const labels = text.labels;
 const pages: Record<BookNight, Page> = {
   1: { ...text.night1, code: code1 },
   2: { ...text.night2, code: code2 },
   3: { ...text.night3, code: code3 },
+  4: { ...text.night4, code: code4 },
 };
 
 /** The code is the file itself, so the page can never show another version of it. */
@@ -46,7 +48,7 @@ export function openNotebook(root: HTMLElement, night: BookNight): Promise<void>
     dialog.replaceChildren();
     const head = make('div', 'head', dialog);
     if (night > 1)
-      for (const n of ([1, 2, 3] as const).filter((n) => n <= night)) {
+      for (const n of ([1, 2, 3, 4] as const).filter((n) => n <= night)) {
         const tab = button(head, fill(labels.night, { n }), () => {
           sound.paper();
           show(n);

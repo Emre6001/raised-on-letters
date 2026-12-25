@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import night4 from '../content/night4.json' with { type: 'json' };
 import type { Save } from '../src/app/save';
 import type { SavedCreature } from '../src/creature/creature';
 import { drag, tearByDragging, watchErrors } from './helpers';
@@ -297,4 +298,48 @@ export async function weather(page: Page) {
     await write(page, 'Write three postcards');
   }
   await expect(keep).toHaveCount(3);
+}
+
+const customs = (page: Page) => page.locator('.night4[data-busy="no"]').waitFor();
+/** Night 4, step one, by tapping: two emails into each tray. */
+export async function sortSix(page: Page) {
+  await customs(page);
+  for (const name of [/^Danger/, /^Junk/, /^Danger/, /^Junk/, /^Deliver/, /^Deliver/]) {
+    await page.locator('.mail:not(.ghost)').click();
+    await page.getByRole('button', { name }).click();
+    await customs(page);
+  }
+  await press(page, 'Done');
+  await page.locator('.sack').first().waitFor();
+}
+
+/** Night 4, step two, with one sack for each tray. */
+export async function learnFromThree(page: Page) {
+  for (const name of [/^Scams about/, /^Adverts/, /^Orders/])
+    await page.getByRole('button', { name }).click();
+  await press(page, 'Let it eat');
+  await page.getByRole('button', { name: 'Next' }).waitFor({ timeout: 12_000 });
+}
+
+/** Finds the twin of both exam emails by tapping. `look` is called while they lie side by side. */
+export async function findTwins(page: Page, look = async () => {}) {
+  for (const { exam, choices } of night4.pairs) {
+    await customs(page);
+    await page.locator('.mail:not(.ghost)').click();
+    const twin = choices.findIndex((c) => c.split('.')[0] === exam.split('.')[0]);
+    await page.locator('.choice').nth(twin).click();
+    await page.locator('.pair').waitFor();
+    await look();
+    await press(page, 'Close');
+    await page.locator('.pair').waitFor({ state: 'detached' });
+  }
+}
+
+/** Ties the twins together and takes the second exam. */
+export async function tieTwins(page: Page) {
+  await customs(page);
+  await page.locator('.string:not(.ghost)').click();
+  await page.locator('.pile-of-mail').click();
+  await press(page, 'Start the exam');
+  await page.getByRole('button', { name: 'Next' }).waitFor();
 }

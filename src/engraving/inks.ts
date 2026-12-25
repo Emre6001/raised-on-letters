@@ -7,7 +7,7 @@ export const INKS: Record<Place, { world: string; creature: string }> = {
   counter: { world: '#123A4A', creature: '#9E1C36' },
   harbour: { world: '#17395C', creature: '#B8440F' },
   market: { world: '#2F4A1E', creature: '#A81F58' },
-  customs: { world: '#2B2B52', creature: '#B3361A' },
+  customs: { world: '#2B2B52', creature: '#AE3319' },
 };
 
 export function rgb(hex: string): [number, number, number] {

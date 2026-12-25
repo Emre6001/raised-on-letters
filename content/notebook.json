@@ -71,6 +71,24 @@
       "url": "https://arxiv.org/abs/1607.06520"
     }
   },
+  "night4": {
+    "term": "Naive Bayes and data leakage",
+    "plain": [
+      "Every word votes for a tray. It votes louder when it is common in one tray and rare in the others (**Naive Bayes**).",
+      "It counts a word once per email and adds 0.2 to every count, so a new word never says **impossible**.",
+      "A model has to be tested on something it has never seen. When a copy slips into the practice, the score is too good (**data leakage**).",
+      "This night uses 78 real emails with two AI rewrites each."
+    ],
+    "formula": "score(tray) = sum of log((emails with the word + 0.2) / (the same count for all words of the tray + 0.2 · different words))",
+    "output": ["danger [-6.94, -12.34, -14.63]", "with twins 11 of 12", "without twins 7 of 12"],
+    "tryNext": "Change the sentence it sorts, and find one that it gets wrong.",
+    "paper": {
+      "title": "Leakage and the Reproducibility Crisis in ML-based Science",
+      "authors": "Kapoor and Narayanan",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2207.07048"
+    }
+  },
   "labels": {
     "name": "Clerk’s notebook",
     "night": "Night {n}",

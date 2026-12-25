@@ -12,6 +12,7 @@ import {
   message,
   press,
   saved,
+  tieTwins,
 } from './hands';
 import { sidewaysScroll } from './helpers';
 
@@ -490,4 +491,45 @@ test('the exam and the twins fit a small screen', async ({ page, hasTouch }) => 
   await fits('Hint');
   await expect(card(page)).toBeInViewport({ ratio: 1 });
   for (const c of await page.locator('.choice').all()) await expect(c).toBeInViewport({ ratio: 1 });
+});
+
+test('the last page tells what happened, and the night can be played again', async ({ page }) => {
+  test.setTimeout(75_000);
+  const errors = await untilString(page);
+  await tieTwins(page);
+  await press(page, 'Next');
+  const last = page.locator('.ending');
+  await expect(last.locator('b')).toHaveText([
+    'You caught it.',
+    `${high} of 60`,
+    String(low),
+    'leak',
+    'Mail from Turkey',
+    'How strict should it be?',
+    'Your own message',
+  ]);
+  await expect(last).toContainText(`It still got ${60 - low} of 60 wrong`);
+  await expect(last).not.toContainText(/[*{}]/);
+  await expect(last.locator('.island')).toBeVisible();
+  // An instruction that was still waiting for its turn must not come now
+  await page.waitForTimeout(3000);
+  await expect(message(page)).toHaveText('');
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  expect(await saved(page)).toMatchObject({ night: 5, reached: 5, letter: 0 });
+  await press(page, 'Clerk’s notebook');
+  await expect(page.getByRole('heading', { name: 'Naive Bayes and data leakage' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Night 4' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await press(page, 'Close');
+  await press(page, 'Leave the customs office');
+  await expect(
+    page.getByText('Night 4 is over. The customs desk is still being built.'),
+  ).toBeVisible();
+  await press(page, 'Play a night again');
+  await press(page, 'Night 4');
+  await expect(page.locator('.mail:not(.ghost)')).toBeVisible({ timeout: 12_000 });
+  expect(await saved(page)).toMatchObject({ night: 4, reached: 5 });
+  expect(errors).toEqual([]);
 });

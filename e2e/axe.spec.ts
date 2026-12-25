@@ -2,16 +2,21 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import {
   AFTER_NIGHT_2,
+  atCustoms,
   atHarbour,
   atMarket,
   byHand,
   change,
   chooseQuarrel,
   dial,
+  findTwins,
+  learnFromThree,
   letter,
   open,
   press,
   scrap,
+  sortSix,
+  tieTwins,
   toTheEnd,
   weather,
   write,
@@ -143,4 +148,33 @@ test('Night 3, the unfair shelf', async ({ page }) => {
   }
   await press(page, 'Next');
   await clean(page, 'last page of Night 3');
+});
+
+test('Night 4, the mail and the sacks', async ({ page }) => {
+  test.setTimeout(90_000);
+  await atCustoms(page);
+  await clean(page, 'an email and three trays');
+  await sortSix(page);
+  await clean(page, 'the sacks');
+  await learnFromThree(page);
+  await clean(page, 'its answers');
+  await page.locator('.stamped').first().click();
+  await clean(page, 'the words that decided');
+});
+
+test('Night 4, the exam', async ({ page }) => {
+  test.setTimeout(90_000);
+  await atCustoms(page, 2);
+  await press(page, 'Start the exam');
+  await page.getByRole('button', { name: 'Look closer' }).waitFor();
+  await clean(page, 'the first score');
+  await press(page, 'Look closer');
+  await page.locator('.night4[data-busy="no"]').waitFor();
+  await clean(page, 'one email and four others');
+  await findTwins(page, () => clean(page, 'the twins'));
+  await clean(page, 'the string');
+  await tieTwins(page);
+  await clean(page, 'the second score');
+  await press(page, 'Next');
+  await clean(page, 'last page');
 });

@@ -4,11 +4,15 @@ import {
   chooseReadymade,
   dial,
   dragBetween,
+  findTwins,
   hole,
   hurry,
+  learnFromThree,
   loose,
   press,
   saved,
+  sortSix,
+  tieTwins,
   toTheEnd,
   weather,
   write,
@@ -30,12 +34,12 @@ PLAYS.webkit = Object.values(PLAYS).flat();
 
 for (const [project, plays] of Object.entries(PLAYS))
   for (const [name, quirk, muted] of plays)
-    test(`${project}: from the first page to the end of Night 3 with ${name}${muted ? ', muted' : ''}`, async ({
+    test(`${project}: from the first page to the end of Night 4 with ${name}${muted ? ', muted' : ''}`, async ({
       page,
       hasTouch,
     }, info) => {
       test.skip(info.project.name !== project, 'Another browser plays this one');
-      test.setTimeout(150_000);
+      test.setTimeout(240_000);
       const errors = watchErrors(page);
       await hurry(page);
       await page.goto('/');
@@ -94,5 +98,18 @@ for (const [project, plays] of Object.entries(PLAYS))
       await press(page, 'Leave the market');
       await expect(page.getByText('Night 3 is over.')).toBeVisible();
       expect(await saved(page)).toMatchObject({ night: 4, reached: 4, found: ['ombeen'] });
+
+      await press(page, 'Go to the customs office');
+      await sortSix(page);
+      await learnFromThree(page);
+      await press(page, 'Next');
+      await press(page, 'Start the exam');
+      await press(page, 'Look closer');
+      await findTwins(page);
+      await tieTwins(page);
+      await press(page, 'Next');
+      await press(page, 'Leave the customs office');
+      await expect(page.getByText('Night 4 is over.')).toBeVisible();
+      expect(await saved(page)).toMatchObject({ night: 5, reached: 5, letter: 0 });
       expect(errors).toEqual([]);
     });

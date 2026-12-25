@@ -254,7 +254,7 @@ Paper is `#EEF3EC` everywhere. The first ink draws the world, the second the cre
 | Sorting counter | `#123A4A` | `#9E1C36` |
 | Harbour | `#17395C` | `#B8440F` |
 | Market | `#2F4A1E` | `#A81F58` |
-| Customs | `#2B2B52` | `#B3361A` |
+| Customs | `#2B2B52` | `#AE3319` |
 | Court | `#3B1F4A` | `#0B6B58` |
 | Forest | `#1F4632` | `#96370F` |
 | Island | `#1B2A41` | `#8A5A0B` |

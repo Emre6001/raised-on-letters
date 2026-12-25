@@ -6,6 +6,7 @@ import { type N4Action, type N4Event, night4, STEPS4 } from '../rules/night4';
 import { createCarry } from '../ui/carry';
 import { button, make } from '../ui/element';
 import { beginning, outside, written } from '../ui/email';
+import { showEnding } from '../ui/ending';
 import { fill } from '../ui/fill';
 import { wait, wiggle } from '../ui/motion';
 import { showPage } from '../ui/old-letter';
@@ -58,6 +59,14 @@ export async function runNight4(o: Night4): Promise<void> {
     scene.clear('.letters');
     const step = STEPS4.indexOf(state.step);
     if (step >= 0) o.save(step);
+  }
+
+  /** The next sentence, after the reading time of this one, if the player still needs it. */
+  function follow(line: string, needed = () => true) {
+    const { step } = state;
+    void room.read().then(() => {
+      if (state.step === step && needed()) room.message(line);
+    });
   }
 
   // The player sorts six emails, without any help from a machine
@@ -156,9 +165,7 @@ export async function runNight4(o: Night4): Promise<void> {
     room.message(text.arrive);
     setBusy(false);
     // Nobody has to wait for it: the first email can be put away while it is still there
-    void room.read().then(() => {
-      if (state.step === 'sort' && !state.passed && !asked) room.message(text.sort);
-    });
+    follow(text.sort, () => !state.passed && !asked);
     await sure;
     send({ type: 'continue' });
   }
@@ -286,9 +293,7 @@ export async function runNight4(o: Night4): Promise<void> {
     const [yours, its] = [rules.right(state.yours), rules.right(state.its.map((it) => it.tray))];
     room.message(fill(state.yours.length ? text.score : text.scoreIt, { yours, its }));
     setBusy(false);
-    void room.read().then(() => {
-      if (state.step === 'teach') room.message(text.press);
-    });
+    follow(text.press);
     await scene.goOn(labels.next);
     send({ type: 'continue' });
     puppet.setMood('awake');
@@ -425,18 +430,14 @@ export async function runNight4(o: Night4): Promise<void> {
         scene.controls = carry.enable;
         setBusy(false);
         carry.demonstrate();
-        void room.read().then(() => {
-          if (!state.tied) room.message(text.tie);
-        });
+        follow(text.tie, () => !state.tied);
       });
       scene.controls = () => {};
     }
 
     room.message(fill(text.again, { all: o.mails.length * 3 }));
     setBusy(false);
-    void room.read().then(() => {
-      if (!state.high) room.message(fill(text.exam, { of }));
-    });
+    follow(fill(text.exam, { of }), () => !state.high);
     await scene.goOn(labels.start);
     const high = await takeExam(labels.first);
     puppet.setMood('proud');
@@ -463,8 +464,23 @@ export async function runNight4(o: Night4): Promise<void> {
     send({ type: 'continue' });
   }
 
+  function ending(): Promise<void> {
+    newStep();
+    puppet.setMood('proud');
+    room.message('');
+    const of = content.exam;
+    const [high = 0, low = 0] = [state.high?.right, state.low?.right];
+    const leak = fill(text.endLeak, { high, low, of });
+    const lines = [text.endPraise, leak, fill(text.endScam, { wrong: of - low, of }), text.endDesk];
+    return showEnding(room, 4, lines, labels.leave, o.oldLetter());
+  }
+
   await puppet.setPlace('floor');
   if (state.step === 'sort') await sortMail();
   if (state.step === 'teach') await teach();
   if (state.step === 'twins') await twins();
+  o.finish();
+  scene.rest();
+  await ending();
+  scene.destroy();
 }
