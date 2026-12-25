@@ -232,6 +232,25 @@ test('the dial moves both mistakes, by mouse and by keys, and no setting is perf
   expect(errors).toEqual([]);
 });
 
+test('a drawer does not jump away from a mouse on its edge', async ({ page }) => {
+  await atDesk(page);
+  await page.mouse.move(2, 2);
+  const third = drawer(page, 'Your own message');
+  const box = await third.boundingBox();
+  await page.mouse.move((box?.x ?? 0) + 60, (box?.y ?? 0) + 1.5);
+  const moves = await third.evaluate(async (e) => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 40; i++) {
+      await new Promise(requestAnimationFrame);
+      seen.add(e.getBoundingClientRect().top);
+    }
+    return seen.size;
+  });
+  expect(moves).toBe(1);
+  await third.click();
+  await expect(page.locator('.own')).toBeVisible();
+});
+
 test.describe('Your own message', () => {
   const SCAM =
     'Dear customer, your account is suspended. Click the link and verify your password today.';

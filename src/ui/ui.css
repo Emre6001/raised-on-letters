@@ -2747,7 +2747,12 @@ div.good {
 
 .drawer:hover:enabled {
   background-color: var(--old-paper);
-  transform: translateY(3px);
+}
+
+/* Not the drawer itself: it would jump away from a mouse on its edge, and back, without end */
+.drawer:hover:enabled .plate,
+.drawer:hover:enabled::after {
+  translate: 0 3px;
 }
 
 .postmark {
