@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-12-25.
+Updated 2026-12-26.
 
 **Now:** [Release 1](superpowers/plans/2026-12-23-release-1.md) is online: https://emre6001.github.io/raised-on-letters/ The game runs from the story to a stamp the player can share. Run `npm run dev`.
 
@@ -23,7 +23,9 @@ An independent review of the whole branch is done and its important findings are
 
 Known and accepted: on a phone the last page of Night 4 has to be scrolled, and a double-click on "Back to the desk" also presses "Leave the desk". The new sounds were only measured and not yet heard by anyone. The review of this part was done by its own builder. Not tested: Safari's engine, a real phone, and a beginner on Nights 3, 4 and the desk.
 
-**Next:** the author plays the desk and checks the Turkish: 27 letters and 31 torn words (`content/desk.json`, `tests/rules/desk.test.ts`). After their yes, all of Release 2 goes online together: merge `release-2` into `main` and push. The LinkedIn film shows an old tearing scene, so that scene has to be recorded again before it is posted. The emails and the scripts that checked them are only on the author's computer, in `.superpowers/emails/` and `.superpowers/data-check/` ([results of the check](superpowers/specs/2026-12-24-release-2-design.md#results-of-the-data-check-2026-12-25)). Safari's engine runs the new nights and the desk on GitHub, once the branch is uploaded.
+The author played the desk on 2026-12-26 and says it feels right.
+
+**Next:** the author confirms the Turkish: 27 letters and 31 torn words (`content/desk.json`, `tests/rules/desk.test.ts`). With their yes, all of Release 2 goes online together: upload `release-2` first, so that Safari's engine runs the new nights, and then merge it into `main` and push. The LinkedIn film shows an old tearing scene, so that scene has to be recorded again before it is posted. The emails and the scripts that checked them are only on the author's computer, in `.superpowers/emails/` and `.superpowers/data-check/` ([results of the check](superpowers/specs/2026-12-24-release-2-design.md#results-of-the-data-check-2026-12-25)). Safari's engine runs the new nights and the desk on GitHub, once the branch is uploaded.
 
 **Film for LinkedIn:** made, 44 seconds, approved by the author on 2026-12-24. It still shows the long lighthouse letter, which is no longer in the game, so that scene has to be recorded again. The author posts it. It is in `film/` with its post text and is not in git (121 MB). The scripts that made it are only on the author's computer, in `.superpowers/film/`: `shot-*.mjs` play the real game one picture at a time (run them first: the recordings are not kept), `edit.mjs` is the cut list, `mix.mjs` and `master.py` make the sound, `make.mjs film` writes the MP4 and `check.mjs` checks it.
 
