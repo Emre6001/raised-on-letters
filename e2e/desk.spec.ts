@@ -1,7 +1,8 @@
+import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import content from '../content/desk.json' with { type: 'json' };
 import data from '../data/mails.json' with { type: 'json' };
-import { strictness } from '../src/rules/desk';
+import { modelFile, readOwn, strictness } from '../src/rules/desk';
 import type { Mail } from '../src/rules/mail';
 import {
   AFTER_NIGHT_4,
@@ -228,4 +229,98 @@ test('the dial moves both mistakes, by mouse and by keys, and no setting is perf
   await press(page, 'Back to the desk');
   await expect(drawer(page, 'How strict').locator('.postmark')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test.describe('Your own message', () => {
+  const SCAM =
+    'Dear customer, your account is suspended. Click the link and verify your password today.';
+  const field = (page: Page) => page.getByRole('textbox', { name: 'Your message' });
+  const result = (page: Page) => page.locator('.own .its');
+  const openIt = async (page: Page) => {
+    const errors = await atDesk(page);
+    await drawer(page, 'Your own message').click();
+    await expect(field(page)).toBeVisible();
+    return errors;
+  };
+  const sortIt = async (page: Page, text: string) => {
+    await field(page).fill(text);
+    await press(page, 'Let it sort');
+  };
+
+  test('a scam gets its tray and inked words, and nothing leaves the page', async ({ page }) => {
+    const errors = await openIt(page);
+    await expect(message(page)).toHaveText('Paste a message, and it sorts it.');
+    await expect(page.getByText('The text stays on your device.')).toBeVisible();
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await sortIt(page, SCAM);
+    const { tray, reasons } = readOwn(mails, SCAM);
+    expect(tray).toBe('danger');
+    await expect(result(page)).toHaveText('It: Danger', LONG);
+    const inked = (await page.locator('.own .email mark').allTextContents()).map((w) =>
+      w.toLowerCase(),
+    );
+    expect(inked.sort()).toEqual(
+      reasons
+        .slice(0, 6)
+        .map((r) => r.word)
+        .sort(),
+    );
+    await expect(page.locator('.own')).toContainText(
+      'counts words (bag of words) and is often wrong, so do not rely on it.',
+    );
+    await expect(message(page)).toHaveText('It chose Danger because of these words.');
+    // The browser itself may fetch the icon of the page
+    expect(requests.filter((url) => !/^blob:|\/icon\.svg$/.test(url))).toEqual([]);
+    const kept = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+    expect(kept).not.toContain('suspended');
+    expect((await saved(page)).desk).toEqual(['own']);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+
+    const download = page.waitForEvent('download');
+    await press(page, 'Download what it learned');
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('mail-sorter.json');
+    expect(JSON.parse(await readFile(await file.path(), 'utf-8'))).toEqual(
+      JSON.parse(modelFile(mails)),
+    );
+    await press(page, 'Sort another one');
+    await expect(field(page)).toHaveValue(SCAM);
+  });
+
+  test('HTML is only text', async ({ page }) => {
+    const errors = await openIt(page);
+    const html = '<img src=x onerror="document.title=1"><b>verify your account</b>';
+    await sortIt(page, html);
+    await expect(page.locator('.own .email')).toHaveText(html, LONG);
+    await expect(page.locator('.own .email :is(img, b)')).toHaveCount(0);
+    expect(await page.title()).not.toBe('1');
+    expect(errors).toEqual([]);
+  });
+
+  test('nothing, only emoji and far too much text are all fine', async ({ page }) => {
+    const errors = await openIt(page);
+    for (const text of ['', '🎉🎉', 'zzqx']) {
+      await sortIt(page, text);
+      await expect(message(page)).toHaveText('It knows none of these words.');
+      await expect(field(page)).toHaveValue(text);
+    }
+    expect((await saved(page)).desk).toEqual([]);
+    await field(page).fill('account '.repeat(12_500));
+    const took = await page.evaluate(() => {
+      const start = performance.now();
+      const sort = [...document.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Let it sort',
+      );
+      sort?.click();
+      return performance.now() - start;
+    });
+    expect(took).toBeLessThan(1000);
+    await expect(message(page)).toHaveText('It only reads the first 5,000 letters.', LONG);
+    const read = await page.locator('.own .email p').textContent();
+    expect(read).toHaveLength(5000);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
 });

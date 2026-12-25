@@ -7,6 +7,7 @@ import { boundsOf } from '../creature/puppet';
 import { INKS, PAPER } from '../engraving/inks';
 import type { DeskItem } from '../rules/desk';
 import { harbourPicture } from '../scenes/harbour';
+import { download } from '../ui/download';
 import { button, make } from '../ui/element';
 import { fill } from '../ui/fill';
 import { fitText } from '../ui/fit-text';
@@ -210,13 +211,7 @@ export async function renderStamp(
 const fileOf = (blob: Blob) => new File([blob], 'raised-on-letters.png', { type: blob.type });
 export const canShare = (blob: Blob) => !!navigator.canShare?.({ files: [fileOf(blob)] });
 
-function saveStamp(blob: Blob) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = fileOf(blob).name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-}
+const saveStamp = (blob: Blob) => download(blob, fileOf(blob).name);
 
 /** Opens the share menu of the device. Without one, the picture is saved. */
 async function shareStamp(blob: Blob): Promise<void> {

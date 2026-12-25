@@ -3074,6 +3074,57 @@ div.good {
   }
 }
 
+/* Your own message */
+
+.own .sheet {
+  font-size: 20px;
+}
+
+.typing {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.own textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  background: var(--old-paper);
+  color: inherit;
+  font: 400 1em / 1.4 inherit;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.own p {
+  max-width: none;
+  margin: 8px 0 0;
+}
+
+/* A long message scrolls inside its paper */
+.own .email {
+  max-height: 34vh;
+  margin: 12px 0;
+  overflow: auto;
+}
+
+.own .sheet button {
+  margin-top: 14px;
+}
+
+@media (max-width: 800px) {
+  .own .sheet {
+    padding: 12px 14px 16px;
+    font-size: 18px;
+  }
+
+  .own .email {
+    max-height: 26vh;
+    padding: 12px 14px;
+  }
+}
+
 /* The old letter: a small envelope in the top row, and the letter itself */
 
 .goal {

@@ -7,6 +7,7 @@ import { button, make } from '../ui/element';
 import type { OldLetter } from '../ui/old-letter';
 import { postmark } from '../ui/postmark';
 import type { Room } from '../ui/room';
+import { yourOwnMessage } from './desk-own';
 import { howStrict } from './desk-strict';
 import { mailFromTurkey } from './desk-turkey';
 import type { Actor } from './night1';
@@ -41,9 +42,10 @@ export type DeskScene = Pick<Desk, 'room' | 'actor' | 'mails' | 'oldLetter' | 'f
 };
 
 /** Each one resolves when the player goes on from its last page. */
-const ITEMS: Partial<Record<DeskItem, (o: DeskScene) => Promise<void>>> = {
+const ITEMS: Record<DeskItem, (o: DeskScene) => Promise<void>> = {
   turkey: mailFromTurkey,
   strict: howStrict,
+  own: yourOwnMessage,
 };
 
 /** The customs desk: three drawers, in any order and as often as the player likes. */
@@ -106,7 +108,6 @@ export async function runDesk(o: Desk): Promise<void> {
           },
           'drawer',
         );
-        drawer.disabled = !ITEMS[item];
         make('span', 'plate', drawer, content.items[item]);
         if (o.opened().includes(item)) {
           drawer.setAttribute('aria-label', `${content.items[item]} (${labels.opened})`);
@@ -129,7 +130,7 @@ export async function runDesk(o: Desk): Promise<void> {
     const now = item;
     const known = o.opened().includes(now);
     await Promise.race([
-      ITEMS[now]?.({
+      ITEMS[now]({
         ...o,
         scene,
         tell,

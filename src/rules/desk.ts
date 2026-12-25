@@ -1,5 +1,5 @@
 import content from '../../content/desk.json' with { type: 'json' };
-import { bag, type Sorted, sort, train } from '../nlp/classifier';
+import { bag, SMOOTH, type Sorted, sort, train } from '../nlp/classifier';
 import { bagOf, copiesOf, learn, type Mail, split, textOf } from './mail';
 
 /** What waits at the customs desk after Night 4. */
@@ -90,4 +90,17 @@ export function strictness(mails: readonly Mail[]): (limit: number) => Burning {
       });
   const [real, scams] = [lead(false), lead(true)];
   return (limit) => ({ real: real.map((by) => by > limit), scams: scams.map((by) => by > limit) });
+}
+
+/** Sorts any text with everything it has read: all emails and all rewrites. */
+export const readOwn = (mails: readonly Mail[], text: string): Sorted =>
+  sort(learn(copiesOf(mails)), bag(text));
+
+/** What it learned, as JSON: for every word one number per tray. The highest sum wins. */
+export function modelFile(mails: readonly Mail[]): string {
+  const { trays, likely } = learn(copiesOf(mails));
+  const words = Object.fromEntries(
+    [...likely].map(([word, row]) => [word, row.map((n) => Number(n.toFixed(4)))]),
+  );
+  return JSON.stringify({ licence: content.own.licence, smooth: SMOOTH, trays, words });
 }

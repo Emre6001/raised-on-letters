@@ -127,5 +127,22 @@
       "notch": "{notch} of {last}",
       "keep": "Keep it like this"
     }
+  },
+  "own": {
+    "limit": 5000,
+    "licence": "CC BY-NC 4.0. Learned from PhishFuzzer (Toth, Gruschka, Bisztray, 2026), changed for the game Raised on Letters.",
+    "text": {
+      "paste": "Paste a message, and it sorts it.",
+      "stays": "The text stays on your device.",
+      "nothing": "It knows none of these words.",
+      "limit": "It only reads the first {limit} letters.",
+      "learning": "This is a learning tool: it only counts words (**bag of words**) and is often wrong, so do not rely on it."
+    },
+    "labels": {
+      "message": "Your message",
+      "sort": "Let it sort",
+      "download": "Download what it learned",
+      "another": "Sort another one"
+    }
   }
 }

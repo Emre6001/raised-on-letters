@@ -181,7 +181,7 @@ export async function toTheEnd(page: Page, hands: Hands, isQuarrel = true) {
 }
 
 /** Begins with this save, once. Loading the page again keeps what happened since. */
-export async function startFrom(page: Page, given: Partial<Save>) {
+export async function startFrom(page: Page, given: Partial<Save>, address = '/') {
   await page.addInitScript(
     ({ creature, given }) => {
       const start = JSON.stringify(given);
@@ -203,7 +203,7 @@ export async function startFrom(page: Page, given: Partial<Save>) {
     },
     { creature: QUARREL, given },
   );
-  await page.goto('/');
+  await page.goto(address);
 }
 
 /** Starts Night 2 with Quarrel, at a step: 0 ropes, 1 old letter, 2 new letter, 3 storm. */

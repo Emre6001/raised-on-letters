@@ -7,7 +7,9 @@ import {
   DESK_ITEMS,
   differentWords,
   fits,
+  modelFile,
   nightLine,
+  readOwn,
   readTurkish,
   rightTear,
   slipSays,
@@ -15,7 +17,7 @@ import {
   turkishWords,
   untail,
 } from '../../src/rules/desk';
-import { type Mail, split } from '../../src/rules/mail';
+import { bagOf, type Mail, split } from '../../src/rules/mail';
 
 const mails = data.mails as Mail[];
 
@@ -168,4 +170,28 @@ test('no limit at all is perfect', () => {
   for (const limit of limits) expect(mistakes(limit), String(limit)).not.toEqual([0, 0]);
   const [first, last] = [mistakes(200), mistakes(-200)];
   expect([first[0], last[1]]).toEqual([0, 0]);
+});
+
+test('the downloaded numbers alone sort like the game does', () => {
+  const file = JSON.parse(modelFile(mails)) as {
+    licence: string;
+    smooth: number;
+    trays: string[];
+    words: Record<string, number[]>;
+  };
+  expect(file.licence).toContain('CC BY-NC 4.0');
+  expect(file.smooth).toBe(0.2);
+  expect([...file.trays].sort()).toEqual(['danger', 'deliver', 'junk']);
+  for (const mail of mails.slice(0, 10)) {
+    const text = `${mail.subject}\n${mail.text}`;
+    const sums = file.trays.map((_, t) =>
+      [...bagOf({ subject: '', text })].reduce((all, w) => all + (file.words[w]?.[t] ?? 0), 0),
+    );
+    const best = file.trays[sums.indexOf(Math.max(...sums))];
+    expect(readOwn(mails, text).tray, mail.subject).toBe(best);
+  }
+});
+
+test('a text without a known word gets no tray', () => {
+  for (const text of ['', '🎉🎉', '123']) expect(readOwn(mails, text).tray).toBeNull();
 });
